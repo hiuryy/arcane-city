@@ -14,8 +14,8 @@ export function criarBiblioteca(scene,N,k){const{P,C,T,D,X,M,R,I,som,F,H}=k;cons
  const ler=()=>{if(L.lendo||H.aprendida)return;L.lendo=.01;if(T.preso)T.soltar();P.voar(false);som.brilho([196,294,392,587],.07);I.dica('As páginas voltam ao lugar...',3)};
  L.contexto=()=>{if(ocupado||D.atual||L.lendo||T.preso||P.voando)return null;const p=P.corpo.position;
   if(!N.dentro)return Math.hypot(p.x-0,(p.z-99.2)*.8)<2.6&&Math.abs(p.y-porta.y)<1.6?{t:'Entrar na biblioteca',f:()=>L.entrar()}:null;
-  if(p.z<2.4&&Math.abs(p.x-X0)<2)return{t:'Sair para a rua',f:()=>L.sair()};
-  if(!H.aprendida&&V.Distance(p,N.posTomo)<5.2&&p.z>34){if(!faltam())return{t:'Ler o Livro das Chamas',f:ler};if(t-aviso>12){aviso=t;I.dica(`Faltam ${faltam()===1?'uma página':faltam()+' páginas'} neste livro. Procure pelo salão, no mezanino e no alto`,5)}}
+  if(p.z<N.saida&&Math.abs(p.x-X0)<2)return{t:'Sair para a rua',f:()=>L.sair()};
+  if(!H.aprendida&&V.Distance(p,N.posTomo)<5.6&&p.z>41){if(!faltam())return{t:'Ler o Livro das Chamas',f:ler};if(t-aviso>12){aviso=t;I.dica(`Faltam ${faltam()===1?'uma página':faltam()+' páginas'} neste livro. Procure pelo salão, no mezanino e no alto`,5)}}
   return k.duelo?.contexto?.(p)||null};
  const q0=N.tomo.rotationQuaternion.clone(),y0=N.tomo.position.y;const folhas=N.paginas.map(g=>g.no);
  L.passo=dt=>{t+=dt;if(!N.dentro)return;const p=P.corpo.position,peito=p.add(new V(0,1,0));N.passo(dt);for(let i=0;i<3;i++)if(!L.paginas[i]&&V.DistanceSquared(peito,N.paginas[i].no.getAbsolutePosition())<2.4)pegar(i);

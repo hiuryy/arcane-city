@@ -21,7 +21,7 @@ Qualidade pedida: realista de verdade (não cartoon, não low-poly estilizado, n
 - Texturas prontas CC0 (Poly Haven, licença conferida) em /tmp/env/fit/*.{col,orm,nor}.webp (512–1024 px, ladrilhos). Folhas de contato: /tmp/env/fit.png. Modelos CC0 em /tmp/dl/packs/fitout-assets. O resto é procedural (numpy + pillow, ou C++). Não use pengcut (CC BY) nem KayKit/Kenney (visual cartoon). Não baixe nada da internet e não instale pacotes.
 
 ## Ver o resultado
-`cd /tmp/arcane && node tools/bancada.mjs /tmp/arcane/shots/SUAAREA_1.png --cam 3,1.7,-4 --alvo 0,1,0 --fov 50 --tam 960x540 --mat pasta/materiais.json pasta/arquivo.glb game/assets/hero.glb@2,0,1,180`
+`node tools/bancada.mjs /tmp/arcane/shots/SUAAREA_1.png --cam 3,1.7,-4 --alvo 0,1,0 --fov 50 --tam 960x540 --mat pasta/materiais.json pasta/arquivo.glb game/assets/hero.glb@2,0,1,180`
 Mostra com a luz, o céu, a sombra e a névoa reais do jogo (Mesa por CPU, ~15–40 s; rode no máximo 1 por vez, há 4 núcleos divididos por três pessoas). `--semchao` tira o chão de teste. O herói (1,79 m) serve de escala. ABRA cada imagem com a ferramenta Read, critique com dureza como diretor de arte de jogo AAA, corrija e repita: de longe, à altura dos olhos (1,6 m) e de perto (1,5 m). Imagem não vista = não testada.
 Não altere arquivos em game/src, tools/*.mjs, nem de outra área; se achar defeito ali, relate. Nunca abra ou instale navegador.
 

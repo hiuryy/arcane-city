@@ -2,7 +2,7 @@
 import * as B from './bab.js';import {recurso} from './recursos.js';
 const lib=new Map();
 export async function carregarMateriais(scene,arquivo){const d=await recurso(arquivo).json();const texs=new Map();const tx=(n,srgb)=>{if(!n)return null;const k=n+srgb;if(!texs.has(k))texs.set(k,recurso(n).textura(scene,{srgb}));return texs.get(k)};
- await Promise.all(Object.entries(d).map(async([nome,m])=>{const p=new B.PBRMaterial(nome,scene);p.metadata={molhado:!!m.molhado,folha:!!m.folha,magico:!!m.magico};
+ await Promise.all(Object.entries(d).map(async([nome,m])=>{const p=new B.PBRMaterial(nome,scene);p.metadata={molhado:!!m.molhado,folha:!!m.folha,tinge:!!m.tinge,magico:!!m.magico};
   const[c,n,o,e]=await Promise.all([tx(m.cor,true),tx(m.normal,false),tx(m.orm,false),tx(m.emissivoMapa,true)]);
   p.albedoColor=B.Color3.FromArray(m.tinta||[1,1,1]);p.albedoTexture=c;p.metallic=m.metal??(o?1:0);p.roughness=m.rugosidade??1;p.environmentIntensity=1;
   if(o){p.metallicTexture=o;p.useAmbientOcclusionFromMetallicTextureRed=true;p.useRoughnessFromMetallicTextureGreen=true;p.useRoughnessFromMetallicTextureAlpha=false;p.useMetallnessFromMetallicTextureBlue=true}

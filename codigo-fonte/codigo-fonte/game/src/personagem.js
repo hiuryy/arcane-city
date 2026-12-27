@@ -1,5 +1,5 @@
 // Mago: corpo físico, movimento em terra e no ar, mistura das animações e os detalhes que o deixam vivo (inclinação, olhar, molas).
-import * as B from './bab.js';import {recurso} from './recursos.js';import {FIXO,SOLTO,MAGO,CARRO} from './fisica.js';import {criarPano} from './pano.js';
+import {MOD} from './itens.js';import * as B from './bab.js';import {recurso} from './recursos.js';import {FIXO,SOLTO,MAGO,CARRO} from './fisica.js';import {criarPano} from './pano.js';
 const V=B.Vector3,Q=B.Quaternion,lim=B.Scalar.Clamp;const ALT=1.8,RAIO=.33,suave=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),volta=d=>((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,rampa=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const mola=(w,z)=>({x:0,v:0,passo(alvo,dt){const n=dt>.02?2:1,h=dt/n;for(let i=0;i<n;i++){this.v+=(w*w*(alvo-this.x)-2*z*w*this.v)*h;this.x+=this.v*h}return this.x}});
 export const VOO={normal:10,rapido:24,sobe:7,teto:62};
@@ -25,12 +25,12 @@ export async function criarPersonagem(scene,mundo,F){
  // ent: {x,z} direção no mundo com intensidade 0..1; correr; saltar (toque); segurar; subir -1..1; y (para onde a câmera aponta, no voo); olhar (giro que a magia pede); carga
  const empurra={x:0,z:0,t:0};P.empurrar=(x,z,t)=>{empurra.x=x;empurra.z=z;empurra.t=t};P.empurrado=()=>empurra.t>0;P.barreira=null;
  P.passo=(dt,ent)=>{if(P.sentado)return;if(ent.saltar)pediu=0;else pediu+=dt;const forca=Math.min(1,Math.hypot(ent.x,ent.z)),anda=forca>.08;if(P.voando){voo(dt,ent,forca,anda);return}
-  const s=cc.checkSupport(dt,baixo),ap=s.supportedState===B.CharacterSupportedState.SUPPORTED;let alvo=!anda?0:forca<.55?W*(.6+forca*.8):W+(R-W)*rampa(.5,.98,forca);if(anda&&ent.correr)alvo=S;if(ent.carga)alvo=Math.min(alvo,3.1);
+  const s=cc.checkSupport(dt,baixo),ap=s.supportedState===B.CharacterSupportedState.SUPPORTED;let alvo=!anda?0:forca<.55?W*(.6+forca*.8):W+(R-W)*rampa(.5,.98,forca);if(anda&&ent.correr)alvo=S;alvo*=MOD.corrida;if(ent.carga)alvo=Math.min(alvo,3.1);
   if(anda)desejo.set(ent.x/forca*alvo,0,ent.z/forca*alvo);else desejo.setAll(0);const v=cc.getVelocity(),rap=Math.hypot(P.vel.x,P.vel.z);
   const k=ap?(anda?(alvo>rap?(alvo>R+.5?4.2:7.5):8):(rap>R?6.5:10)):2.4;const ax=P.vel.x,az=P.vel.z;let nx=suave(P.vel.x,desejo.x,k,dt),nz=suave(P.vel.z,desejo.z,k,dt);
   if(empurra.t>0){empurra.t-=dt;const e=empurra.t<.08?.55:1;nx=empurra.x*e;nz=empurra.z*e}
   desdeChao=ap&&saltou>.12?0:desdeChao+dt;
-  if(pediu<.16&&desdeChao<.13&&saltou>.3){pediu=9;saltou=0;desdeChao=9;v.y=6;uma('JumpStart',1.7);afunda.v+=1.2;P.eventos.salto?.()}else if(saltou>.1&&saltou<.4&&v.y>2.6&&!ent.segurar)v.y*=Math.exp(-9*dt);
+  if(pediu<.16&&desdeChao<.13&&saltou>.3){pediu=9;saltou=0;desdeChao=9;v.y=6*MOD.salto;uma('JumpStart',1.7);afunda.v+=1.2;P.eventos.salto?.()}else if(saltou>.1&&saltou<.4&&v.y>2.6&&!ent.segurar)v.y*=Math.exp(-9*dt);
   [nx,nz]=cercar(cc.getPosition(),nx,nz,2.8);if(P.barreira)[nx,nz]=P.barreira(cc.getPosition(),nx,nz);let nv;P.vel.set(nx,0,nz);if(ap&&saltou>.12){const N=s.averageSurfaceNormal;nv=new V(nx,N.y>.5?-(nx*N.x+nz*N.z)/N.y:0,nz);nv.y=lim(nv.y,-2.5,1.2)-.4*dt}else nv=new V(nx,Math.max(v.y+G.y*dt*(v.y<0?1.15:1),-26),nz);
   const vy=v.y;cc.setVelocity(nv);cc.integrate(dt,s,G);saltou+=dt;
   if(!ap)ar+=dt;else{if(ar>.22){pouso=0;forcaPouso=lim(ar*1.1,.25,1);afunda.v-=1.1+2.1*forcaPouso;if(ar>.42||rap<1)uma('Land',rap>2?2.1:1.5);P.eventos.pouso?.(ar)}ar=0}pouso+=dt;P.noChao=ap;P.ar=ar;
@@ -57,7 +57,7 @@ export async function criarPersonagem(scene,mundo,F){
  const livre=(x,z,dx,dz,ate)=>{for(let d=.4;d<=ate;d+=.4)if(!dentroDe(x+dx*d,z+dz*d))return d-.4;return ate};
  function cercar(p,vx,vz,ate){if(!AREA.length)return[vx,vz];if(!dentroDe(p.x,p.z)){let m=1e9,qx=0,qz=0;for(const r of AREA){const x=lim(p.x,r[0]+.5,r[2]-.5)-p.x,z=lim(p.z,r[1]+.5,r[3]-.5)-p.z,d=Math.hypot(x,z);if(d<m){m=d;qx=x;qz=z}}return[qx*3,qz*3]}
   const eixo=(v,dx,dz)=>{if(Math.abs(v)<.05)return v;const s=Math.sign(v),l=livre(p.x,p.z,dx*s,dz*s,ate);if(l>=ate)return v;const t=l*3;if(Math.abs(v)<=t)return v;if(t<1)P.eventos.borda?.();return s*t};vx=eixo(vx,1,0);vz=eixo(vz,0,1);const h=Math.hypot(vx,vz);if(h>1){const l=livre(p.x,p.z,vx/h,vz/h,ate);if(l<ate&&h>l*3+1){if(Math.abs(vx)>Math.abs(vz))vz=0;else vx=0}}return[vx,vz]}
- function voo(dt,ent,forca,anda){decolou+=dt;const max=ent.carga?6:ent.correr?VOO.rapido:VOO.normal;const p=cc.getPosition(),pe=p.y-ALT/2;let tx=0,ty=0,tz=0;if(anda){const k=max/forca*(ent.correr?1:.25+.75*forca);tx=ent.x*k;tz=ent.z*k;ty=ent.y*max}ty+=ent.subir*VOO.sobe*(ent.correr?1.5:1);if(!anda)ty+=Math.sin(scene.tempoJogo*1.7)*.12;
+ function voo(dt,ent,forca,anda){decolou+=dt;const max=ent.carga?6:(ent.correr?VOO.rapido:VOO.normal)*MOD.voo;const p=cc.getPosition(),pe=p.y-ALT/2;let tx=0,ty=0,tz=0;if(anda){const k=max/forca*(ent.correr?1:.25+.75*forca);tx=ent.x*k;tz=ent.z*k;ty=ent.y*max}ty+=ent.subir*VOO.sobe*(ent.correr?1.5:1);if(!anda)ty+=Math.sin(scene.tempoJogo*1.7)*.12;
   if(pe>VOO.teto-6)ty=Math.min(ty,(VOO.teto-pe)*1.2);[tx,tz]=cercar(p,tx,tz,8);
   const ax=P.vel.x,az=P.vel.z,k=anda?(ent.correr?1.7:2.6):2.2;P.vel.x=suave(P.vel.x,tx,k,dt);P.vel.z=suave(P.vel.z,tz,k,dt);[P.vel.x,P.vel.z]=cercar(p,P.vel.x,P.vel.z,8);P.vel.y=suave(P.vel.y,ty,decolou<.35?1.2:ty*P.vel.y<0?5.5:3.2,dt);
   const s=cc.checkSupport(dt,baixo),ap=s.supportedState===B.CharacterSupportedState.SUPPORTED;if(ap&&decolou>.5&&(ent.subir<0||P.vel.y<-1.2)){P.voando=false;P.noChao=true;pouso=0;forcaPouso=.7;ar=0;afunda.v-=1.4;uma('Land',1.6);P.eventos.voo?.(false,true);P.eventos.pouso?.(.5);return}

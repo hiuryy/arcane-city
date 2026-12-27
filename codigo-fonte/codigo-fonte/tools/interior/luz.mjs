@@ -1,8 +1,8 @@
-// Luz pré-calculada do interior: node tools/interior/luz.mjs [raios]  -> game/assets_interior/{luz.bin,sonda.bin,estantes.bin}
+// Luz pré-calculada do interior: node tools/interior/luz.mjs [raios] [loja]  -> game/assets_interior/{luz.bin,sonda.bin,estantes.bin}
 import fs from 'fs';import os from 'os';import path from 'path';import {execFileSync} from 'child_process';import {fileURLToPath} from 'url';
-const G=fileURLToPath(new URL('../../game/assets_interior/',import.meta.url)),CPP=fileURLToPath(new URL('../luz/luz.cpp',import.meta.url));
+const loja=process.argv[3]==='loja',G=fileURLToPath(new URL(loja?'../../game/assets_loja/':'../../game/assets_interior/',import.meta.url)),CPP=fileURLToPath(new URL('../luz/luz.cpp',import.meta.url));
 const lerGLB=f=>{const b=fs.readFileSync(f),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),o=28+n;const ac=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],c={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],T={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];const s=o+(v.byteOffset||0)+(a.byteOffset||0);return new T(b.buffer.slice(b.byteOffset+s,b.byteOffset+s+a.count*c*T.BYTES_PER_ELEMENT))};return{j,ac}};
-const M=JSON.parse(fs.readFileSync(G+'interior.json')),FIXOS=['vestibulo','salao','abside','duelo'],tri=[],vs=[];
+const M=JSON.parse(fs.readFileSync(G+'interior.json')),FIXOS=loja?['sala']:['vestibulo','salao','abside','duelo'],tri=[],vs=[];
 {const{j,ac}=lerGLB(G+'sombra.glb');for(const m of j.meshes)for(const p of m.primitives){const P=ac(p.attributes.POSITION);for(const i of ac(p.indices))tri.push(P[i*3],P[i*3+1],P[i*3+2])}}
 {const{j,ac}=lerGLB(G+'interior.glb');for(const nd of j.nodes)if(nd.mesh!=null&&FIXOS.includes(nd.name))for(const p of j.meshes[nd.mesh].primitives){const P=ac(p.attributes.POSITION),N=ac(p.attributes.NORMAL);for(let i=0;i<P.length;i++)i%3||vs.push(P[i],P[i+1],P[i+2],N[i],N[i+1],N[i+2])}}
 const nv=vs.length/6,K=6;for(const[,x,y,z,g]of M.estantes){const a=g*Math.PI/180,n=[Math.sin(a),0,Math.cos(a)],u=[Math.cos(a),0,-Math.sin(a)];for(let k=0;k<K;k++){const du=(k%3-1)*.4,h=k<3?.8:1.9;vs.push(x+n[0]*.4+u[0]*du,y+h,z+n[2]*.4+u[2]*du,...n)}}

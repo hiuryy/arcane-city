@@ -58,7 +58,7 @@ export async function criarMundo(scene,G,F,aoAvancar=()=>{}){
  F?.caixasFixas(caixas);F?.convexos(dados.convexos);M.caixas=caixas;
  // objetos que a telecinese ergue
  // e alguns dentro da biblioteca (que fica deslocada 1000 m em x), para a telecinese valer lá também
- const DENTRO=[['barril',-32.2,17.2,.3],['barril',-32.1,18.2,1.2],['caixote',-32,31.2,.2],['caixote_pequeno',-31.1,31.6,.8],['caldeirao',-15,31.4,.4],['livros',3.4,9.9,.5],['livros',-3.2,10.4,1.1]].filter(([o])=>pecas[o]).map(([o,x,z,ry])=>({o,p:[1000+x,.03,z],ry,interior:true}));
+ const DENTRO=[['barril',-29.8,16.9,.3],['barril',-28.8,16.7,1.2],['caixote',-21.7,16.8,.2],['caixote_pequeno',-20.8,17,.8],['caldeirao',-19.1,36.4,.4],['livros',4.1,12.1,.5],['livros',-3.9,12.7,1.1]].filter(([o])=>pecas[o]).map(([o,x,z,ry])=>({o,p:[1000+x,.03,z],ry,interior:true}));
  for(const l of[...dados.leves,...DENTRO]){const o=pecas[l.o],no=M.criar(l.o,l.p,l.ry);const ob={nome:l.o,no,o,interior:!!l.interior,runa:l.runa||0,inicio:{p:V.FromArray(l.p),q:giro(l.ry)},raio:Math.hypot(...o.caixa)};if(F){ob.corpo=F.solto(no,l.o,o);ob.corpo.dono=ob}M.soltos.push(ob);M.corte.push({no,partes:no.partes,p:no.position,ver:36,vis:true,solto:ob})}
  // zonas da cidade: de dentro de uma rua as fachadas tapam o resto; do alto vê-se tudo, com detalhe só por perto
  const zonas=new Map();for(const m of M.rua){const k=m.name.replace(/_primitive\d+$/,'');if(!zonas.has(k))zonas.set(k,{ms:[],a:new V(1e9,1e9,1e9),b:new V(-1e9,-1e9,-1e9),vis:true,longe:false});const z=zonas.get(k),c=m.getBoundingInfo().boundingBox;z.ms.push(m);z.a.minimizeInPlace(c.minimumWorld);z.b.maximizeInPlace(c.maximumWorld)}M.zonas=zonas;

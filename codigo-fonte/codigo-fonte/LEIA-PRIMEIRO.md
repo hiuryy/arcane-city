@@ -25,20 +25,21 @@ O site publicado fica na raiz do repositório. Esta pasta, `codigo-fonte`, é de
 - Prédios fechados por todos os lados, com colisão que acompanha a forma (`tools/rua/solidos.mjs`), e quarteirões na borda (`tools/rua/borda.mjs`).
 - Biblioteca por dentro (`biblioteca.js`, `interior.js`): entra pela porta, com vestíbulo, salão, mezanino e abside. Três páginas soltas completam o Livro das Chamas, que ensina o segundo poder (`chamas.js`). As chamas acendem três piras, e elas abrem a porta do salão de duelo.
 - Duelo de treino (`duelo.js`, `esgrima.js`) contra a Sentinela, uma armadura encantada: golpe, defesa, aparada, esquiva, chamas, barra de vida, vitória, derrota e desistência. A cada vitória ela volta mais forte, e o prêmio em dinheiro sobe.
-- Chamas, páginas, piras e vitórias também ficam guardadas.
+- Alfaiataria da Rua do Arco por dentro (`loja.js`, `interior_loja.js`): provador com espelho de verdade, onde se prova antes de pagar, e balcão com oito amuletos e três poções. As peças e os efeitos ficam em `itens.js`; as cores da roupa, em `roupas.js`.
+- Mochila: até dois amuletos em uso ao mesmo tempo, com efeito em corrida, salto, voo, telecinese, chamas, duelo e pagamento. As poções valem por um tempo.
+- Chamas, páginas, piras, vitórias, roupas, amuletos e poções também ficam guardados.
 
 ### Falta, nesta ordem
 
-O dono do jogo aprovou a ordem dos quatro primeiros itens.
+O dono do jogo aprovou a ordem dos três primeiros itens.
 
-1. **Loja,** para gastar o dinheiro dos serviços e dos duelos. O inventário, com roupas e itens, entra junto ou logo depois.
-2. **Floresta afastada,** um ambiente novo fora da cidade, com mais desafios e magia ancestral.
-3. **Gente na rua,** com rotina e conversa.
-4. **Editor de personagem.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
-5. **Casa por dentro**, canal, dia e noite. Outros prédios por dentro, aos poucos. Prédio sem nada para fazer dentro fica de porta trancada.
-6. **Magia e combate:** gelo, que pode vir de outro livro em outro lugar, teletransporte, escudo e raio, com três níveis cada, e inimigos fora do salão de treino.
-7. **A missão principal e segredos.**
-8. **Teste de aprovação**, descrito abaixo.
+1. **Floresta afastada,** um ambiente novo fora da cidade, com mais desafios e magia ancestral.
+2. **Gente na rua,** com rotina e conversa.
+3. **Editor de personagem.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
+4. **Casa por dentro**, canal, dia e noite. Outros prédios por dentro, aos poucos. Prédio sem nada para fazer dentro fica de porta trancada.
+5. **Magia e combate:** gelo, que pode vir de outro livro em outro lugar, teletransporte, escudo e raio, com três níveis cada, e inimigos fora do salão de treino.
+6. **A missão principal e segredos.**
+7. **Teste de aprovação**, descrito abaixo.
 
 ## O que o dono do jogo já decidiu
 
@@ -53,7 +54,7 @@ O dono do jogo aprovou a ordem dos quatro primeiros itens.
 
 **Critério de aprovação da primeira versão:** jogar 20 minutos, dirigir, trabalhar, ganhar dinheiro, entrar em casa, conversar com moradores, usar magia e completar uma missão, sem função falsa nem tela só ilustrativa, e bonito no S23 Ultra.
 
-**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje está perto de 28 MB, com a biblioteca). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. A biblioteca e o duelo ainda não foram medidos no aparelho. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra.
+**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje está perto de 28 MB, com a biblioteca e a loja). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. O dono jogou a biblioteca e o duelo no aparelho e aprovou, sem anotar o FPS. A loja ainda não foi medida. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra.
 
 ## Como gerar
 
@@ -74,7 +75,7 @@ npm run site
 - No navegador: abra o site local com as ferramentas do desenvolvedor e simule um celular deitado.
 - Sem navegador, em Linux com Mesa (`libegl1`, `libgles2`): `node tools/jogar.mjs tools/roteiros/percurso.mjs shots/p 960x448 media`. Os roteiros controlam o jogo de verdade, com física e imagem, e gravam fotos em `shots/`.
 
-Seis roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `npm run preparar`.
+Sete roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `npm run preparar`.
 
 | Roteiro | O que confere |
 |---|---|
@@ -83,6 +84,7 @@ Seis roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `np
 | `magia`, `enigma`, `arco` | telecinese, pedras rúnicas e arco |
 | `dirigir`, `entregas`, `carona` | carro, os oito serviços, dinheiro e progresso |
 | `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
+| `loja`, `peso_loja` | compras, mochila, efeito dos amuletos e poções, progresso guardado e peso da loja |
 | `predios` | cada prédio da cidade, um a um, a pé e voando |
 | `muros`, `olhos`, `buracos`, `aereo` | paredes que não se atravessam, câmera e buracos na cidade |
 | `movimento`, `basico`, `toque` | andar, correr, saltar e toque |
@@ -100,12 +102,13 @@ Seis roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `np
 | `game/src/carro.js`, `trabalhos.js`, `lugares.js`, `mapa.js`, `guardar.js` | carro, serviços, endereços, mapa e progresso |
 | `game/src/telecinese.js`, `chamas.js`, `centelhas.js`, `efeitos.js` | magia |
 | `game/src/interior.js`, `biblioteca.js` | biblioteca por dentro e a história dela |
+| `game/src/interior_loja.js`, `loja.js`, `itens.js`, `roupas.js` | loja por dentro, compras, mochila, amuletos, poções e cores da roupa |
 | `game/src/duelo.js`, `esgrima.js` | regras do duelo e movimentos de espada |
 | `game/src/graficos.js`, `materiais.js`, `reflexo.js` | luz, qualidade e materiais |
 | `game/src/controles.js`, `camera.js`, `interface.js`, `audio.js` | entrada, câmera, telas e som |
 | `game/index.html`, `game/estilo.css` | botões e menus |
 | `tools/rua/` | modelagem da cidade por código |
-| `tools/interior/` | biblioteca por dentro e a Sentinela, feitas por código, e a luz do interior |
+| `tools/interior/` | biblioteca, loja e Sentinela, feitas por código, e a luz dos interiores |
 | `tools/mundo/gerar.mjs` | objetos soltos, luzes, limites do mapa e nascimento |
 | `tools/luz/` | luz pré-calculada (`gerar.mjs`) e visibilidade por região (`visao.mjs`) |
 | `tools/pacote/empacotar.mjs` | junta a arte nos arquivos `.pac` |
@@ -138,6 +141,16 @@ node tools/pacote/empacotar.mjs
 ```
 
 O interior fica a 1000 m da cidade, no eixo X, e só aparece quando o mago entra.
+
+### Mudou a loja por dentro
+
+```
+node tools/interior/loja.mjs
+node tools/interior/luz.mjs 200 loja
+node tools/pacote/empacotar.mjs
+```
+
+A loja fica a 2000 m da cidade, também no eixo X.
 
 ### Mudou só o jogo
 

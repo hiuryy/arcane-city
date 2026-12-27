@@ -16,10 +16,10 @@ const clima={ // valores do fim de tarde; o ciclo de dia e noite vai interpolar 
 // Extensão aplicada a todos os materiais PBR: luz pré-calculada por vértice, sonda para objetos móveis, névoa com altura, brilho mágico.
 let uni={luz:null,sonda:null,sondaArea:new B.Vector4(-32,-72,1/92,1/176),espelho:null,tela:new B.Vector2(1,1),tempo:0};
 class Atmosfera extends B.MaterialPluginBase{
- constructor(m){super(m,'Atmosfera',210,{ATM_LUZ:false,ATM_ESPELHO:false,ATM_MOLHADO:false,ATM_AURA:false,ATM_FOLHA:false},true,true);this.aura=0;this.corAura=new B.Color3(.35,.75,1)}
+ constructor(m){super(m,'Atmosfera',210,{ATM_LUZ:false,ATM_ESPELHO:false,ATM_MOLHADO:false,ATM_AURA:false,ATM_FOLHA:false,ATM_TINGE:false},true,true);this.aura=0;this.corAura=new B.Color3(.35,.75,1)}
  getClassName(){return'Atmosfera'}
  isCompatible(l){return l===B.ShaderLanguage.GLSL}
- prepareDefinesBeforeAttributes(d,scene,mesh){d.ATM_LUZ=!!mesh.isVerticesDataPresent?.('luz');d.ATM_MOLHADO=!!this._material.metadata?.molhado;d.ATM_ESPELHO=!!(this._material.metadata?.molhado&&uni.espelho);d.ATM_AURA=!!this._material.metadata?.magico;d.ATM_FOLHA=!!this._material.metadata?.folha}
+ prepareDefinesBeforeAttributes(d,scene,mesh){d.ATM_LUZ=!!mesh.isVerticesDataPresent?.('luz');d.ATM_MOLHADO=!!this._material.metadata?.molhado;d.ATM_ESPELHO=!!(this._material.metadata?.molhado&&uni.espelho);d.ATM_AURA=!!this._material.metadata?.magico;d.ATM_FOLHA=!!this._material.metadata?.folha;d.ATM_TINGE=!!this._material.metadata?.tinge}
  getAttributes(a,s,mesh){if(mesh.isVerticesDataPresent?.('luz'))a.push('luz')}
  getSamplers(s){s.push('atmSonda','atmEspelho')}
  getUniforms(){const u=[['atmCeu',4],['atmRebote',4],['atmLampada',4],['atmNevoa',4],['atmNevoaCor',4],['atmNevoaSol',4],['atmSol',4],['atmArea',4],['atmTela',4],['atmAura',4]];return{ubo:u.map(([name,size])=>({name,size,type:'vec4'})),vertex:'',fragment:u.map(([n])=>`uniform vec4 ${n};`).join('\n')}}
@@ -42,6 +42,9 @@ float atmH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract
 float atmRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(atmH(i),atmH(i+vec2(1.,0.)),f.x),mix(atmH(i+vec2(0.,1.)),atmH(i+vec2(1.,1.)),f.x),f.y);}
 vec3 atmAplicar(vec3 cor,vec3 pos,vec3 olho){vec3 d=pos-olho;float L=length(d);vec3 v=d/max(L,.001);float k=atmNevoa.y;float dy=d.y;float h=exp(-max(olho.y,0.)*k);float f=abs(dy)>.01?(1.-exp(-clamp(dy*k,-8.,8.)))/(dy*k):1.;float q=atmNevoa.x*max(L-atmNevoa.z,0.)*h*f+max(L-30.,0.)*.0008;float a=min(1.-exp(-q),atmNevoa.w);float s=max(dot(v,atmSol.xyz),0.);vec3 c=mix(atmNevoaCor.rgb,atmNevoaSol.rgb,.16*s+.5*pow(s,6.)+.34*pow(s,40.));return mix(cor,c,a);}
 `,CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:`
+#if defined(ATM_TINGE) && defined(VERTEXCOLOR)
+finalEmissive*=vColor.rgb*(.55+.9*pow(max(dot(normalW,viewDirectionW),0.),1.5));
+#endif
 #ifdef REFLECTION
 #ifdef ATM_LUZ
 vec4 aL=vLuz;aL.g*=.5;aL.b*=3.;

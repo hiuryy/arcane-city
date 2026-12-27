@@ -2,7 +2,15 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 4, biblioteca, chamas e duelo
+## Entrega 5, loja, mochila e interiores melhores
+
+- A alfaiataria da Rua do Arco abre pela porta. No provador, você vê a roupa no espelho antes de pagar: casaco, modelo, forro, cachecol, calça e botas.
+- No balcão há oito amuletos, com efeito de verdade em corrida, salto, voo, magia, luta ou pagamento, e três poções.
+- Mochila no alto da tela, para trocar os dois amuletos em uso e tomar poções.
+- Biblioteca maior, com o teto mais alto e mesas de leitura.
+- Arena do duelo nova, com colunas de mármore, cúpula de estrelas e arquibancada.
+
+Da Entrega 4:
 
 - A Biblioteca do Arco abre pela porta da frente. Dentro há salão, mezanino e estantes para explorar.
 - Três páginas perdidas completam o Livro das Chamas, que ensina um poder novo.
@@ -33,7 +41,7 @@ Da Entrega 2:
 
 Da Entrega 1: telecinese, as três pedras rúnicas e o arco do largo, gráficos em quatro níveis e medidor de fluidez.
 
-O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas e as vitórias no duelo.
+O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas, as vitórias no duelo, as roupas, os amuletos e as poções.
 
 ## Como jogar
 
@@ -53,6 +61,7 @@ O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as cen
 | Duelo: golpe | Botão Golpe | J |
 | Duelo: defender | Segurar Defender | Segurar K |
 | Duelo: esquivar | Botão Esquiva | L ou Espaço |
+| Duelo: tomar chá | Botão Chá | H |
 | Entrar no carro, em portas, pegar e entregar | Botão que aparece no meio da tela | E |
 | Acelerar, frear e dar ré | Acelerar e Frear | W e S |
 | Virar | Dedo do lado esquerdo | A e D |
@@ -60,6 +69,7 @@ O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as cen
 | Buzina | Botão Buzina | H |
 | Sair do carro | Botão Sair | G |
 | Trabalhos | Botão da maleta, no alto | T |
+| Mochila | Botão da mochila, no alto | I |
 | Pausa e ajustes | Botão do alto, à direita | Esc |
 
 ## Como rodar
