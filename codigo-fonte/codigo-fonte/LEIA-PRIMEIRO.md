@@ -1,0 +1,130 @@
+# Arcane City: código-fonte e passagem
+
+RPG de mundo aberto em português, para o navegador do celular (alvo: Galaxy S23 Ultra). Uma cidade comum onde a magia existe em segredo.
+
+O site publicado fica na raiz do repositório. Esta pasta, `codigo-fonte`, é de onde ele sai. **Nunca edite o `jogo.js` da raiz:** ele é gerado a partir de `game/src`.
+
+## Antes de mexer
+
+- Uma IA por vez. Se duas mexerem ao mesmo tempo, uma apaga o trabalho da outra.
+- Terminou uma mudança: envie o site gerado para a raiz **e** o fonte para esta pasta, e atualize a seção "Situação" abaixo.
+- O repositório é público. Não coloque dados pessoais, senhas nem arte sem licença livre.
+
+## Situação
+
+### Funciona
+
+- Bairro com a rua principal, a Rua do Poente, a Travessa dos Fundos, um quintal, a Praça do Relógio e a Biblioteca do Arco.
+- Mago com andar, correr, saltar, voar e pousar, em ruas e telhados. Casaco e cachecol com movimento próprio.
+- Telecinese: erguer, mover, aproximar, afastar e arremessar. Enigma das três pedras rúnicas, que abre o arco do largo.
+- Doze centelhas no alto do bairro. A cada três, o voo rápido acelera.
+- Toque no celular, teclado e mouse no computador, quatro níveis gráficos (Baixa, Média, Alta e Ultra) e medidor de FPS.
+- Os ajustes ficam guardados no aparelho.
+
+### Falta, nesta ordem
+
+1. **Carro para dirigir e entregas que pagam.** Já existem carros parados na rua (`mundo.js`, `dados.carros`, modelo em `carro.glb` com portas, rodas e volante separados). Falta dirigir, câmera do carro, trabalho de entregador e de motorista, e dinheiro.
+2. **Editor de personagem e progresso salvo.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
+3. **Loja e inventário**, com roupas e itens.
+4. **Casa por dentro**, canal, dia e noite.
+5. **Magia e combate:** bola de fogo, teletransporte, escudo e raio, com três níveis cada, e combate básico.
+6. **Moradores com rotina, diálogos, a missão principal e segredos.**
+7. **Teste de aprovação**, descrito abaixo.
+
+O progresso (centelhas, enigma) ainda não é salvo.
+
+## O que o dono do jogo já decidiu
+
+- Web, sem Unity, com Babylon.js. Hospedagem no GitHub Pages, com envio manual dos arquivos.
+- Visual com o clima de fantasia escolar britânica: luz quente, névoa, pedra antiga e magia brilhante. O visual atual da rua foi aprovado e é a base. Nada de nome, marca ou personagem de obra existente.
+- Vida urbana comum junto com a magia. Muita coisa para fazer, não só um mapa bonito.
+- Primeira versão pequena e divertida, com 20 a 30 minutos de conteúdo. O mapa só cresce depois.
+- O que ainda não funciona não aparece na tela. Nenhum botão de enfeite.
+- Cada etapa é testada antes de seguir, e ele é avisado antes de mudar algo combinado.
+- Salvamento no próprio navegador, sem cadastro: personagem, dinheiro, inventário, roupas, magias, missão, segredos, horário e posição. Duas cópias alternadas, dados com versão, e código de texto para levar o progresso a outro aparelho.
+
+**Critério de aprovação da primeira versão:** jogar 20 minutos, dirigir, trabalhar, ganhar dinheiro, entrar em casa, conversar com moradores, usar magia e completar uma missão, sem função falsa nem tela só ilustrativa, e bonito no S23 Ultra.
+
+**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB. Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 55 a 60 FPS em Média, voando. Alta ainda não foi medida.
+
+## Como gerar
+
+Precisa de Linux, macOS ou WSL, com Node 20.11 ou mais novo e Python 3. Dentro desta pasta:
+
+```
+npm ci
+npm run preparar
+npm run site
+```
+
+- `npm run preparar` abre os zips de `arte/`, refaz a cidade e monta os pacotes de `game/pacote`. Rode de novo sempre que baixar o repositório.
+- `npm run site` cria a pasta `dist` e o `site.zip`. O conteúdo de `dist` (14 arquivos) vai para a **raiz** do repositório, por cima dos antigos.
+- Para jogar no computador: `cd dist && python3 -m http.server 8000` e abra `http://localhost:8000`.
+
+## Como testar
+
+- No navegador: abra o site local com as ferramentas do desenvolvedor e simule um celular deitado.
+- Sem navegador, em Linux com Mesa (`libegl1`, `libgles2`): `node tools/jogar.mjs tools/roteiros/percurso.mjs shots/p 960x448 media`. Os roteiros controlam o jogo de verdade, com física e imagem, e gravam fotos em `shots/`.
+
+| Roteiro | O que confere |
+|---|---|
+| `percurso` | bairro inteiro a pé, ida e volta, pouso em 14 lugares e a borda da cidade |
+| `voo`, `fora`, `toque_voo` | voo, telhados, limites e botões de voo |
+| `magia`, `enigma`, `arco` | telecinese, pedras rúnicas e arco |
+| `movimento`, `basico`, `toque` | andar, correr, saltar e toque |
+| `niveis`, `peso`, `peso_z`, `estresse` | níveis gráficos, peso da cena e uso prolongado |
+
+`npm run testar-site` abre o `dist` pronto e confere a carga, inclusive com arquivo faltando.
+
+## Onde fica cada coisa
+
+| Caminho | Conteúdo |
+|---|---|
+| `game/src/principal.js` | início: carrega, monta e liga tudo |
+| `game/src/personagem.js`, `pano.js` | corpo, movimento, voo, animação e tecido |
+| `game/src/mundo.js` | cidade, objetos, carros e o que aparece de cada ponto |
+| `game/src/telecinese.js`, `centelhas.js`, `efeitos.js` | magia |
+| `game/src/graficos.js`, `materiais.js`, `reflexo.js` | luz, qualidade e materiais |
+| `game/src/controles.js`, `camera.js`, `interface.js`, `audio.js` | entrada, câmera, telas e som |
+| `game/index.html`, `game/estilo.css` | botões e menus |
+| `tools/rua/` | modelagem da cidade por código |
+| `tools/mundo/gerar.mjs` | objetos soltos, luzes, limites do mapa e nascimento |
+| `tools/luz/` | luz pré-calculada (`gerar.mjs`) e visibilidade por região (`visao.mjs`) |
+| `tools/pacote/empacotar.mjs` | junta a arte nos arquivos `.pac` |
+| `tools/build.mjs`, `tools/fonte.mjs` | gera o site e o pacote deste código |
+| `arte/` | texturas, modelos e sons prontos, e os geradores de arte |
+| `CONTRATO.md` | regras de arte: escala, materiais e limites |
+
+### Mudou a cidade
+
+Rode nesta ordem. A luz e a visibilidade precisam de `g++`.
+
+```
+node tools/rua/rua.mjs
+node tools/rua/testa_colisores.mjs
+node tools/luz/visao.mjs
+node tools/mundo/gerar.mjs
+node tools/luz/gerar.mjs 220
+node tools/pacote/empacotar.mjs
+```
+
+A luz é gravada por vértice: mudou qualquer malha em `tools/rua`, é preciso refazer `luz/gerar.mjs`, senão as cores saem trocadas. `luz.bin`, `sonda.bin` e `visao.json` ficam em `game/assets_rua` e vão dentro de `arte/arte-cidade.zip`.
+
+### Mudou só o jogo
+
+Editou `game/src`, `index.html` ou `estilo.css`: basta `npm run site`.
+
+### Devolver o fonte ao GitHub
+
+`node tools/fonte.mjs codigo-fonte.zip` monta esta pasta de novo, com menos de 100 arquivos.
+
+## Cuidados que já custaram tempo
+
+- Ande com `E.y = 1` para frente. O mundo é de mão direita, em metros, com Y para cima. A rua corre no eixo Z.
+- A malha `sombra.glb` também vira colisão acima de 3,6 m, para pousar nos telhados. Uma face de sombra grande demais vira parede invisível.
+- Trocar de versão: os endereços levam `?v=`, e o `versao.json` avisa o celular. Não tire isso.
+- Os geradores do personagem e de parte das texturas dependem de bibliotecas de arte gratuitas que não estão aqui (MakeHuman, Quaternius e Poly Haven). O resultado pronto está em `arte/`, então só faz falta para refazer essas peças.
+
+## Licenças
+
+Toda a arte de terceiros é de domínio público (CC0). Babylon.js usa Apache 2.0 e Havok, MIT. A lista completa está em `docs/CREDITOS.txt`.

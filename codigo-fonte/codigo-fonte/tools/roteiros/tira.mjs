@@ -1,0 +1,3 @@
+// quadros seguidos de perto, de lado: anda, corre, dispara e voa
+export default async({j,B,passos,foto})=>{const{E,C,P}=j;await j.entrar();passos(1);const o=C.passo;C.passo=(dt,P_,m)=>{const s=C.giro;C.giro=P.giro+(j.ang??2.2);C.dist=1.9;o(dt,P_,m);C.giro=s;C.frente.set(Math.sin(s),0,Math.cos(s))};
+ E.y=.5;passos(1);for(let i=0;i<4;i++){passos(.13);foto('a'+i)}E.y=1;passos(1);for(let i=0;i<4;i++){passos(.1);foto('b'+i)}E.correr=true;passos(.8);for(let i=0;i<4;i++){passos(.07);foto('c'+i)}E.correr=false;P.voar(true);C.altura=-.2;passos(1.6);j.ang=.6;for(let i=0;i<4;i++){passos(.3);foto('d'+i)}}
