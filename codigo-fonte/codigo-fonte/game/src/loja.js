@@ -9,7 +9,9 @@ export function criarLoja(scene,S,k){const{P,C,T,X,M,R,I,E,som,W,U,D}=k;const A=
  A.comprarAmuleto=id=>{const a=AMULETOS.find(x=>x.id===id);if(!a||A.amuletos.includes(id)||!cobrar(a.preco))return false;A.amuletos.push(id);if(A.equip.length<LUGARES_AMULETO)A.equip.push(id);ef();A.mudou?.();return true};
  A.comprarPocao=id=>{const p=POCOES.find(x=>x.id===id);if(!p||A.pocoes[id]>=MAXIMO||!cobrar(p.preco))return false;A.pocoes[id]++;A.mudou?.();return true};
  A.equipar=id=>{if(!A.amuletos.includes(id))return false;const i=A.equip.indexOf(id);if(i>=0)A.equip.splice(i,1);else{if(A.equip.length>=LUGARES_AMULETO)return false;A.equip.push(id)}som.tocar('confirma',.3,i>=0?.8:1.15);ef();A.mudou?.();return true};
- A.usar=id=>{if(!(A.pocoes[id]>0))return false;if(id==='cha'){if(!U.ativo||chas>=3||U.vida>=U.max||!U.curar(40))return false;chas++}else if(id==='elixir')A.impeto=60;else{if(A.sorte)return false;A.sorte=true}A.pocoes[id]--;ef();som.brilho(id==='cha'?[392,523,659]:[523,659,880],.05);A.mudou?.();return true};
+ // presente de um baú: uma poção, se ainda couber na mochila
+ A.ganhar=id=>{const p=POCOES.find(x=>x.id===id);if(!p||A.pocoes[id]>=MAXIMO)return'';A.pocoes[id]++;return p.nome};
+ A.usar=id=>{if(!(A.pocoes[id]>0))return false;if(id==='cha'){const u=k.luta();if(!u||chas>=3||u.vida>=u.max||!u.curar(40))return false;chas++}else if(id==='elixir')A.impeto=60;else{if(A.sorte)return false;A.sorte=true}A.pocoes[id]--;ef();som.brilho(id==='cha'?[392,523,659]:[523,659,880],.05);A.mudou?.();return true};
  A.vestir=(p,o)=>{if(!meu(p,o))return false;A.veste={...A.veste,[p]:o};P.roupas.vestir(A.veste);A.mudou?.();return true};
  // ---------- entrar e sair ----------
  const trocar=(on,f)=>{if(ocupado)return;ocupado=true;if(T.preso)T.soltar();I.clarao();som.tocar('confirma',.3,.7);setTimeout(()=>{S.ligar(on);X.dentro=on;I.interior(on);f();C.passo(.016,P,false);M.atualizar(C.cam.position,1,true);if(!on)R.atualizar(C.cam.position);ocupado=false},170)};
@@ -42,7 +44,7 @@ export function criarLoja(scene,S,k){const{P,C,T,X,M,R,I,E,som,W,U,D}=k;const A=
   L.replaceChildren(a,b)};
  // ---------- a cada quadro ----------
  A.passo=dt=>{if(S.dentro)S.passo(dt,P.corpo.position,A.aberta);if(A.impeto>0&&(A.impeto-=dt)<=0){A.impeto=0;ef();I.dica('O elixir passou',3)}
-  if(U.ativo!==lutava){lutava=U.ativo;chas=0}const c=U.ativo&&U.fase==='luta'?Math.min(3-chas,A.pocoes.cha):0;I.cha(c);const t=A.impeto>0?`Ímpeto ${Math.ceil(A.impeto)} s`:A.sorte?'Sorte: próximo serviço +30%':'';if(t!==badge)I.efeito(badge=t);
+  const u=k.luta();if(!!u!==lutava){lutava=!!u;chas=0}const c=u&&u.fase==='luta'?Math.min(3-chas,A.pocoes.cha):0;I.cha(c);const t=A.impeto>0?`Ímpeto ${Math.ceil(A.impeto)} s`:A.sorte?'Sorte: próximo serviço +30%':'';if(t!==badge)I.efeito(badge=t);
   if(!avisou&&!A.visitou&&!S.dentro&&!X.dentro&&!W.ativo&&!D.atual&&W.dinheiro>=80){avisou=true;setTimeout(()=>{if(!A.visitou)I.dica('Você já tem o que gastar! A alfaiataria da Rua do Arco vende roupas, amuletos e poções',9)},5200)}};
  A.marca=()=>S.dentro?[]:[{x:PORTA[0],z:PORTA[1],cor:'#d7a6ff',r:7}];
  A.dados=()=>({visitou:A.visitou,roupas:[...A.roupas],amuletos:A.amuletos,equip:A.equip,pocoes:A.pocoes,veste:A.veste,sorte:A.sorte,impeto:Math.round(A.impeto)});

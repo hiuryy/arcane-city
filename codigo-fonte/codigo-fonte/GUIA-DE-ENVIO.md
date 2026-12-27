@@ -27,11 +27,11 @@ O link fica no formato `https://SEU-USUARIO.github.io/arcane-city/`.
 1. Abra o link no Chrome, com o celular deitado.
 2. Toque em **Entrar na cidade**. O jogo abre em tela cheia.
 
-A primeira abertura baixa cerca de 28 MB. Prefira o Wi-Fi.
+A primeira abertura baixa cerca de 20 MB, e a floresta baixa mais 2,5 MB na primeira visita. Prefira o Wi-Fi.
 
 ## Nas próximas entregas
 
-Envie os 15 arquivos por cima dos antigos, pelo mesmo caminho. O GitHub substitui os de mesmo nome, e o jogo busca a versão nova sozinho.
+Envie os 16 arquivos por cima dos antigos, pelo mesmo caminho. O GitHub substitui os de mesmo nome, e o jogo busca a versão nova sozinho.
 
 ## Enviar o código-fonte
 

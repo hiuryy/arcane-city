@@ -14,33 +14,56 @@ const clima={ // valores do fim de tarde; o ciclo de dia e noite vai interpolar 
  nevoa:new B.Color3(.46,.66,1.02),nevoaSol:new B.Color3(1.7,1.25,.95),densidade:.0030,queda:.09,exposicao:1.18};
 
 // Extensão aplicada a todos os materiais PBR: luz pré-calculada por vértice, sonda para objetos móveis, névoa com altura, brilho mágico.
-let uni={luz:null,sonda:null,sondaArea:new B.Vector4(-32,-72,1/92,1/176),espelho:null,tela:new B.Vector2(1,1),tempo:0};
+let uni={luz:null,sonda:null,sondaArea:new B.Vector4(-32,-72,1/92,1/176),espelho:null,tela:new B.Vector2(1,1),tempo:0,terra:null,passo:new B.Vector2(1e6,1e6)};
 class Atmosfera extends B.MaterialPluginBase{
- constructor(m){super(m,'Atmosfera',210,{ATM_LUZ:false,ATM_ESPELHO:false,ATM_MOLHADO:false,ATM_AURA:false,ATM_FOLHA:false,ATM_TINGE:false},true,true);this.aura=0;this.corAura=new B.Color3(.35,.75,1)}
+ constructor(m){super(m,'Atmosfera',210,{ATM_LUZ:false,ATM_ESPELHO:false,ATM_MOLHADO:false,ATM_AURA:false,ATM_FOLHA:false,ATM_TINGE:false,ATM_TERRENO:false,ATM_VENTO:false,ATM_PANO:false,ATM_LONGE:false},true,true);this.aura=0;this.corAura=new B.Color3(.35,.75,1)}
  getClassName(){return'Atmosfera'}
  isCompatible(l){return l===B.ShaderLanguage.GLSL}
- prepareDefinesBeforeAttributes(d,scene,mesh){d.ATM_LUZ=!!mesh.isVerticesDataPresent?.('luz');d.ATM_MOLHADO=!!this._material.metadata?.molhado;d.ATM_ESPELHO=!!(this._material.metadata?.molhado&&uni.espelho);d.ATM_AURA=!!this._material.metadata?.magico;d.ATM_FOLHA=!!this._material.metadata?.folha;d.ATM_TINGE=!!this._material.metadata?.tinge}
+ prepareDefinesBeforeAttributes(d,scene,mesh){d.ATM_LUZ=!!mesh.isVerticesDataPresent?.('luz');d.ATM_MOLHADO=!!this._material.metadata?.molhado;d.ATM_ESPELHO=!!(this._material.metadata?.molhado&&uni.espelho);d.ATM_AURA=!!this._material.metadata?.magico;d.ATM_FOLHA=!!this._material.metadata?.folha;const x=this._material.metadata;d.ATM_TINGE=!!x?.tinge;d.ATM_TERRENO=!!(x?.segunda&&uni.terra);d.ATM_VENTO=!!x?.vento;d.ATM_PANO=!!x?.pano;d.ATM_LONGE=!!x?.longe}
  getAttributes(a,s,mesh){if(mesh.isVerticesDataPresent?.('luz'))a.push('luz')}
- getSamplers(s){s.push('atmSonda','atmEspelho')}
- getUniforms(){const u=[['atmCeu',4],['atmRebote',4],['atmLampada',4],['atmNevoa',4],['atmNevoaCor',4],['atmNevoaSol',4],['atmSol',4],['atmArea',4],['atmTela',4],['atmAura',4]];return{ubo:u.map(([name,size])=>({name,size,type:'vec4'})),vertex:'',fragment:u.map(([n])=>`uniform vec4 ${n};`).join('\n')}}
- bindForSubMesh(b){const c=clima;b.updateFloat4('atmCeu',c.ceu,uni.tempo,0,0);b.updateFloat4('atmRebote',c.rebote.r,c.rebote.g,c.rebote.b,1);b.updateFloat4('atmLampada',c.lampada.r,c.lampada.g,c.lampada.b,1);
+ getSamplers(s){s.push('atmSonda','atmEspelho');if(this._material.metadata?.segunda)s.push('atmSegunda','atmMapa')}
+ getUniforms(){const u=[['atmCeu',4],['atmRebote',4],['atmLampada',4],['atmNevoa',4],['atmNevoaCor',4],['atmNevoaSol',4],['atmSol',4],['atmArea',4],['atmTela',4],['atmAura',4],['atmVento',4],['atmOlho',4]];return{ubo:u.map(([name,size])=>({name,size,type:'vec4'})),vertex:'',fragment:u.map(([n])=>`uniform vec4 ${n};`).join('\n')}}
+ bindForSubMesh(b){const c=clima;b.updateFloat4('atmCeu',c.ceu,uni.tempo,0,0);b.updateFloat4('atmRebote',c.rebote.r,c.rebote.g,c.rebote.b,c.copa||0);b.updateFloat4('atmLampada',c.lampada.r,c.lampada.g,c.lampada.b,1);
   b.updateFloat4('atmNevoa',c.densidade,c.queda,6,.9);b.updateFloat4('atmNevoaCor',c.nevoa.r,c.nevoa.g,c.nevoa.b,1);b.updateFloat4('atmNevoaSol',c.nevoaSol.r,c.nevoaSol.g,c.nevoaSol.b,1);b.updateFloat4('atmSol',SOL.x,SOL.y,SOL.z,0);
   b.updateFloat4('atmArea',uni.sondaArea.x,uni.sondaArea.y,uni.sondaArea.z,uni.sondaArea.w);b.updateFloat4('atmTela',uni.tela.x,uni.tela.y,0,0);b.updateFloat4('atmAura',this.corAura.r,this.corAura.g,this.corAura.b,this.aura);
+  const x=this._material.metadata,o=this._material.getScene().activeCamera?.globalPosition;b.updateFloat4('atmVento',x?.vento||x?.pano||0,x?.some||0,uni.passo.x,uni.passo.y);if(o)b.updateFloat4('atmOlho',o.x,o.y,o.z,0);else b.updateFloat4('atmOlho',0,0,0,0);if(x?.segunda&&uni.terra){b.setTexture('atmSegunda',x.segunda);b.setTexture('atmMapa',uni.terra)}
   if(uni.sonda)b.setTexture('atmSonda',uni.sonda);if(uni.espelho&&this._material.metadata?.molhado)b.setTexture('atmEspelho',uni.espelho)}
  isReadyForSubMesh(){return true}
  getCustomCode(t){
-  if(t==='vertex')return{CUSTOM_VERTEX_DEFINITIONS:'#ifdef ATM_LUZ\nattribute vec4 luz;varying vec4 vLuz;\n#endif',CUSTOM_VERTEX_MAIN_BEGIN:'#ifdef ATM_LUZ\nvLuz=luz;\n#endif'};
+  if(t==='vertex')return{CUSTOM_VERTEX_DEFINITIONS:'#ifdef ATM_LUZ\nattribute vec4 luz;varying vec4 vLuz;\n#endif',CUSTOM_VERTEX_MAIN_BEGIN:'#ifdef ATM_LUZ\nvLuz=luz;\n#endif',CUSTOM_VERTEX_UPDATE_WORLDPOS:`
+#ifdef ATM_LONGE
+{vec3 o=finalWorld[3].xyz;vec3 q=atmOlho.xyz-o;vec3 z=normalize(q);vec3 r=normalize(cross(vec3(0.,1.,0.),z));vec3 c=cross(z,r);c=normalize(mix(vec3(0.,1.,0.),c,.55));float e=length(finalWorld[1].xyz);worldPos.xyz=o+(r*positionUpdated.x+c*positionUpdated.y)*e;vPositionW=worldPos.xyz;
+#ifdef NORMAL
+vNormalW=normalize(vec3(z.x*.45,.85,z.z*.45));
+#endif
+}
+#endif
+#ifdef ATM_VENTO
+{vec3 o=finalWorld[3].xyz;float h=max(worldPos.y-o.y,0.);float a=atmCeu.y;float f=o.x*.37+o.z*.21;if(atmVento.y>0.){float d=distance(o.xz,atmOlho.xz);worldPos.xyz=mix(o,worldPos.xyz,1.-smoothstep(atmVento.y-7.,atmVento.y,d));vec2 e=worldPos.xz-atmVento.zw;float l=length(e);worldPos.xz+=e/max(l,.05)*max(0.,.75-l)*.55*min(h*2.,1.);}
+float g=.5+.5*sin(a*.55+o.x*.05+o.z*.04);float s=min(h*.018+.012,.14)*atmVento.x*(.45+.9*g);if(h>.02){worldPos.x+=sin(a*1.35+f+worldPos.y*.6)*s;worldPos.z+=cos(a*1.1+f*1.3+worldPos.y*.5)*s*.8;worldPos.y+=sin(a*3.1+worldPos.x*2.3+worldPos.z*1.9)*s*.22;}vPositionW=worldPos.xyz;}
+#endif
+#ifdef ATM_PANO
+{vec3 o=finalWorld[3].xyz;float h=clamp(1.15-(worldPos.y-o.y),0.,1.2);float a=atmCeu.y;worldPos.x+=sin(a*3.3+worldPos.y*5.+o.z)*h*.075;worldPos.z+=cos(a*2.7+worldPos.y*4.3+o.x)*h*.075;vPositionW=worldPos.xyz;}
+#endif
+`};
   return{CUSTOM_FRAGMENT_DEFINITIONS:`
 #ifdef ATM_LUZ
 varying vec4 vLuz;
 #endif
 uniform sampler2D atmSonda;
+#ifdef ATM_TERRENO
+uniform sampler2D atmSegunda;uniform sampler2D atmMapa;
+#endif
 #ifdef ATM_ESPELHO
 uniform sampler2D atmEspelho;
 #endif
 float atmH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float atmRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(atmH(i),atmH(i+vec2(1.,0.)),f.x),mix(atmH(i+vec2(0.,1.)),atmH(i+vec2(1.,1.)),f.x),f.y);}
 vec3 atmAplicar(vec3 cor,vec3 pos,vec3 olho){vec3 d=pos-olho;float L=length(d);vec3 v=d/max(L,.001);float k=atmNevoa.y;float dy=d.y;float h=exp(-max(olho.y,0.)*k);float f=abs(dy)>.01?(1.-exp(-clamp(dy*k,-8.,8.)))/(dy*k):1.;float q=atmNevoa.x*max(L-atmNevoa.z,0.)*h*f+max(L-30.,0.)*.0008;float a=min(1.-exp(-q),atmNevoa.w);float s=max(dot(v,atmSol.xyz),0.);vec3 c=mix(atmNevoaCor.rgb,atmNevoaSol.rgb,.16*s+.5*pow(s,6.)+.34*pow(s,40.));return mix(cor,c,a);}
+`,CUSTOM_FRAGMENT_UPDATE_ALBEDO:`
+#ifdef ATM_TERRENO
+{vec2 p=vPositionW.xz;float r1=atmRuido(p*.17),r2=atmRuido(p*1.7+3.);float m=texture2D(atmMapa,(p-atmArea.xy)*atmArea.zw).r;vec3 t=texture2D(atmSegunda,p*.31).rgb;t=t*t*1.15;float k=smoothstep(.34,.62,m+(r2-.5)*.34+(.35-dot(surfaceAlbedo,vec3(.4)))*.25);float s=smoothstep(.80,.62,normalize(vNormalW).y);vec3 e=toLinearSpace(texture2D(albedoSampler,p.yx*.083+.37).rgb);surfaceAlbedo=mix(surfaceAlbedo,e*vColor.rgb,.38)*mix(vec3(.80,.86,.72),vec3(1.16,1.12,.98),r1);surfaceAlbedo=mix(surfaceAlbedo,t*mix(.85,1.1,r1),max(k,s*.85));}
+#endif
 `,CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:`
 #if defined(ATM_TINGE) && defined(VERTEXCOLOR)
 finalEmissive*=vColor.rgb*(.55+.9*pow(max(dot(normalW,viewDirectionW),0.),1.5));
@@ -49,7 +72,7 @@ finalEmissive*=vColor.rgb*(.55+.9*pow(max(dot(normalW,viewDirectionW),0.),1.5));
 #ifdef ATM_LUZ
 vec4 aL=vLuz;aL.g*=.5;aL.b*=3.;
 #else
-vec4 aL=texture2D(atmSonda,(vPositionW.xz-atmArea.xy)*atmArea.zw);aL.g*=.5;aL.b*=3.;
+vec4 aL=texture2D(atmSonda,(vPositionW.xz-atmArea.xy)*atmArea.zw);aL.g*=.5;aL.b*=3.;aL.r=max(aL.r,atmRebote.w*smoothstep(3.,12.,vPositionW.y)*.95);
 #endif
 float aEsp=0.;float aSeco=1.;
 #ifdef ATM_MOLHADO

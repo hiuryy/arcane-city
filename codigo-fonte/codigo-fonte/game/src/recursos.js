@@ -1,5 +1,5 @@
 // Carrega arquivos com progresso real. Os endereços levam a versão, para o celular nunca misturar entregas.
-import * as B from './bab.js';
+import * as B from './bab.js';import {desfazer} from './desfazer.js';
 const cache=new Map();let base='',versao='';const prog={feito:0,total:0};
 export const configurar=(b,v='')=>{base=b;versao=v?'?v='+v:''};
 export async function baixar(lista,aoAvancar=()=>{}){prog.total=lista.reduce((s,a)=>s+a.bytes,0);prog.feito=0;
@@ -8,7 +8,7 @@ export async function baixar(lista,aoAvancar=()=>{}){prog.total=lista.reduce((s,
   if(nome.endsWith('.pac')){const n=new DataView(buf.buffer,buf.byteOffset).getUint32(0,true),c=JSON.parse(new TextDecoder().decode(buf.subarray(4,4+n)));let o=4+n;for(const[k,t]of c){cache.set(k,buf.subarray(o,o+t));o+=t}}else cache.set(nome,buf)}))}
 export function recurso(nome){const d=cache.get(nome);if(!d)throw Error('Arquivo não carregado: '+nome);
  return{bytes:d,json:async()=>JSON.parse(new TextDecoder().decode(d)),blob:tipo=>new Blob([d],{type:tipo}),soltar:()=>cache.delete(nome),
-  async abrir(){if(d[0]!==31||d[1]!==139)return d.slice();const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())},
+  async abrir(){const f=d[0]===65&&d[1]===67&&d[2]===70&&d[3]===49;if(!f&&(d[0]!==31||d[1]!==139))return d.slice();const s=new Blob([f?d.subarray(4):d]).stream().pipeThrough(new DecompressionStream('gzip'));const r=new Uint8Array(await new Response(s).arrayBuffer());return f?desfazer(r):r},
   textura(scene,{srgb=true,mip=true}={}){return new Promise((ok,ruim)=>{const t=new B.Texture('data:'+nome,scene,{noMipmap:!mip,invertY:false,buffer:d,mimeType:'image/webp',onLoad:()=>ok(t),onError:(m)=>ruim(Error(nome+': '+m))});t.gammaSpace=srgb;t.anisotropicFilteringLevel=8})},
   async modelo(scene){return B.LoadAssetContainerAsync(d.slice(),scene,{pluginExtension:'.glb'})}}}
 export const existe=n=>cache.has(n);

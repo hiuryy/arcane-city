@@ -85,8 +85,12 @@ h1{font:500 clamp(40px,13vh,74px)/1 var(--titulo);letter-spacing:-.015em;text-wr
 #hud.interior #mapa,#hud.interior #alvo{display:none}#hud.interior #objetivo{left:calc(16px + env(safe-area-inset-left))}
 #acoes .fogo{display:none}#hud.chamas .fogo{display:flex}#b-chamas{right:108px;bottom:152px;border-color:rgba(255,160,70,.75);background:rgba(120,48,14,.55);color:#ffe2bd}#b-chamas.apertado{background:rgba(255,140,50,.75)}#hud.segurando .fogo,#hud.dirigindo .fogo{display:none}
 
+#acoes .trovao{display:none}#hud.raio .trovao{display:flex}#b-raio{right:200px;bottom:84px;border-color:rgba(120,255,190,.75);background:rgba(16,84,62,.58);color:#dcffe9}#b-raio.apertado{background:rgba(90,240,170,.7)}#b-raio::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(8,20,14,.72) var(--r,0deg),transparent 0)}#hud.duelo #b-raio{right:108px;bottom:152px}#hud.segurando .trovao,#hud.dirigindo .trovao,#hud.interior .trovao{display:none}
+#hud.duelo.campo #mapa{opacity:.55}
+#viagem{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,#1d3a28,#0b1610 75%);color:#e6f5e4;text-align:center}#viagem.oculto{display:none}#viagem h2{font:600 30px/1.2 var(--titulo)}#viagem p{margin:10px 0 16px;color:#b9d6bd}#viagem .trilho{height:3px;width:min(340px,70vw);margin:auto;background:rgba(200,240,210,.2);border-radius:9px;overflow:hidden}#viagem i{display:block;height:100%;background:#7dffb8;transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
+
 /* duelo de treino */
-#acoes .luta,#b-desistir,#placar,#minha{display:none}#hud.duelo #acoes .luta,#hud.duelo #b-desistir{display:flex}#hud.duelo #acoes button:not(.luta):not(.fogo),#hud.duelo #mira,#hud.duelo #objetivo,#hud.duelo #b-usar,#hud.duelo #saldo,#hud.duelo #b-trab,#hud.duelo #b-moch{display:none!important}
+#acoes .luta,#b-desistir,#placar,#minha{display:none}#hud.duelo #acoes .luta,#hud.duelo #b-desistir{display:flex}#hud.duelo #acoes button:not(.luta):not(.fogo):not(.trovao),#hud.duelo #mira,#hud.duelo #objetivo,#hud.duelo #b-usar,#hud.duelo #saldo,#hud.duelo #b-trab,#hud.duelo #b-moch{display:none!important}
 #b-golpe{border-color:rgba(200,225,255,.8);background:rgba(46,66,96,.62);color:#eef6ff}#b-golpe.apertado{background:rgba(150,195,255,.75)}#b-defender{right:112px;bottom:4px}#b-esquiva{right:92px;bottom:80px}#hud.duelo #b-chamas{right:14px;bottom:112px}
 #b-defender.apertado,#hud.defendendo #b-defender{background:rgba(232,184,114,.6);border-color:var(--ambar)}
 #b-chamas::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(20,10,6,.72) var(--r,0deg),transparent 0)}

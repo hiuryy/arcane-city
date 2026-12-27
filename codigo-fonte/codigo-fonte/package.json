@@ -1,12 +1,12 @@
 {
   "name": "arcane-city",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20.11" },
   "scripts": {
     "preparar": "node tools/preparar.mjs",
-    "site": "node tools/build.mjs 5 site.zip",
+    "site": "node tools/build.mjs 6 site.zip",
     "jogar": "node tools/jogar.mjs",
     "testar": "node tools/jogar.mjs tools/roteiros/basico.mjs shots/basico 960x448 media",
     "testar-site": "node tools/testa_dist.mjs"
