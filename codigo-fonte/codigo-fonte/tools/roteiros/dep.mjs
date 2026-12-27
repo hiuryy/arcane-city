@@ -1,2 +1,0 @@
-export default async({j,B,passos,p})=>{await j.entrar();const{E,P,C,T}=j;passos(.5);E.y=1;C.giro=.62;passos(2.8);E.correr=true;E.saltar=true;passos(.8);E.y=0;for(let i=0;i<8;i++){passos(.25);console.log('parando',p(),E.x,E.y,P.corpo.velocidade?.length?.()||'')}
- P.ir(new B.Vector3(7.3,.4,-30),0);C.giro=-1.57;passos(1);for(let i=0;i<60;i++){C.giro+=.105;passos(.1);if(Math.abs(C.cam.position.x)>7.95)console.log('cam',C.giro.toFixed(2),C.cam.position.asArray().map(x=>+x.toFixed(2)),p())}}

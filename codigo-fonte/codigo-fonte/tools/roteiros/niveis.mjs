@@ -1,1 +1,0 @@
-export default async({j,B,passos,foto,espera})=>{await j.entrar();passos(.5);for(const n of['baixa','media','alta']){[...document.querySelector('#niveis').children].find(b=>b.dataset.k===n).click();let k=0;for(;k<40;k++){j.render();await espera(30);if(j.scene.isReady(true)&&k>4)break}console.log(n,'pronto em',k);foto(n)}}

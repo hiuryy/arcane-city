@@ -1,5 +1,0 @@
-export default async({j,B,passos})=>{const{E,P}=j;await j.entrar();passos(1);let n=0;P.eventos.passo=()=>n++;const h=()=>{const a=P.ossos.get('hand_r'),b=P.ossos.get('foot_l');for(const x of[a,b])x.computeWorldMatrix(true);return`mao ${(a.getAbsolutePosition().z-P.corpo.position.z).toFixed(2)} pe ${(b.getAbsolutePosition().z-P.corpo.position.z).toFixed(2)}/${(b.getAbsolutePosition().y).toFixed(2)}`};
- for(const[y,c]of[[.5,0],[1,0],[1,1],[.5,0]]){E.y=y;E.correr=!!c;passos(1.2);n=0;const r=[];for(let i=0;i<8;i++){passos(.0667);r.push(h())}console.log(y,c,P.rapidez.toFixed(2),'fases',['Walk','Run','Sprint'].map(k=>P.compasso(k).toFixed(2)).join(),r.join(' | '))}
- E.y=1;E.correr=false;passos(1);n=0;passos(3);console.log('passos em 3 s correndo:',n);
- // virada brusca e resposta
- const t=(nome,f,cond)=>{let k=0;f();while(!cond()&&k<200){passos(.0167,null,.0167);k++}console.log(nome,(k*.0167).toFixed(2),'s')};E.y=0;passos(2);t('0→90% da corrida',()=>E.y=1,()=>P.rapidez>3.96);t('frear',()=>E.y=0,()=>P.rapidez<.4);t('meia-volta',()=>E.y=-1,()=>Math.abs(Math.cos(P.giro)+1)<.02)}
