@@ -1,0 +1,8 @@
+// Empurra o mago contra tudo, voando e a pé, e grava o trajeto do centro do corpo; tools/rua/vazados.mjs (SEG=) diz se ele cruzou alguma parede desenhada.
+import fs from 'fs';import os from 'os';
+export default async({j,B,passos})=>{const{P,M}=j;const V=B.Vector3;await j.entrar();passos(2);let s=5;const R=()=>(s=(s*16807)%2147483647)/2147483647;const area=M.dados.limites.area,reg=[],ALT=.9;let presos=0;const cx=M.dados.colisores;
+ const dentro=(x,y,z)=>cx.some(c=>{const a=-c.ry,S=Math.sin(a),k=Math.cos(a),X=x-c.c[0],Z=z-c.c[2],u=X*k+Z*S,w=-X*S+Z*k;return Math.abs(u)<c.m[0]+.45&&Math.abs(w)<c.m[2]+.45&&Math.abs(y-c.c[1])<c.m[1]+(y<2?.9:1.1)});
+ const N=+process.env.N||500,volta=(voa,n,seg)=>{for(let i=0;i<n;i++){const r=area[R()*area.length|0],x=r[0]+R()*(r[2]-r[0]),z=r[1]+R()*(r[3]-r[1]),y=voa?(R()<.5?1.5+R()*6:36+R()*8):.05;if(dentro(x,y+(voa?.9:1.6),z)){i-=.9;continue}
+   P.ir(new V(x,y,z),0);if(voa)P.voar(true,true);const ent={x:0,z:0,y:0,correr:true,saltar:false,segurar:false,subir:0,olhar:null,carga:0};let g=R()*6.283,el=0,a=null;
+   for(let t=0,k=0;t<seg;t+=1/30,k++){const q0=P.corpo.position;if(k%45===0){g=voa&&k?g+(R()-.5)*2.4:R()*6.283;el=voa?(R()-(q0.y>22?.85:.5))*1.3:0;ent.correr=R()<.75}ent.x=Math.sin(g)*Math.cos(el);ent.z=Math.cos(g)*Math.cos(el);ent.y=Math.sin(el);ent.saltar=!voa&&k%40===0;P.passo(1/30,ent);if(voa&&!P.voando)P.voar(true,true);const q=P.corpo.position,b=[q.x,q.y+ALT,q.z];if(a&&Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])<3)reg.push(...a,...b);a=b}}};
+ const t0=Date.now();volta(true,N,9);const nv=reg.length/6;volta(false,N/2|0,6);fs.writeFileSync(os.tmpdir()+'/seg.bin',Buffer.from(Float32Array.from(reg).buffer));console.log('passos voando',nv,'a pé',reg.length/6-nv,'em',(Date.now()-t0)/1000|0,'s')}

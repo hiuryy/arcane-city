@@ -19,24 +19,27 @@ O site publicado fica na raiz do repositório. Esta pasta, `codigo-fonte`, é de
 - Telecinese: erguer, mover, aproximar, afastar e arremessar. Enigma das três pedras rúnicas, que abre o arco do largo.
 - Doze centelhas no alto do bairro. A cada três, o voo rápido acelera.
 - Toque no celular, teclado e mouse no computador, quatro níveis gráficos (Baixa, Média, Alta e Ultra) e medidor de FPS.
-- Os ajustes ficam guardados no aparelho.
+- Carros para dirigir (`carro.js`): entrar pela porta, acelerar, frear, ré, freio de mão, buzina, câmera própria e batidas.
+- Dois trabalhos com oito tipos de serviço (`trabalhos.js`, endereços em `lugares.js`), dinheiro, níveis e mapa do bairro (`mapa.js`).
+- Progresso guardado no aparelho (`guardar.js`): dinheiro, níveis de trabalho e centelhas, em duas cópias alternadas. O enigma das pedras ainda não é guardado.
+- Prédios fechados por todos os lados, com colisão que acompanha a forma (`tools/rua/solidos.mjs`), e quarteirões na borda (`tools/rua/borda.mjs`).
 
 ### Falta, nesta ordem
 
-1. **Carro para dirigir e entregas que pagam.** Já existem carros parados na rua (`mundo.js`, `dados.carros`, modelo em `carro.glb` com portas, rodas e volante separados). Falta dirigir, câmera do carro, trabalho de entregador e de motorista, e dinheiro.
-2. **Editor de personagem e progresso salvo.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
-3. **Loja e inventário**, com roupas e itens.
-4. **Casa por dentro**, canal, dia e noite.
-5. **Magia e combate:** bola de fogo, teletransporte, escudo e raio, com três níveis cada, e combate básico.
-6. **Moradores com rotina, diálogos, a missão principal e segredos.**
-7. **Teste de aprovação**, descrito abaixo.
-
-O progresso (centelhas, enigma) ainda não é salvo.
+1. **Biblioteca por dentro.** Entrar pela porta, andar pelas salas, achar um livro de magia gigante e aprender as chamas. O gelo pode vir de outro livro, em outro lugar. Na mesma etapa, um **duelo de treino** contra um personagem: golpe de espada, defesa, esquiva, feitiço e barra de vida. Depois, a casa e as lojas por dentro. Prédio sem nada para fazer dentro fica de porta trancada.
+2. **Gente na rua,** com rotina e conversa.
+3. **Editor de personagem.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
+4. **Loja e inventário**, com roupas e itens.
+5. **Casa por dentro**, canal, dia e noite.
+6. **Magia e combate:** as outras magias (teletransporte, escudo e raio), com três níveis cada, e inimigos pela cidade.
+7. **A missão principal e segredos.**
+8. **Teste de aprovação**, descrito abaixo.
 
 ## O que o dono do jogo já decidiu
 
 - Web, sem Unity, com Babylon.js. Hospedagem no GitHub Pages, com envio manual dos arquivos.
-- Visual com o clima de fantasia escolar britânica: luz quente, névoa, pedra antiga e magia brilhante. O visual atual da rua foi aprovado e é a base. Nada de nome, marca ou personagem de obra existente.
+- Visual com o clima de fantasia escolar britânica: luz quente, névoa, pedra antiga e magia brilhante. As cores atuais, com céu azul, pouca névoa e fachadas coloridas, foram aprovadas e são a base. Nada de nome, marca ou personagem de obra existente.
+- Prédio é sólido: o personagem só entra pela porta, nunca atravessando a parede, a pé ou voando.
 - Vida urbana comum junto com a magia. Muita coisa para fazer, não só um mapa bonito.
 - Primeira versão pequena e divertida, com 20 a 30 minutos de conteúdo. O mapa só cresce depois.
 - O que ainda não funciona não aparece na tela. Nenhum botão de enfeite.
@@ -45,7 +48,7 @@ O progresso (centelhas, enigma) ainda não é salvo.
 
 **Critério de aprovação da primeira versão:** jogar 20 minutos, dirigir, trabalhar, ganhar dinheiro, entrar em casa, conversar com moradores, usar magia e completar uma missão, sem função falsa nem tela só ilustrativa, e bonito no S23 Ultra.
 
-**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB. Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 55 a 60 FPS em Média, voando. Alta ainda não foi medida.
+**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB. Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 55 a 60 FPS em Média, voando. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra.
 
 ## Como gerar
 
@@ -71,8 +74,10 @@ npm run site
 | `percurso` | bairro inteiro a pé, ida e volta, pouso em 14 lugares e a borda da cidade |
 | `voo`, `fora`, `toque_voo` | voo, telhados, limites e botões de voo |
 | `magia`, `enigma`, `arco` | telecinese, pedras rúnicas e arco |
+| `dirigir`, `entregas`, `carona` | carro, os oito serviços, dinheiro e progresso |
+| `muros`, `olhos`, `buracos`, `aereo` | paredes que não se atravessam, câmera e buracos na cidade |
 | `movimento`, `basico`, `toque` | andar, correr, saltar e toque |
-| `niveis`, `peso`, `peso_z`, `estresse` | níveis gráficos, peso da cena e uso prolongado |
+| `niveis`, `peso`, `peso_z`, `peso_alta`, `estresse` | níveis gráficos, peso da cena e uso prolongado |
 
 `npm run testar-site` abre o `dist` pronto e confere a carga, inclusive com arquivo faltando.
 
@@ -83,6 +88,7 @@ npm run site
 | `game/src/principal.js` | início: carrega, monta e liga tudo |
 | `game/src/personagem.js`, `pano.js` | corpo, movimento, voo, animação e tecido |
 | `game/src/mundo.js` | cidade, objetos, carros e o que aparece de cada ponto |
+| `game/src/carro.js`, `trabalhos.js`, `lugares.js`, `mapa.js`, `guardar.js` | carro, serviços, endereços, mapa e progresso |
 | `game/src/telecinese.js`, `centelhas.js`, `efeitos.js` | magia |
 | `game/src/graficos.js`, `materiais.js`, `reflexo.js` | luz, qualidade e materiais |
 | `game/src/controles.js`, `camera.js`, `interface.js`, `audio.js` | entrada, câmera, telas e som |
@@ -102,6 +108,7 @@ Rode nesta ordem. A luz e a visibilidade precisam de `g++`.
 ```
 node tools/rua/rua.mjs
 node tools/rua/testa_colisores.mjs
+node tools/rua/vazados.mjs
 node tools/luz/visao.mjs
 node tools/mundo/gerar.mjs
 node tools/luz/gerar.mjs 220
@@ -120,6 +127,7 @@ Editou `game/src`, `index.html` ou `estilo.css`: basta `npm run site`.
 
 ## Cuidados que já custaram tempo
 
+- Confira prédio novo também do alto e por trás. O jogador voa, e uma fachada sem fundo aparece.
 - Ande com `E.y = 1` para frente. O mundo é de mão direita, em metros, com Y para cima. A rua corre no eixo Z.
 - A malha `sombra.glb` também vira colisão acima de 3,6 m, para pousar nos telhados. Uma face de sombra grande demais vira parede invisível.
 - Trocar de versão: os endereços levam `?v=`, e o `versao.json` avisa o celular. Não tire isso.

@@ -2,11 +2,11 @@
 
 Faça no computador, com o repositório `arcane-city` público.
 
-**Já jogou a Entrega 1?** Faça só o passo 1 com o zip novo. O link continua o mesmo.
+**O jogo já está no ar?** Faça só o passo 1 com o zip novo. O link continua o mesmo.
 
 ## 1. Enviar os arquivos
 
-1. Baixe o zip da entrega mais nova e **extraia** a pasta. O GitHub não abre o zip sozinho.
+1. Baixe o zip da entrega mais nova e **extraia** a pasta. Não envie o zip: o GitHub recusa arquivo com mais de 25 MB e também não abre o zip sozinho.
 2. Abra o repositório no GitHub e clique em **Add file** e depois em **Upload files**. Se o repositório estiver vazio, clique em **uploading an existing file**.
 3. Abra a pasta extraída, selecione **os arquivos de dentro dela** e arraste todos para a página. Não arraste a pasta.
 4. Espere todos terminarem e clique em **Commit changes**.
@@ -35,11 +35,13 @@ Envie os 14 arquivos por cima dos antigos, pelo mesmo caminho. O GitHub substitu
 
 ## Enviar o código-fonte
 
+Envie depois do jogo, em um envio separado. Juntos, os dois ficam grandes demais.
+
 É o que permite outra pessoa ou outra IA continuar o jogo. Faça no computador, no mesmo repositório.
 
 1. Baixe `codigo-fonte.zip` e **extraia**. Dentro dele há uma pasta chamada `codigo-fonte`.
 2. No repositório, na primeira página, clique em **Add file** e depois em **Upload files**.
-3. Aqui é diferente do jogo: arraste **a pasta `codigo-fonte` inteira** para a página. São menos de 100 arquivos, e cabe em um envio só.
+3. Aqui é diferente do jogo: arraste **a pasta `codigo-fonte` inteira** para a página. São menos de 100 arquivos, e cabe em um envio só. Se o GitHub reclamar do tamanho, envie primeiro a pasta sem a subpasta `arte` e depois a subpasta `arte`, já dentro de `codigo-fonte`.
 4. Espere todos terminarem e clique em **Commit changes**.
 
 Confira: aparece uma pasta `codigo-fonte` ao lado do `index.html`. O link do jogo não muda.

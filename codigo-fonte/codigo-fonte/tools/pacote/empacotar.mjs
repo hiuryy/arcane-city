@@ -8,7 +8,7 @@ const ob=JSON.parse(ler('assets_objetos/objetos.json'));for(const p of Object.va
 const mundo=JSON.parse(ler('assets/mundo.json'));mundo.luzes=[];
 fs.mkdirSync(G+'pacote',{recursive:true});fs.copyFileSync(G+'../node_modules/@babylonjs/havok/lib/esm/HavokPhysics.wasm',G+'pacote/fisica.wasm');
 // A rua é modelada por quarteirão; aqui as malhas de mesmo material viram uma só por metade da rua: menos chamadas de desenho.
-const ZONAS=['fundo','torre','torre_d','rua_sul','rua_sul_d','rua_norte','rua_norte_d','r2_sul','r2_sul_d','r2_norte','r2_norte_d','praca','praca_d','travessa','quintal'];const zona=n=>{const m=/^rua_b(\d)(_d)?$/.exec(n);return m?(+m[1]<3?'rua_sul':'rua_norte')+(m[2]||''):n};
+const ZONAS=['fundo','borda_o','borda_n','borda_l','borda_s','torre','torre_d','rua_sul','rua_sul_d','rua_norte','rua_norte_d','r2_sul','r2_sul_d','r2_norte','r2_norte_d','praca','praca_d','travessa','quintal'];const zona=n=>{const m=/^rua_b(\d)(_d)?$/.exec(n);return m?(+m[1]<3?'rua_sul':'rua_norte')+(m[2]||''):n};
 function juntarRua(){const b=ler('assets_rua/rua.glb'),L=ler('assets_rua/luz.bin'),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);
  const ac=(i,T)=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],c={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],o=(v.byteOffset||0)+(a.byteOffset||0);return new T(bin.buffer.slice(bin.byteOffset+o,bin.byteOffset+o+a.count*c*T.BYTES_PER_ELEMENT))};
  const g=new Map();let o=0;for(const no of j.nodes){if(no.mesh==null)continue;for(const p of j.meshes[no.mesh].primitives){const A=p.attributes,pos=ac(A.POSITION,Float32Array),q=pos.length/3,luz=L.subarray(o,o+q*4);o+=q*4;let z=0;for(let i=2;i<pos.length;i+=3)z+=pos[i];const k=zona(no.name)+'|'+j.materials[p.material].name;

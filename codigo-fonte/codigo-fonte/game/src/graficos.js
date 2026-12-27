@@ -10,8 +10,8 @@ export const NIVEIS={
  ultra:{nome:'Ultra',escala:1.3,minimo:.95,fps:45,sombra:2048,cascatas:4,brilho:true,msaa:4,espelho:.6,fxaa:false,particulas:1.4,distancia:500}};
 
 const clima={ // valores do fim de tarde; o ciclo de dia e noite vai interpolar isto
- sol:new B.Color3(1,.68,.40),forcaSol:7.4,ceu:2.5,rebote:new B.Color3(1,.62,.36),lampada:new B.Color3(1,.52,.2),
- nevoa:new B.Color3(.62,.50,.46),nevoaSol:new B.Color3(2.7,1.55,.70),densidade:.0105,queda:.11,exposicao:1.0};
+ sol:new B.Color3(1,.80,.56),forcaSol:9.2,ceu:3.9,rebote:new B.Color3(1.1,.86,.66),lampada:new B.Color3(1,.52,.2),
+ nevoa:new B.Color3(.46,.66,1.02),nevoaSol:new B.Color3(1.7,1.25,.95),densidade:.0030,queda:.09,exposicao:1.18};
 
 // Extensão aplicada a todos os materiais PBR: luz pré-calculada por vértice, sonda para objetos móveis, névoa com altura, brilho mágico.
 let uni={luz:null,sonda:null,sondaArea:new B.Vector4(-32,-72,1/92,1/176),espelho:null,tela:new B.Vector2(1,1),tempo:0};
@@ -40,7 +40,7 @@ uniform sampler2D atmEspelho;
 #endif
 float atmH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float atmRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(atmH(i),atmH(i+vec2(1.,0.)),f.x),mix(atmH(i+vec2(0.,1.)),atmH(i+vec2(1.,1.)),f.x),f.y);}
-vec3 atmAplicar(vec3 cor,vec3 pos,vec3 olho){vec3 d=pos-olho;float L=length(d);vec3 v=d/max(L,.001);float k=atmNevoa.y;float dy=d.y;float h=exp(-max(olho.y,0.)*k);float f=abs(dy)>.01?(1.-exp(-clamp(dy*k,-8.,8.)))/(dy*k):1.;float q=atmNevoa.x*max(L-atmNevoa.z,0.)*h*f+max(L-30.,0.)*.0011;float a=min(1.-exp(-q),atmNevoa.w);float s=max(dot(v,atmSol.xyz),0.);vec3 c=mix(atmNevoaCor.rgb,atmNevoaSol.rgb,.16*s+.5*pow(s,6.)+.34*pow(s,40.));return mix(cor,c,a);}
+vec3 atmAplicar(vec3 cor,vec3 pos,vec3 olho){vec3 d=pos-olho;float L=length(d);vec3 v=d/max(L,.001);float k=atmNevoa.y;float dy=d.y;float h=exp(-max(olho.y,0.)*k);float f=abs(dy)>.01?(1.-exp(-clamp(dy*k,-8.,8.)))/(dy*k):1.;float q=atmNevoa.x*max(L-atmNevoa.z,0.)*h*f+max(L-30.,0.)*.0008;float a=min(1.-exp(-q),atmNevoa.w);float s=max(dot(v,atmSol.xyz),0.);vec3 c=mix(atmNevoaCor.rgb,atmNevoaSol.rgb,.16*s+.5*pow(s,6.)+.34*pow(s,40.));return mix(cor,c,a);}
 `,CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:`
 #ifdef REFLECTION
 #ifdef ATM_LUZ
@@ -50,13 +50,13 @@ vec4 aL=texture2D(atmSonda,(vPositionW.xz-atmArea.xy)*atmArea.zw);aL.g*=.5;aL.b*
 #endif
 float aEsp=0.;float aSeco=1.;
 #ifdef ATM_MOLHADO
-{float aN=atmRuido(vPositionW.xz*.33)*.62+atmRuido(vPositionW.xz*1.15+7.)*.27+atmRuido(vPositionW.xz*4.1)*.11;float aP=smoothstep(.50,.60,aN)*smoothstep(.75,.95,normalW.y+.12);float aU=smoothstep(.30,.56,aN);aSeco=1.-.38*aU-.22*aP;float aV=max(dot(viewDirectionW,vec3(0.,1.,0.)),0.);float aF=pow(1.-aV,5.);
+{float aN=atmRuido(vPositionW.xz*.33)*.62+atmRuido(vPositionW.xz*1.15+7.)*.27+atmRuido(vPositionW.xz*4.1)*.11;float aP=smoothstep(.57,.66,aN)*smoothstep(.75,.95,normalW.y+.12);float aU=smoothstep(.42,.64,aN);aSeco=1.-.38*aU-.22*aP;float aV=max(dot(viewDirectionW,vec3(0.,1.,0.)),0.);float aF=pow(1.-aV,5.);
 #ifdef ATM_ESPELHO
 vec2 aO=(normalW.xz)*mix(.10,.012,aP);vec3 aE=texture2D(atmEspelho,gl_FragCoord.xy*atmTela.xy+aO).rgb;
 #else
-vec3 aE=mix(atmNevoaCor.rgb,vec3(.75,.55,.42),.5)*aL.r*1.3+atmLampada.rgb*aL.b*.25;
+vec3 aE=vec3(.40,.55,.80)*aL.r+atmLampada.rgb*aL.b*.25;
 #endif
-float aK=mix(aU*.30,1.,aP)*(.035+.93*aF)*1.25;finalRadianceScaled=mix(finalRadianceScaled,aE*aK,max(aP,aU*.55));aEsp=max(aP,aU*.55);finalSpecularScaled*=1.-aP;}
+float aK=mix(aU*.30,1.,aP)*(.035+.93*aF)*1.25;finalRadianceScaled=mix(finalRadianceScaled,aE*aK,max(aP,aU*.55));aEsp=max(aP,aU*.55);finalSpecularScaled*=(1.-aP)*.45;float aB=dot(finalDiffuse+finalSpecularScaled,vec3(.3,.55,.15));float aJ=1./(1.+max(aB-.55,0.)*.9);finalDiffuse*=aJ;finalSpecularScaled*=aJ;}
 #endif
 finalIrradiance*=aL.r*atmCeu.x;finalIrradiance+=surfaceAlbedo.rgb*aoOut.ambientOcclusionColor*(atmRebote.rgb*aL.g+atmLampada.rgb*aL.b);
 finalIrradiance*=aSeco;finalDiffuse*=aSeco;
@@ -75,11 +75,11 @@ finalColor.rgb=atmAplicar(min(finalColor.rgb,vec3(40.)),vPositionW,vEyePosition.
 let registrado=false;
 
 B.Effect.ShadersStore.ceuVertexShader='precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 vD;void main(){vD=position;vec4 p=worldViewProjection*vec4(position,1.);gl_Position=p.xyww;}';
-B.Effect.ShadersStore.ceuFragmentShader='precision highp float;varying vec3 vD;uniform sampler2D mapa;uniform vec3 sol;uniform vec3 nevoa;uniform vec3 nevoaSol;void main(){vec3 d=normalize(vD);float az=atan(d.x,d.z)/6.2831853;float el=asin(clamp(d.y,0.,1.))/1.5707963;vec3 a=textureLod(mapa,vec2(fract(az),1.-max(el,.002)),0.).rgb;vec3 c=a*a*6.;float s=max(dot(d,sol),0.);c+=vec3(9.,6.,3.)*smoothstep(.9993,.9998,s)+vec3(1.6,.9,.36)*pow(s,90.)*.5;vec3 n=mix(nevoa,nevoaSol,.16*s+.5*pow(s,6.)+.34*pow(s,40.));float f=exp(-max(d.y,0.)*7.5)*.9;gl_FragColor=vec4(mix(c,n,f),1.);}';
+B.Effect.ShadersStore.ceuFragmentShader='precision highp float;varying vec3 vD;uniform sampler2D mapa;uniform vec3 sol;uniform vec3 nevoa;uniform vec3 nevoaSol;void main(){vec3 d=normalize(vD);float az=atan(d.x,d.z)/6.2831853;float el=asin(clamp(d.y,0.,1.))/1.5707963;vec3 a=textureLod(mapa,vec2(fract(az),1.-max(el,.002)),0.).rgb;vec3 c=a*a*6.;float s=max(dot(d,sol),0.);c+=vec3(9.,6.,3.)*smoothstep(.9993,.9998,s)+vec3(1.6,.9,.36)*pow(s,90.)*.5;vec3 n=mix(mix(nevoa,vec3(1.05,1.,1.05),.45),nevoaSol,.10*s+.38*pow(s,8.)+.34*pow(s,40.));float f=exp(-max(d.y,0.)*13.)*.8;gl_FragColor=vec4(mix(c,n,f),1.);}';
 
 export async function criarGraficos(engine,scene,opc={}){
  if(!registrado){B.RegisterMaterialPlugin('Atmosfera',m=>m instanceof B.PBRMaterial||m instanceof B.PBRMetallicRoughnessMaterial?new Atmosfera(m):null);registrado=true}
- scene.clearColor=new B.Color4(.5,.4,.36,1);scene.ambientColor=B.Color3.Black();
+ scene.clearColor=new B.Color4(.45,.58,.8,1);scene.ambientColor=B.Color3.Black();
  const tex=(u,o={})=>new B.Texture(null,scene,{invertY:false,noMipmap:false,...o,buffer:u});
  // céu
  const mapa=await recurso('ceu.webp').textura(scene,{srgb:false});mapa.wrapU=1;mapa.wrapV=0;
@@ -107,8 +107,8 @@ export async function criarGraficos(engine,scene,opc={}){
    const v=new B.Vector3(),listas=Array.from({length:c.cascatas},()=>[]);s.getShadowMap().getCustomRenderList=(k,l,n)=>{const m=s.getCascadeTransformMatrix(k);if(!m)return null;const a=m.m,e=Math.hypot(a[0],a[4],a[8]),r=listas[k];r.length=0;for(let i=0;i<n;i++){const x=l[i];if(!x)continue;const b=x.getBoundingInfo().boundingSphere,R=b.radiusWorld*e+1.02;B.Vector3.TransformCoordinatesToRef(b.centerWorld,m,v);if(Math.abs(v.x)<R&&Math.abs(v.y)<R)r.push(x)}return r}}
   for(const m of estava)G.sombras.addShadowCaster(m,false);
   G.pipeline?.dispose();const p=new B.DefaultRenderingPipeline('pos',true,scene,[camera]);p.samples=c.msaa;p.fxaaEnabled=c.fxaa;p.bloomEnabled=c.brilho;p.bloomThreshold=1.05;p.bloomWeight=.34;p.bloomKernel=nome==='ultra'?72:56;p.bloomScale=nome==='ultra'?.5:.35;p.imageProcessingEnabled=true;
-  const ip=p.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=clima.exposicao;ip.contrast=1.18;ip.vignetteEnabled=true;ip.vignetteWeight=1.5;ip.vignetteStretch=.4;ip.vignetteColor=new B.Color4(.12,.05,.02,0);ip.vignetteBlendMode=0;
-  const cc=new B.ColorCurves();cc.globalSaturation=14;cc.shadowsHue=215;cc.shadowsDensity=20;cc.highlightsHue=34;cc.highlightsDensity=22;ip.colorCurvesEnabled=true;ip.colorCurves=cc;G.pipeline=p;
+  const ip=p.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=clima.exposicao;ip.contrast=1.12;ip.vignetteEnabled=true;ip.vignetteWeight=.8;ip.vignetteStretch=.4;ip.vignetteColor=new B.Color4(.12,.05,.02,0);ip.vignetteBlendMode=0;
+  const cc=new B.ColorCurves();cc.globalSaturation=34;cc.shadowsHue=225;cc.shadowsDensity=10;cc.highlightsHue=38;cc.highlightsDensity=6;ip.colorCurvesEnabled=true;ip.colorCurves=cc;G.pipeline=p;
   camera.maxZ=c.distancia;G.aoMudar?.(c);G.escala=c.escala;aplicarEscala();for(const m of scene.materials)m.markAsDirty?.(B.Material.AllDirtyFlag)};
  // resolução dinâmica: alvo em pixels de altura, ajustada pela fluidez medida
  function aplicarEscala(){const h=Math.max(1,Math.min(innerWidth,innerHeight)),px=Math.min(devicePixelRatio||1,1080/h*G.escala);const lim=Math.min(px,(devicePixelRatio||1));engine.setHardwareScalingLevel(1/Math.max(.4,lim));const w=engine.getRenderWidth(),y=engine.getRenderHeight();uni.tela.set(1/w,1/y)}

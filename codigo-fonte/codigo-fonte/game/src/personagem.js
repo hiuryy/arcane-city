@@ -1,5 +1,5 @@
 // Mago: corpo físico, movimento em terra e no ar, mistura das animações e os detalhes que o deixam vivo (inclinação, olhar, molas).
-import * as B from './bab.js';import {recurso} from './recursos.js';import {FIXO,SOLTO,MAGO} from './fisica.js';import {criarPano} from './pano.js';
+import * as B from './bab.js';import {recurso} from './recursos.js';import {FIXO,SOLTO,MAGO,CARRO} from './fisica.js';import {criarPano} from './pano.js';
 const V=B.Vector3,Q=B.Quaternion,lim=B.Scalar.Clamp;const ALT=1.8,RAIO=.33,suave=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),volta=d=>((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,rampa=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const mola=(w,z)=>({x:0,v:0,passo(alvo,dt){const n=dt>.02?2:1,h=dt/n;for(let i=0;i<n;i++){this.v+=(w*w*(alvo-this.x)-2*z*w*this.v)*h;this.x+=this.v*h}return this.x}});
 export const VOO={normal:10,rapido:24,sobe:7,teto:62};
@@ -11,19 +11,19 @@ export async function criarPersonagem(scene,mundo,F){
  for(const m of P.malhas){m.isPickable=false;m.receiveShadows=true;m.alwaysSelectAsActiveMesh=true;m.metadata={};if(m.material&&m.name.includes('Hair'))m.material.backFaceCulling=false}
  mundo.vivos=P.malhas.filter(m=>!m.name.includes('Eyes'));
  const nasc=V.FromArray(mundo.dados.nascimento.p);const cc=new B.PhysicsCharacterController(nasc.add(new V(0,ALT/2+.05,0)),{capsuleHeight:ALT,capsuleRadius:RAIO},scene);
- cc.maxStepHeight=.27;cc.footOffset=ALT/2;cc.maxSlopeCosine=Math.cos(50*Math.PI/180);cc.characterMass=75;cc.characterStrength=260;cc.keepDistance=.03;cc.shape.filterMembershipMask=MAGO;cc.shape.filterCollideMask=FIXO|SOLTO;P.cc=cc;
+ cc.maxStepHeight=.27;cc.footOffset=ALT/2;cc.maxSlopeCosine=Math.cos(50*Math.PI/180);cc.characterMass=75;cc.characterStrength=260;cc.keepDistance=.03;cc.shape.filterMembershipMask=MAGO;cc.shape.filterCollideMask=FIXO|SOLTO|CARRO;P.cc=cc;
  // animações que giram sempre, misturadas pela velocidade; saltar e pousar entram por cima
  const an=Object.fromEntries(c.animationGroups.map(g=>[g.name,g]));for(const g of Object.values(an))g.stop();const peso={};const ciclo=['Idle','Walk','Run','Sprint','Fall','Hover','Fly'];for(const n of ciclo){an[n].start(true);an[n].setWeightForAllAnimatables(n==='Idle'?1:.0001);peso[n]=n==='Idle'?1:0}
  for(const n of['JumpStart','Land'])peso[n]=0;const uma=(n,v=1)=>{an[n].stop();an[n].start(false,v);an[n].setWeightForAllAnimatables(peso[n]=.01)};
  const dur=n=>(an[n].to-an[n].from)/60,Tw=dur('Walk'),Tr=dur('Run'),Ts=dur('Sprint'),W=inf.walkSpeed,R=inf.runSpeed,S=inf.sprintSpeed;const compasso=g=>{const m=g.animatables[0]?.masterFrame??g.from;return((m-g.from)/(g.to-g.from)%1+1)%1};P.compasso=n=>compasso(an[n]);const pano=criarPano(P.ossos,corpo);P.pano=pano;
  let ar=0,pouso=9,saltou=9,desdeChao=0,pediu=9,yVis=null,fase=0,forcaPouso=0,decolou=9;const G=new V(0,-16.5,0),baixo=new V(0,-1,0),desejo=new V();P.eventos={passo:null,pouso:null,salto:null,voo:null,borda:null};
  const inc=mola(11,.5),rol=mola(9,.55),tombo=mola(6,.7),curva=mola(5.5,.75),afunda=mola(17,.42),tor=mola(8,.6);let velFrente=0,giroVel=0,parado=0;
- P.ir=(p,ry)=>{cc.setPosition(new V(p.x,p.y+ALT/2+.05,p.z));cc.setVelocity(V.Zero());P.vel.setAll(0);yVis=null;P.voar(false,true);if(ry!=null)P.giro=ry};
+ P.ir=(p,ry)=>{P.levantar?.();cc.setPosition(new V(p.x,p.y+ALT/2+.05,p.z));cc.setVelocity(V.Zero());P.vel.setAll(0);yVis=null;P.voar(false,true);if(ry!=null)P.giro=ry};
  P.pe=()=>{const p=cc.getPosition();return new V(p.x,p.y-ALT/2,p.z)};
  P.voar=(on,mudo)=>{if(on===P.voando)return;P.voando=on;if(on){decolou=0;saltou=9;const v=cc.getVelocity();P.vel.set(v.x,Math.max(v.y,0)+(P.noChao?5.5:1.5),v.z)}else{P.vel.y=Math.min(P.vel.y,2)}if(!mudo)P.eventos.voo?.(on,P.noChao)};
  const virar=(g,rap,max,dt)=>{const d=volta(g-P.giro),m=max*dt,a=Math.abs(d)<.004?d:lim(d*(1-Math.exp(-rap*dt)),-m,m);P.giro+=a;return a/dt};
  // ent: {x,z} direção no mundo com intensidade 0..1; correr; saltar (toque); segurar; subir -1..1; y (para onde a câmera aponta, no voo); olhar (giro que a magia pede); carga
- P.passo=(dt,ent)=>{if(ent.saltar)pediu=0;else pediu+=dt;const forca=Math.min(1,Math.hypot(ent.x,ent.z)),anda=forca>.08;if(P.voando){voo(dt,ent,forca,anda);return}
+ P.passo=(dt,ent)=>{if(P.sentado)return;if(ent.saltar)pediu=0;else pediu+=dt;const forca=Math.min(1,Math.hypot(ent.x,ent.z)),anda=forca>.08;if(P.voando){voo(dt,ent,forca,anda);return}
   const s=cc.checkSupport(dt,baixo),ap=s.supportedState===B.CharacterSupportedState.SUPPORTED;let alvo=!anda?0:forca<.55?W*(.6+forca*.8):W+(R-W)*rampa(.5,.98,forca);if(anda&&ent.correr)alvo=S;if(ent.carga)alvo=Math.min(alvo,3.1);
   if(anda)desejo.set(ent.x/forca*alvo,0,ent.z/forca*alvo);else desejo.setAll(0);const v=cc.getVelocity(),rap=Math.hypot(P.vel.x,P.vel.z);
   const k=ap?(anda?(alvo>rap?(alvo>R+.5?4.2:7.5):8):(rap>R?6.5:10)):2.4;const ax=P.vel.x,az=P.vel.z;let nx=suave(P.vel.x,desejo.x,k,dt),nz=suave(P.vel.z,desejo.z,k,dt);
@@ -67,16 +67,25 @@ export async function criarPersonagem(scene,mundo,F){
  // depois da animação: olhar, tronco, amortecimento e tecido
  const os=n=>P.ossos.get(n),qx=new Q(),soma=(n,yaw,pit,rl=0)=>{const o=os(n);if(!o?.rotationQuaternion)return;Q.RotationYawPitchRollToRef(yaw,pit,rl,qx);qx.multiplyToRef(o.rotationQuaternion,o.rotationQuaternion)};
  let oy=0,op=0,alvoY=0,alvoP=0,tq=2,sorte=7;const acaso=()=>(sorte=(sorte*16807)%2147483647)/2147483647;const pel=os('pelvis');let segura=0;
- P.pose=(dt,cam,ocupado)=>{let ty,tp;const d=volta(cam.giro-P.giro);if(parado>2.5&&!ocupado){tq-=dt;if(tq<0){tq=1.8+acaso()*3.5;if(acaso()<.35){alvoY=0;alvoP=0}else{alvoY=(acaso()-.5)*1.5;alvoP=(acaso()-.6)*.4}}ty=alvoY;tp=alvoP}else{tq=1.5;const at=1-rampa(1.5,2.4,Math.abs(d));ty=lim(d,-1.05,1.05)*at*(P.voando?.5:.8)+lim(giroVel*.05,-.3,.3);tp=lim(cam.altura-.12,-.5,.45)*at*.6}
+ P.pose=(dt,cam,ocupado)=>{if(P.sentado){sentar(P.sentado,dt);return}let ty,tp;const d=volta(cam.giro-P.giro);if(parado>2.5&&!ocupado){tq-=dt;if(tq<0){tq=1.8+acaso()*3.5;if(acaso()<.35){alvoY=0;alvoP=0}else{alvoY=(acaso()-.5)*1.5;alvoP=(acaso()-.6)*.4}}ty=alvoY;tp=alvoP}else{tq=1.5;const at=1-rampa(1.5,2.4,Math.abs(d));ty=lim(d,-1.05,1.05)*at*(P.voando?.5:.8)+lim(giroVel*.05,-.3,.3);tp=lim(cam.altura-.12,-.5,.45)*at*.6}
   const k=parado>2.5?3.2:7;oy=suave(oy,ty,k,dt);op=suave(op,tp,k,dt);soma('spine_03',oy*.14,op*.08);soma('neck_01',oy*.32,op*.35);soma('head',oy*.5,op*.55);
   // ombros atrasam em relação ao quadril nas viradas, e o peso muda de perna quando parado
   const tw=tor.passo(lim(giroVel*.035,-.28,.28)*(P.voando?.4:1),dt);soma('spine_01',tw*.5,inc.x*-.25,rol.x*.35);soma('spine_02',tw*.5,inc.x*-.2,rol.x*.3);
   segura=suave(segura,parado>1?1:0,2,dt);if(segura>.01){const t=scene.tempoJogo,z=Math.sin(t*.42)*.5+Math.sin(t*.27+1)*.5;soma('spine_01',z*.035*segura,0,z*.02*segura);soma('spine_03',-z*.03*segura,Math.sin(t*1.35)*.012*segura,-z*.02*segura)}
   const b=afunda.passo(0,dt);if(Math.abs(b)>.0005){const y=lim(b,-.16,.03);soma('spine_01',0,-y*1.3);soma('spine_02',0,-y*1);dobrar(y)}
-  };P.tecido=dt=>pano.passo(dt);
+  };P.tecido=dt=>{if(!P.sentado)pano.passo(dt)};P.dentro=dentroDe;
  // agacha de verdade: baixa o quadril e dobra joelhos, mantendo os pés no lugar
  const pv=new V(),dobrar=y=>{if(P.voando||!P.noChao||y>=0){return}const pes=['l','r'].map(s=>{const f=os('foot_'+s);f.computeWorldMatrix(true);return[s,f.getAbsolutePosition().clone()]});pel.position.y+=y;pel.computeWorldMatrix(true);for(const[s,q]of pes)alcancar(os('thigh_'+s),os('calf_'+s),os('foot_'+s),q)};
- const alcancar=(cx,jo,pe,q)=>{for(const n of[cx,jo,pe])n.computeWorldMatrix(true);const a=cx.getAbsolutePosition().clone(),b=jo.getAbsolutePosition().clone(),c=pe.getAbsolutePosition().clone();const l1=V.Distance(a,b),l2=V.Distance(b,c),v=q.subtract(a),d=Math.min(v.length(),(l1+l2)*.999);v.normalize();const ca=lim((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1);let h=b.subtract(a);h.subtractInPlace(v.scale(V.Dot(h,v)));if(h.length()<.02)h=new V(Math.sin(P.giro),0,Math.cos(P.giro));h.normalize();const j=a.add(v.scale(l1*ca)).add(h.scale(l1*Math.sqrt(1-ca*ca)));mirarOsso(cx,jo,j.subtract(a).normalize(),1);mirarOsso(jo,pe,q.subtract(jo.getAbsolutePosition()).normalize(),1)};
+ const alcancar=(cx,jo,pe,q,polo,w=1)=>{for(const n of[cx,jo,pe])n.computeWorldMatrix(true);const a=cx.getAbsolutePosition().clone(),b=jo.getAbsolutePosition().clone(),c=pe.getAbsolutePosition().clone();const l1=V.Distance(a,b),l2=V.Distance(b,c),v=q.subtract(a),d=Math.min(v.length(),(l1+l2)*.999);v.normalize();const ca=lim((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1);let h=polo||b.subtract(a);h=h.clone();h.subtractInPlace(v.scale(V.Dot(h,v)));if(h.length()<.02)h=new V(Math.sin(P.giro),0,Math.cos(P.giro));h.normalize();const j=a.add(v.scale(l1*ca)).add(h.scale(l1*Math.sqrt(1-ca*ca)));mirarOsso(cx,jo,j.subtract(a).normalize(),w);mirarOsso(jo,pe,q.subtract(jo.getAbsolutePosition()).normalize(),w)};
+ // ao volante: S = {pai, w 0..1, quadril, pes[2], maos[2], olhar} com pontos em coordenadas do carro
+ const LADOS=['l','r'],mundoDe=(n,p)=>V.TransformCoordinates(p,n.computeWorldMatrix(true)),dirDe=(n,d)=>V.TransformNormal(d,n.computeWorldMatrix(true)).normalize(),i4=new B.Matrix();
+ const sentar=(S,dt)=>{const w=S.w,n=S.pai;for(const k of ciclo)an[k].setWeightForAllAnimatables(peso[k]=k==='Idle'?1:.0001);pel.computeWorldMatrix(true);const q=V.Lerp(pel.getAbsolutePosition(),mundoDe(n,S.quadril),w);pel.parent.computeWorldMatrix(true).invertToRef(i4);pel.position.copyFrom(V.TransformCoordinates(q,i4));pel.computeWorldMatrix(true);
+  soma('pelvis',0,-.16*w);soma('spine_01',0,-.1*w);soma('spine_02',0,-.04*w);soma('spine_03',0,.03*w);soma('neck_01',S.olhar*.35*w,.12*w);soma('head',S.olhar*.6*w,.12*w);for(const o of['pelvis','spine_01','spine_02','spine_03','neck_01','head'])os(o).computeWorldMatrix(true);
+  LADOS.forEach((s,i)=>{const cima=dirDe(n,new V(i?-.12:.12,1,.1)),fora=dirDe(n,new V(i?-.75:.75,-.65,-.1));alcancar(os('thigh_'+s),os('calf_'+s),os('foot_'+s),mundoDe(n,S.pes[i]),cima,w);mirarOsso(os('foot_'+s),os('ball_'+s)||os('foot_'+s).getChildTransformNodes()[0],dirDe(n,new V(0,.35,1)),w);
+   alcancar(os('upperarm_'+s),os('lowerarm_'+s),os('hand_'+s),mundoDe(n,S.maos[i]),fora,w);const m=os('middle_01_'+s);if(m)mirarOsso(os('hand_'+s),m,dirDe(n,new V(i?.35:-.35,.45,.8)),w)});
+  // a barra do casaco acompanha as coxas em vez de atravessar o banco
+  for(const k of['fl','fr','sl','sr','bl','br']){const a=os('saia1_'+k),b=os('saia2_'+k);if(a&&b){mirarOsso(a,b,dirDe(n,new V(0,k[0]==='f'?.12:-.05,k[0]==='b'?.5:1)),w)}}};
+ P.sentar=S=>{P.voar(false,true);P.vel.setAll(0);P.rapidez=0;P.sentado=S;cc.shape.filterMembershipMask=0};P.levantar=()=>{if(!P.sentado)return;P.sentado=null;corpo.parent=null;cc.shape.filterMembershipMask=MAGO;ar=0;pouso=9;desdeChao=0};
  return P}
 // Gira um osso para que ele aponte numa direção do mundo, depois da animação.
 const q1=new Q(),q2=new Q(),q3=new Q();

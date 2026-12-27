@@ -1,0 +1,3 @@
+// voo pelos lugares dos prints: travessa pelos dois lados e toda a borda da cidade
+export default async({j,B,passos,foto,p})=>{const{C,P,M}=j,V=B.Vector3,S=Math.PI;await j.entrar();passos(1);const L=[[20,16,22,S,.45],[20,16,-8,0,.45],[21,17,2,S,.95],[19,17,-14,.3,.95],[20,15,50,S,.4],[-14,17,-30,-S/2,.25],[-14,18,30,-S/2,.3],[46,18,0,S/2,.25],[46,18,50,S/2,.3],[10,18,-58,S,.25],[40,18,-44,S,.25],[-20,20,90,-.6,.25],[0,26,112,0,.3],[30,20,96,.8,.25],[20,34,20,S,1.0]];let i=0;
+ for(const[x,y,z,g,a]of L){P.ir(new V(x,y,z),g);if(!P.voando)P.voar(true);C.giro=g;C.altura=a;passos(.6);C.giro=g;C.altura=a;passos(.1);foto(String(i++).padStart(2,'0'))}}

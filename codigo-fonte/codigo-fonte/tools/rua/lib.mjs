@@ -9,7 +9,7 @@ let hv=0;export const vk=(c,k)=>{hv=(hv*1103515245+12345)&0x7fffffff;const h=((h
 export const nos=new Map();let noFixo=null;export const fixarNo=n=>{noFixo=n};
 export const est={cor:[1,1,1],var:.13,sujo:1,off:[0,0]};export const pintar=(c,o={})=>{est.cor=c||[1,1,1];est.var=o.var??.13;est.sujo=o.sujo??1};
 export const com=(c,o,f)=>{const s={...est};pintar(c,o);const r=f();Object.assign(est,s);return r};
-const corDe=(p,k=1)=>{const n=1+est.var*(ruido(p[0]*.42,p[1]*.42,p[2]*.42)*.75+ruido(p[0]*1.7+9,p[1]*1.7,p[2]*1.7)*.5);let r=est.cor[0]*n*k,g=est.cor[1]*n*k,b=est.cor[2]*n*k;if(est.sujo){const h=p[1]-.14+ruido(p[0]*.9,p[1]*.5,p[2]*.9)*.35;const d=est.sujo*.5*Math.exp(-Math.max(h,0)*1.5);r*=1-d;g*=1-d*.93;b*=1-d*1.05}return[q(cl(r),255),q(cl(g),255),q(cl(b),255),1]};
+const corDe=(p,k=1)=>{const n=1+est.var*(ruido(p[0]*.42,p[1]*.42,p[2]*.42)*.75+ruido(p[0]*1.7+9,p[1]*1.7,p[2]*1.7)*.5);const[ca,cb,cc]=est.cor,cm=ca*.3+cb*.59+cc*.11,viva=x=>Math.max(0,cm+(x-cm)*1.1);let r=viva(ca)*n*k,g=viva(cb)*n*k,b=viva(cc)*n*k;if(est.sujo){const h=p[1]-.14+ruido(p[0]*.9,p[1]*.5,p[2]*.9)*.35;const d=est.sujo*.5*Math.exp(-Math.max(h,0)*1.5);r*=1-d;g*=1-d*.93;b*=1-d*1.05}return[q(cl(r),255),q(cl(g),255),q(cl(b),255),1]};
 const bal=(n,m)=>{const k=n+'|'+m;let o=nos.get(k);if(!o)nos.set(k,o={no:n,material:m,pos:[],nor:[],uv:[],cor:[],idx:[],h:new Map()});return o};
 // zonas do bairro: rua principal em blocos de 20 m, torre do relógio, rua de trás (sul/norte) e praça
 export const bloco=(x,z)=>Math.abs(x)<8.6&&z>56.5&&z<=68.4?'torre':x>21?(z<26?'r2_sul':z<67.5?'r2_norte':'praca'):z>58.7?'praca':x>20.2?'r2_sul':'rua_b'+cl(Math.floor((z+60)/20),0,5);
