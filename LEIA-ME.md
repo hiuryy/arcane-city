@@ -2,7 +2,14 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 3, carro e trabalhos
+## Entrega 4, biblioteca, chamas e duelo
+
+- A Biblioteca do Arco abre pela porta da frente. Dentro há salão, mezanino e estantes para explorar.
+- Três páginas perdidas completam o Livro das Chamas, que ensina um poder novo.
+- As chamas acendem as piras da biblioteca e abrem o salão de duelo.
+- Duelo de treino contra a Sentinela, com espada, defesa, esquiva e chamas. Ela volta mais forte a cada vitória, e cada vitória paga.
+
+Da Entrega 3:
 
 - Prédios refeitos: blocos inteiros, com fundos, telhados e terraços fechados. A borda da cidade ganhou quarteirões completos.
 - O mago não atravessa mais as paredes, a pé ou voando.
@@ -26,7 +33,7 @@ Da Entrega 2:
 
 Da Entrega 1: telecinese, as três pedras rúnicas e o arco do largo, gráficos em quatro níveis e medidor de fluidez.
 
-O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho e as centelhas.
+O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas e as vitórias no duelo.
 
 ## Como jogar
 
@@ -42,7 +49,11 @@ O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho e as ce
 | Erguer e arremessar | Botão Telecinese | E |
 | Soltar | Botão Soltar | Q |
 | Aproximar e afastar | Perto e Longe | Roda do mouse |
-| Entrar no carro, pegar e entregar | Botão que aparece no meio da tela | E |
+| Lançar chamas, depois de aprender | Botão Chamas | R |
+| Duelo: golpe | Botão Golpe | J |
+| Duelo: defender | Segurar Defender | Segurar K |
+| Duelo: esquivar | Botão Esquiva | L ou Espaço |
+| Entrar no carro, em portas, pegar e entregar | Botão que aparece no meio da tela | E |
 | Acelerar, frear e dar ré | Acelerar e Frear | W e S |
 | Virar | Dedo do lado esquerdo | A e D |
 | Freio de mão | Botão Mão | Espaço |
@@ -61,7 +72,7 @@ Precisa de um navegador com WebGL 2, como o Chrome atualizado.
 
 - `index.html`, `estilo.css`: tela e botões.
 - `jogo.js`: o jogo e a engine Babylon.js.
-- `cidade.pac`, `objetos.pac`, `mago.pac`: modelos, texturas e sons.
+- `cidade.pac`, `interior.pac`, `objetos.pac`, `mago.pac`: modelos, texturas e sons.
 - `fisica.wasm`: física Havok.
 - `versao.json`: evita que o celular mostre uma versão antiga.
 - `CREDITOS.txt`: autores e licenças.
