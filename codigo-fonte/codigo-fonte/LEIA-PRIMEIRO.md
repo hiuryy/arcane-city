@@ -23,15 +23,20 @@ O site publicado fica na raiz do repositório. Esta pasta, `codigo-fonte`, é de
 - Dois trabalhos com oito tipos de serviço (`trabalhos.js`, endereços em `lugares.js`), dinheiro, níveis e mapa do bairro (`mapa.js`).
 - Progresso guardado no aparelho (`guardar.js`): dinheiro, níveis de trabalho e centelhas, em duas cópias alternadas. O enigma das pedras ainda não é guardado.
 - Prédios fechados por todos os lados, com colisão que acompanha a forma (`tools/rua/solidos.mjs`), e quarteirões na borda (`tools/rua/borda.mjs`).
+- Biblioteca por dentro (`biblioteca.js`, `interior.js`): entra pela porta, com vestíbulo, salão, mezanino e abside. Três páginas soltas completam o Livro das Chamas, que ensina o segundo poder (`chamas.js`). As chamas acendem três piras, e elas abrem a porta do salão de duelo.
+- Duelo de treino (`duelo.js`, `esgrima.js`) contra a Sentinela, uma armadura encantada: golpe, defesa, aparada, esquiva, chamas, barra de vida, vitória, derrota e desistência. A cada vitória ela volta mais forte, e o prêmio em dinheiro sobe.
+- Chamas, páginas, piras e vitórias também ficam guardadas.
 
 ### Falta, nesta ordem
 
-1. **Biblioteca por dentro.** Entrar pela porta, andar pelas salas, achar um livro de magia gigante e aprender as chamas. O gelo pode vir de outro livro, em outro lugar. Na mesma etapa, um **duelo de treino** contra um personagem: golpe de espada, defesa, esquiva, feitiço e barra de vida. Depois, a casa e as lojas por dentro. Prédio sem nada para fazer dentro fica de porta trancada.
-2. **Gente na rua,** com rotina e conversa.
-3. **Editor de personagem.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
-4. **Loja e inventário**, com roupas e itens.
-5. **Casa por dentro**, canal, dia e noite.
-6. **Magia e combate:** as outras magias (teletransporte, escudo e raio), com três níveis cada, e inimigos pela cidade.
+O dono do jogo aprovou a ordem dos quatro primeiros itens.
+
+1. **Loja,** para gastar o dinheiro dos serviços e dos duelos. O inventário, com roupas e itens, entra junto ou logo depois.
+2. **Floresta afastada,** um ambiente novo fora da cidade, com mais desafios e magia ancestral.
+3. **Gente na rua,** com rotina e conversa.
+4. **Editor de personagem.** Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
+5. **Casa por dentro**, canal, dia e noite. Outros prédios por dentro, aos poucos. Prédio sem nada para fazer dentro fica de porta trancada.
+6. **Magia e combate:** gelo, que pode vir de outro livro em outro lugar, teletransporte, escudo e raio, com três níveis cada, e inimigos fora do salão de treino.
 7. **A missão principal e segredos.**
 8. **Teste de aprovação**, descrito abaixo.
 
@@ -41,14 +46,14 @@ O site publicado fica na raiz do repositório. Esta pasta, `codigo-fonte`, é de
 - Visual com o clima de fantasia escolar britânica: luz quente, névoa, pedra antiga e magia brilhante. As cores atuais, com céu azul, pouca névoa e fachadas coloridas, foram aprovadas e são a base. Nada de nome, marca ou personagem de obra existente.
 - Prédio é sólido: o personagem só entra pela porta, nunca atravessando a parede, a pé ou voando.
 - Vida urbana comum junto com a magia. Muita coisa para fazer, não só um mapa bonito.
-- Primeira versão pequena e divertida, com 20 a 30 minutos de conteúdo. O mapa só cresce depois.
+- Primeira versão pequena e divertida, com 20 a 30 minutos de conteúdo. A floresta foi pedida e aprovada por ele como a primeira ampliação do mapa.
 - O que ainda não funciona não aparece na tela. Nenhum botão de enfeite.
 - Cada etapa é testada antes de seguir, e ele é avisado antes de mudar algo combinado.
 - Salvamento no próprio navegador, sem cadastro: personagem, dinheiro, inventário, roupas, magias, missão, segredos, horário e posição. Duas cópias alternadas, dados com versão, e código de texto para levar o progresso a outro aparelho.
 
 **Critério de aprovação da primeira versão:** jogar 20 minutos, dirigir, trabalhar, ganhar dinheiro, entrar em casa, conversar com moradores, usar magia e completar uma missão, sem função falsa nem tela só ilustrativa, e bonito no S23 Ultra.
 
-**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB. Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 55 a 60 FPS em Média, voando. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra.
+**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje está perto de 28 MB, com a biblioteca). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. A biblioteca e o duelo ainda não foram medidos no aparelho. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra.
 
 ## Como gerar
 
@@ -61,7 +66,7 @@ npm run site
 ```
 
 - `npm run preparar` abre os zips de `arte/`, refaz a cidade e monta os pacotes de `game/pacote`. Rode de novo sempre que baixar o repositório.
-- `npm run site` cria a pasta `dist` e o `site.zip`. O conteúdo de `dist` (14 arquivos) vai para a **raiz** do repositório, por cima dos antigos.
+- `npm run site` cria a pasta `dist` e o `site.zip`. O conteúdo de `dist` (15 arquivos) vai para a **raiz** do repositório, por cima dos antigos.
 - Para jogar no computador: `cd dist && python3 -m http.server 8000` e abra `http://localhost:8000`.
 
 ## Como testar
@@ -69,12 +74,16 @@ npm run site
 - No navegador: abra o site local com as ferramentas do desenvolvedor e simule um celular deitado.
 - Sem navegador, em Linux com Mesa (`libegl1`, `libgles2`): `node tools/jogar.mjs tools/roteiros/percurso.mjs shots/p 960x448 media`. Os roteiros controlam o jogo de verdade, com física e imagem, e gravam fotos em `shots/`.
 
+Seis roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `npm run preparar`.
+
 | Roteiro | O que confere |
 |---|---|
 | `percurso` | bairro inteiro a pé, ida e volta, pouso em 14 lugares e a borda da cidade |
 | `voo`, `fora`, `toque_voo` | voo, telhados, limites e botões de voo |
 | `magia`, `enigma`, `arco` | telecinese, pedras rúnicas e arco |
 | `dirigir`, `entregas`, `carona` | carro, os oito serviços, dinheiro e progresso |
+| `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
+| `predios` | cada prédio da cidade, um a um, a pé e voando |
 | `muros`, `olhos`, `buracos`, `aereo` | paredes que não se atravessam, câmera e buracos na cidade |
 | `movimento`, `basico`, `toque` | andar, correr, saltar e toque |
 | `niveis`, `peso`, `peso_z`, `peso_alta`, `estresse` | níveis gráficos, peso da cena e uso prolongado |
@@ -89,11 +98,14 @@ npm run site
 | `game/src/personagem.js`, `pano.js` | corpo, movimento, voo, animação e tecido |
 | `game/src/mundo.js` | cidade, objetos, carros e o que aparece de cada ponto |
 | `game/src/carro.js`, `trabalhos.js`, `lugares.js`, `mapa.js`, `guardar.js` | carro, serviços, endereços, mapa e progresso |
-| `game/src/telecinese.js`, `centelhas.js`, `efeitos.js` | magia |
+| `game/src/telecinese.js`, `chamas.js`, `centelhas.js`, `efeitos.js` | magia |
+| `game/src/interior.js`, `biblioteca.js` | biblioteca por dentro e a história dela |
+| `game/src/duelo.js`, `esgrima.js` | regras do duelo e movimentos de espada |
 | `game/src/graficos.js`, `materiais.js`, `reflexo.js` | luz, qualidade e materiais |
 | `game/src/controles.js`, `camera.js`, `interface.js`, `audio.js` | entrada, câmera, telas e som |
 | `game/index.html`, `game/estilo.css` | botões e menus |
 | `tools/rua/` | modelagem da cidade por código |
+| `tools/interior/` | biblioteca por dentro e a Sentinela, feitas por código, e a luz do interior |
 | `tools/mundo/gerar.mjs` | objetos soltos, luzes, limites do mapa e nascimento |
 | `tools/luz/` | luz pré-calculada (`gerar.mjs`) e visibilidade por região (`visao.mjs`) |
 | `tools/pacote/empacotar.mjs` | junta a arte nos arquivos `.pac` |
@@ -116,6 +128,16 @@ node tools/pacote/empacotar.mjs
 ```
 
 A luz é gravada por vértice: mudou qualquer malha em `tools/rua`, é preciso refazer `luz/gerar.mjs`, senão as cores saem trocadas. `luz.bin`, `sonda.bin` e `visao.json` ficam em `game/assets_rua` e vão dentro de `arte/arte-cidade.zip`.
+
+### Mudou a biblioteca por dentro
+
+```
+node tools/interior/biblioteca.mjs
+node tools/interior/luz.mjs 200
+node tools/pacote/empacotar.mjs
+```
+
+O interior fica a 1000 m da cidade, no eixo X, e só aparece quando o mago entra.
 
 ### Mudou só o jogo
 

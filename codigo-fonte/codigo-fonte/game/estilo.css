@@ -80,3 +80,18 @@ h1{font:500 clamp(40px,13vh,74px)/1 var(--titulo);letter-spacing:-.015em;text-wr
 .ficha{border:1px solid var(--fio);border-radius:12px;padding:9px 12px 10px;margin-bottom:8px}.ficha.ativa{border-color:var(--ambar)}.f-topo{display:flex;justify-content:space-between;gap:10px;font-size:15px}.f-topo b{font-weight:600}.f-topo strong{color:var(--ambar);white-space:nowrap}.ficha p{font-size:13px;line-height:1.35;color:#eadcc6;margin:2px 0 7px}.ficha p i{font-style:normal;color:var(--fraca)}.f-pe{display:flex;align-items:center;gap:8px;font-size:12.5px}.etq{padding:4px 9px;border-radius:99px;background:rgba(232,184,114,.18);color:#f6dfb8}.met{color:var(--fraca)}.f-pe button{margin-left:auto;min-height:40px;padding:0 18px;border-radius:10px;background:var(--ambar);color:#24170b;font-weight:600;font-size:14px}.ativa .f-pe button{background:none;border:1px solid var(--fio);color:var(--tinta)}.vazio{font-size:13.5px;color:var(--fraca)}
 @media(max-height:370px){#acoes{--e:.88}#mapa{width:88px;height:88px}#objetivo{left:calc(118px + env(safe-area-inset-left))}#lado-esq{bottom:16px}.folha{padding:10px 18px}#nivel-nota{min-height:0}}
 @media(prefers-reduced-motion:reduce){#dica,#carga,#clarao{transition:none}}
+
+/* biblioteca e chamas */
+#hud.interior #mapa,#hud.interior #alvo{display:none}#hud.interior #objetivo{left:calc(16px + env(safe-area-inset-left))}
+#acoes .fogo{display:none}#hud.chamas .fogo{display:flex}#b-chamas{right:108px;bottom:152px;border-color:rgba(255,160,70,.75);background:rgba(120,48,14,.55);color:#ffe2bd}#b-chamas.apertado{background:rgba(255,140,50,.75)}#hud.segurando .fogo,#hud.dirigindo .fogo{display:none}
+
+/* duelo de treino */
+#acoes .luta,#b-desistir,#placar,#minha{display:none}#hud.duelo #acoes .luta,#hud.duelo #b-desistir{display:flex}#hud.duelo #acoes button:not(.luta):not(.fogo),#hud.duelo #mira,#hud.duelo #objetivo,#hud.duelo #b-usar,#hud.duelo #saldo,#hud.duelo #b-trab{display:none!important}
+#b-golpe{border-color:rgba(200,225,255,.8);background:rgba(46,66,96,.62);color:#eef6ff}#b-golpe.apertado{background:rgba(150,195,255,.75)}#b-defender{right:112px;bottom:4px}#b-esquiva{right:92px;bottom:80px}#hud.duelo #b-chamas{right:14px;bottom:112px}
+#b-defender.apertado,#hud.defendendo #b-defender{background:rgba(232,184,114,.6);border-color:var(--ambar)}
+#b-chamas::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(20,10,6,.72) var(--r,0deg),transparent 0)}
+#hud.duelo #placar{display:block;position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(360px,44vw)}#placar p{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;text-shadow:0 1px 5px #000}#placar b{font:600 16px/1.1 var(--titulo)}#placar span{font-size:12.5px;color:#eadcc6}
+.vida{height:9px;border-radius:9px;background:rgba(20,12,8,.62);box-shadow:0 0 0 1px var(--fio);overflow:hidden}.vida u{display:block;height:100%;transform-origin:0 50%;transition:transform .18s;background:linear-gradient(90deg,#c2451e,#f0a04a)}#minha .vida u{background:linear-gradient(90deg,#3f8fd0,#9adcff)}#minha .vida u.pouca{background:#e2563a}
+#hud.duelo #minha{display:block;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(260px,30vw)}#hud.duelo #dica{bottom:44px}
+#b-desistir{position:absolute;left:calc(16px + env(safe-area-inset-left));top:12px;height:40px;padding:0 16px;align-items:center;border-radius:99px;background:var(--vidro);border:1px solid var(--fio);font:500 14px/1 var(--texto)}
+#ferido{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 48%,rgba(190,30,10,.62) 100%)}

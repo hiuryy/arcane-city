@@ -3,9 +3,9 @@ import fs from 'fs';import path from 'path';import {execFileSync} from 'child_pr
 const raiz=path.resolve(import.meta.dirname,'..')+'/',saida=path.resolve(process.argv[2]||'codigo-fonte.zip'),D=raiz+'fonte_tmp/',F=D+'codigo-fonte/';fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(F+'arte',{recursive:true});
 const anda=d=>fs.readdirSync(raiz+d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?anda(d+'/'+e.name):e.isFile()?[d+'/'+e.name]:[]).filter(f=>!/__pycache__|carro\/tmp\//.test(f));
 const REFEITOS=/^game\/(assets_rua\/(rua|sombra)\.glb|assets_rua\/rua\.json|assets\/mundo\.json|pacote\/)/;
-const FOTO=/^tools\/roteiros\/(arco|capa|cima|fora|prints|sol|tira|trav|peso_s)\.mjs$/; // roteiros só de foto vão no zip, para caber em 100 arquivos
+const FOTO=/^tools\/roteiros\/(?!(basico|percurso|dirigir|entregas|historia_bib|duelo)\.mjs$)/; // os outros roteiros vão no zip de geradores, para caber em 100 arquivos
 const ART=['hero','carro','objetos','ceu'].map(x=>'tools/'+x);const zipar=(nome,lista)=>{execFileSync('python3',['-I','-c','import sys,zipfile,json\nz=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,compresslevel=9)\nfor f in json.load(sys.stdin): z.write(sys.argv[1]+f,f)\nz.close()',raiz,nome],{input:JSON.stringify(lista)})};
-zipar(F+'arte/arte-cidade.zip',anda('game/assets_rua').filter(f=>!REFEITOS.test(f)));
+zipar(F+'arte/arte-cidade.zip',[...anda('game/assets_rua'),...anda('game/assets_interior')].filter(f=>!REFEITOS.test(f)));
 zipar(F+'arte/arte-personagem-objetos.zip',['game/assets','game/assets_objetos','game/assets_carro','game/assets_som'].flatMap(anda).filter(f=>!REFEITOS.test(f)).concat(['game/capa.webp','game/icone.png','game/icone192.png']));
 zipar(F+'arte/geradores-de-arte.zip',ART.flatMap(anda).concat(anda('tools').filter(f=>FOTO.test(f))));
 const solto=[...anda('game/src'),'game/index.html','game/estilo.css','game/manifesto.json',...anda('docs'),...anda('tools').filter(f=>!ART.some(a=>f.startsWith(a+'/'))&&!/capa\.png$/.test(f)&&!FOTO.test(f)),'package.json','package-lock.json','CONTRATO.md','GUIA-DE-ENVIO.md','LEIA-PRIMEIRO.md'];

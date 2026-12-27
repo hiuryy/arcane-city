@@ -90,8 +90,10 @@ export async function criarGraficos(engine,scene,opc={}){
  // reflexos do ambiente: harmônicos só do céu (a oclusão vem da luz pré-calculada)
  const sh=(await recurso('ceu.json').json()).sh;
  const G={scene,engine,sol,domo,clima,uni,nivel:'alta',cfg:NIVEIS.alta,projetores:new Set(),pipeline:null,sombras:null};
- G.capturarAmbiente=async(pos=new B.Vector3(0,3.2,0))=>{
-  const p=new B.ReflectionProbe('ambiente',opc.sondaTam||256,scene,true,true,true);p.position=pos;for(const m of scene.meshes)if(m.metadata?.estatico||m===domo)p.renderList.push(m);
+ // troca a sonda de luz dos objetos móveis ao entrar e sair de um interior
+ G.criarSonda=(d,w,h,a)=>{const t=texSonda(scene,d,w,h);return{t,a:new B.Vector4(a[0],a[1],1/(a[2]-a[0]),1/(a[3]-a[1]))}};let sondaRua=null;G.usarSonda=s=>{sondaRua??={t:uni.sonda,a:uni.sondaArea.clone()};const x=s||sondaRua;uni.sonda=x.t;uni.sondaArea.copyFrom(x.a)};
+ G.capturarAmbiente=async(pos=new B.Vector3(0,3.2,0),so=null)=>{
+  const p=new B.ReflectionProbe('ambiente',opc.sondaTam||256,scene,true,true,true);p.position=pos;if(so)p.renderList.push(...so);else for(const m of scene.meshes)if((m.metadata?.estatico&&m.isEnabled())||m===domo)p.renderList.push(m);
   p.refreshRate=B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;const antes=scene.environmentTexture;scene.environmentTexture=G.envBase;
   await new Promise(r=>{let n=0;const o=p.cubeTexture.onAfterUnbindObservable.add(()=>{if(++n>=1){p.cubeTexture.onAfterUnbindObservable.remove(o);r()}});setTimeout(r,4000)});
   await new Promise(r=>setTimeout(r,30));
@@ -118,4 +120,5 @@ export async function criarGraficos(engine,scene,opc={}){
 
 function aplicarSH(t,sh){const s=new B.SphericalHarmonics();const v=sh.map(a=>B.Vector3.FromArray(a));s.updateFromArray(sh);s.convertIncidentRadianceToIrradiance();s.convertIrradianceToLambertianRadiance();const p=B.SphericalPolynomial.FromHarmonics(s);t._texture&&(t._texture._sphericalPolynomial=p);t.sphericalPolynomial=p}
 function ambienteBase(scene,sh){const n=8,f=[];for(let i=0;i<6;i++){const a=new Uint8Array(n*n*4);for(let k=0;k<n*n;k++)a.set([150,125,110,255],k*4);f.push(a)}const t=new B.RawCubeTexture(scene,f,n,B.Engine.TEXTUREFORMAT_RGBA,B.Engine.TEXTURETYPE_UNSIGNED_BYTE,true);t.gammaSpace=false;aplicarSH(t,sh);return t}
-export function pintarSonda(scene,dados,w,h,area){uni.sonda?.dispose?.();const t=B.RawTexture.CreateRGBATexture(dados,w,h,scene,false,false,B.Texture.BILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=0;uni.sonda=t;uni.sondaArea.set(area[0],area[1],1/(area[2]-area[0]),1/(area[3]-area[1]))}
+function texSonda(scene,dados,w,h){const t=B.RawTexture.CreateRGBATexture(dados,w,h,scene,false,false,B.Texture.BILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=0;return t}
+export function pintarSonda(scene,dados,w,h,area){uni.sonda?.dispose?.();uni.sonda=texSonda(scene,dados,w,h);uni.sondaArea.set(area[0],area[1],1/(area[2]-area[0]),1/(area[3]-area[1]))}
