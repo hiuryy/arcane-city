@@ -2,7 +2,14 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 2
+## Entrega 2, mapa corrigido
+
+- Travessa dos Fundos e quintal entre as casas, com chão, portas, janelas, varais e poço. Ligam a praça, o beco e a rua principal.
+- Cidade visível de qualquer altura, também ao descer do voo.
+- Portão da praça livre e aviso onde a cidade termina.
+
+Da Entrega 2:
+
 
 - Bairro: a rua principal, a Rua do Poente, a Praça do Relógio e a Biblioteca do Arco.
 - Voo: decolar, subir, descer, acelerar e pousar em ruas e telhados.
@@ -43,3 +50,4 @@ Precisa de um navegador com WebGL 2, como o Chrome atualizado.
 - `fisica.wasm`: física Havok.
 - `versao.json`: evita que o celular mostre uma versão antiga.
 - `CREDITOS.txt`: autores e licenças.
+- `codigo-fonte/`, quando enviada: o projeto completo. Comece por `LEIA-PRIMEIRO.md`.
