@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Arcane City</title>
+<meta name="description" content="Uma cidade comum. Uma magia que quase ninguém vê.">
+<meta name="theme-color" content="#17110e">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifesto.json">
+<link rel="icon" href="icone.png">
+<link rel="stylesheet" href="estilo.css?v=6f81d386">
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="zona"></div>
+<div id="hud" class="oculto">
+ <div id="objetivo"><b id="obj-titulo"></b><span id="obj-texto"></span><i id="obj-runas"><u></u><u></u><u></u></i></div>
+ <div id="topo"><span id="fps" class="oculto"></span><button id="b-menu" data-sempre="1" data-fixo="1" aria-label="Menu e ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+ <div id="mira"><i></i><em></em></div>
+ <div id="dica"></div>
+ <div id="lado-esq"><div id="alavanca"><div id="pino"></div></div></div>
+ <div id="acoes">
+  <button id="b-longe" class="peq segura" aria-label="Afastar o objeto"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><span>Longe</span></button>
+  <button id="b-perto" class="peq segura" aria-label="Aproximar o objeto"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg><span>Perto</span></button>
+  <button id="b-soltar" class="med segura" aria-label="Soltar"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M6 20h12"/></svg><span>Soltar</span></button>
+  <button id="b-correr" class="med livre" aria-label="Correr"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.500 6l6 6-6 6"/></svg><span>Correr</span></button>
+  <button id="b-saltar" class="med" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 19V6M6.500 11.500L12 6l5.500 5.500"/></svg><span>Saltar</span></button>
+  <button id="b-magia" class="gra" aria-label="Telecinese"><svg class="i-mao" viewBox="0 0 32 32"><path d="M16 3.500l2.400 7.100 7.100 2.400-7.100 2.400L16 22.500l-2.400-7.100L6.500 13l7.100-2.400z"/><path d="M7 24.500c3 3.300 15 3.300 18 0"/></svg><svg class="i-arr" viewBox="0 0 32 32"><path d="M5 23L25 9M25 9l-9 .6M25 9l-3.300 8.400M6 14l5-3M12 27l5-3.500"/></svg><span id="t-magia">Telecinese</span></button>
+ </div>
+ <div id="clarao"></div>
+</div>
+<div id="menu" class="oculto" role="dialog" aria-label="Ajustes">
+ <div class="folha">
+  <header><h2>Pausa</h2><button id="b-voltar" class="fechar" aria-label="Voltar ao jogo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="cols">
+   <section><h3>Gráficos</h3><div class="opcoes" id="niveis"></div><p id="nivel-nota"></p>
+    <label class="chave"><span>Ajustar a resolução sozinho</span><input type="checkbox" id="a-auto"><i></i></label>
+    <label class="chave"><span>Mostrar fluidez (FPS)</span><input type="checkbox" id="a-fps"><i></i></label></section>
+   <section><h3>Controle e som</h3><label class="faixa"><span>Velocidade da câmera</span><input type="range" id="a-sens" min="0.4" max="2" step="0.05"></label>
+    <label class="faixa"><span>Volume</span><input type="range" id="a-vol" min="0" max="1" step="0.05"></label>
+    <div class="linha"><button id="b-cheia">Tela cheia</button><button id="b-inicio">Voltar ao começo da rua</button></div></section>
+  </div>
+  <footer><button id="b-jogar" class="primario">Voltar ao jogo</button><small id="sobre"></small></footer>
+ </div>
+</div>
+<div id="carga"><div class="capa"></div><div class="centro"><h1>Arcane City</h1><p class="lema">Uma cidade comum. Uma magia que quase ninguém vê.</p><div id="barra"><i></i></div><p id="estado">Preparando</p><button id="b-entrar" class="primario oculto" data-sempre="1">Entrar na cidade</button></div></div>
+<div id="girar"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M6 30c0 7 6 12 12 12M18 42l-4-3.500M18 42l-3.500 4"/></svg><p>Gire o celular para jogar deitado</p></div>
+<div id="falha" class="oculto"><h2>O jogo não conseguiu abrir</h2><p id="falha-texto"></p><pre id="falha-det"></pre><button id="b-tentar" class="primario">Tentar de novo</button></div>
+<script type="module" src="jogo.js?v=36f6bb13" onerror="document.getElementById('estado').textContent='Falta o arquivo jogo.js no GitHub, ou a internet caiu.'"></script>
+</body>
+</html>
