@@ -2,13 +2,14 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 1
+## Entrega 2
 
-- Uma rua de 120 metros e um largo, com câmera em terceira pessoa.
-- Andar, correr e saltar.
-- Telecinese: erguer, levar e arremessar objetos.
-- As três pedras rúnicas e o arco do largo.
-- Gráficos em Baixa, Média, Alta e Ultra, com medidor de fluidez.
+- Bairro: a rua principal, a Rua do Poente, a Praça do Relógio e a Biblioteca do Arco.
+- Voo: decolar, subir, descer, acelerar e pousar em ruas e telhados.
+- Doze centelhas arcanas no alto do bairro. A cada três, o voo rápido fica mais rápido.
+- Personagem com movimento mais solto ao andar, correr, virar, saltar e pousar.
+
+Da Entrega 1: telecinese, as três pedras rúnicas e o arco do largo, gráficos em quatro níveis e medidor de fluidez.
 
 Esta entrega guarda os ajustes, mas ainda não guarda o progresso.
 
@@ -20,6 +21,9 @@ Esta entrega guarda os ajustes, mas ainda não guarda o progresso.
 | Olhar | Dedo do lado direito | Arrastar com o mouse |
 | Correr | Botão Correr | Shift |
 | Saltar | Botão Saltar | Espaço |
+| Voar e pousar | Botão Voar, ou dois toques em Saltar | F |
+| Subir e descer no voo | Subir e Descer | Espaço e C |
+| Voo rápido | Botão Correr | Shift |
 | Erguer e arremessar | Botão Telecinese | E |
 | Soltar | Botão Soltar | Q |
 | Aproximar e afastar | Perto e Longe | Roda do mouse |

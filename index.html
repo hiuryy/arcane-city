@@ -9,13 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifesto.json">
 <link rel="icon" href="icone.png">
-<link rel="stylesheet" href="estilo.css?v=6f81d386">
+<link rel="stylesheet" href="estilo.css?v=3195c700">
 </head>
 <body>
 <canvas id="tela"></canvas>
 <div id="zona"></div>
 <div id="hud" class="oculto">
- <div id="objetivo"><b id="obj-titulo"></b><span id="obj-texto"></span><i id="obj-runas"><u></u><u></u><u></u></i></div>
+ <div id="objetivo"><b id="obj-titulo"></b><span id="obj-texto"></span><i id="obj-runas"><u></u><u></u><u></u></i><span id="centelhas" class="oculto" aria-label="Centelhas arcanas"><svg viewBox="0 0 24 24"><path d="M12 2.500l2 7.500 7.500 2-7.500 2-2 7.500-2-7.500-7.500-2 7.500-2z"/></svg><b></b></span></div>
  <div id="topo"><span id="fps" class="oculto"></span><button id="b-menu" data-sempre="1" data-fixo="1" aria-label="Menu e ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
  <div id="mira"><i></i><em></em></div>
  <div id="dica"></div>
@@ -25,6 +25,8 @@
   <button id="b-perto" class="peq segura" aria-label="Aproximar o objeto"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg><span>Perto</span></button>
   <button id="b-soltar" class="med segura" aria-label="Soltar"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M6 20h12"/></svg><span>Soltar</span></button>
   <button id="b-correr" class="med livre" aria-label="Correr"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.500 6l6 6-6 6"/></svg><span>Correr</span></button>
+  <button id="b-voar" class="med livre" aria-label="Voar"><svg viewBox="0 0 24 24"><path d="M3 13c4.500-.5 7-3 9-7.500 2 4.500 4.500 7 9 7.500M7 17c2.500-.3 4-1.500 5-4 1 2.500 2.500 3.700 5 4"/></svg><span>Voar</span></button>
+  <button id="b-descer" class="med ar" aria-label="Descer"><svg viewBox="0 0 24 24"><path d="M12 5v13M6.500 12.500L12 18l5.500-5.500"/></svg><span>Descer</span></button>
   <button id="b-saltar" class="med" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 19V6M6.500 11.500L12 6l5.500 5.500"/></svg><span>Saltar</span></button>
   <button id="b-magia" class="gra" aria-label="Telecinese"><svg class="i-mao" viewBox="0 0 32 32"><path d="M16 3.500l2.400 7.100 7.100 2.400-7.100 2.400L16 22.500l-2.400-7.100L6.500 13l7.100-2.400z"/><path d="M7 24.500c3 3.300 15 3.300 18 0"/></svg><svg class="i-arr" viewBox="0 0 32 32"><path d="M5 23L25 9M25 9l-9 .6M25 9l-3.300 8.400M6 14l5-3M12 27l5-3.500"/></svg><span id="t-magia">Telecinese</span></button>
  </div>
@@ -47,6 +49,6 @@
 <div id="carga"><div class="capa"></div><div class="centro"><h1>Arcane City</h1><p class="lema">Uma cidade comum. Uma magia que quase ninguém vê.</p><div id="barra"><i></i></div><p id="estado">Preparando</p><button id="b-entrar" class="primario oculto" data-sempre="1">Entrar na cidade</button></div></div>
 <div id="girar"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M6 30c0 7 6 12 12 12M18 42l-4-3.500M18 42l-3.500 4"/></svg><p>Gire o celular para jogar deitado</p></div>
 <div id="falha" class="oculto"><h2>O jogo não conseguiu abrir</h2><p id="falha-texto"></p><pre id="falha-det"></pre><button id="b-tentar" class="primario">Tentar de novo</button></div>
-<script type="module" src="jogo.js?v=36f6bb13" onerror="document.getElementById('estado').textContent='Falta o arquivo jogo.js no GitHub, ou a internet caiu.'"></script>
+<script type="module" src="jogo.js?v=103e293a" onerror="document.getElementById('estado').textContent='Falta o arquivo jogo.js no GitHub, ou a internet caiu.'"></script>
 </body>
 </html>
