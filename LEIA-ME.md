@@ -2,7 +2,17 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 5, loja, mochila e interiores melhores
+## Entrega 6, floresta e magia ancestral
+
+- Um portal de pedra no começo da rua principal leva ao Bosque Antigo, uma floresta com trilhas, riacho, ruínas e árvores gigantes.
+- Três provas: voar pelos anéis do vento, acender os braseiros e devolver as pedras aos pedestais. Cada uma paga e acende um monolito.
+- Com os três monolitos acesos, o Guardião da floresta aceita o desafio. Vencer ensina o Raio ancestral.
+- Sombras guardam os acampamentos, e a luta acontece ali mesmo, com espada, chamas e raio.
+- Cinco baús e oito vestígios de magia para achar. Um dos baús só abre caminho com o raio.
+- O raio também funciona na cidade.
+- Primeira abertura mais leve: cerca de 20 MB, no lugar de 28.
+
+Da Entrega 5:
 
 - A alfaiataria da Rua do Arco abre pela porta. No provador, você vê a roupa no espelho antes de pagar: casaco, modelo, forro, cachecol, calça e botas.
 - No balcão há oito amuletos, com efeito de verdade em corrida, salto, voo, magia, luta ou pagamento, e três poções.
@@ -41,7 +51,7 @@ Da Entrega 2:
 
 Da Entrega 1: telecinese, as três pedras rúnicas e o arco do largo, gráficos em quatro níveis e medidor de fluidez.
 
-O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas, as vitórias no duelo, as roupas, os amuletos e as poções.
+O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas, as vitórias no duelo, o que você fez na floresta, o raio, as roupas, os amuletos e as poções.
 
 ## Como jogar
 
@@ -58,6 +68,7 @@ O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as cen
 | Soltar | Botão Soltar | Q |
 | Aproximar e afastar | Perto e Longe | Roda do mouse |
 | Lançar chamas, depois de aprender | Botão Chamas | R |
+| Lançar o raio, depois de aprender | Botão Raio | V |
 | Duelo: golpe | Botão Golpe | J |
 | Duelo: defender | Segurar Defender | Segurar K |
 | Duelo: esquivar | Botão Esquiva | L ou Espaço |
@@ -83,6 +94,7 @@ Precisa de um navegador com WebGL 2, como o Chrome atualizado.
 - `index.html`, `estilo.css`: tela e botões.
 - `jogo.js`: o jogo e a engine Babylon.js.
 - `cidade.pac`, `interior.pac`, `objetos.pac`, `mago.pac`: modelos, texturas e sons.
+- `floresta.pac`: a floresta. Só é baixado na primeira vez que você atravessa o portal.
 - `fisica.wasm`: física Havok.
 - `versao.json`: evita que o celular mostre uma versão antiga.
 - `CREDITOS.txt`: autores e licenças.
