@@ -246,6 +246,16 @@ Pedido do dono em 28/12/2026: cidade maior, com bairro novo em volta de uma pra�
 - **Peso (Média, roteiro `aprovacao`):** arco 271 chamadas/672 mil triângulos de média (291/785 mil no máximo); Praça Grande 51/288 mil; Praça Grande do alto 54/311 mil; canal 31/187 mil. A pior vista continua sendo a cidade antiga, não o bairro novo. FPS de headless não é FPS do celular.
 - **Fica para depois, registrado:** escudo e evolução das magias (depois do desempenho em Alta), as outras lojas antigas por dentro e o desempenho em Alta. Nada disso foi prometido nesta entrega.
 
+### Entrega 17, qualidade de imagem: pronta
+
+Pedido do dono em 28/12/2026: melhoria de gráficos "tipo uma DLSS ou algo equivalente para celular". DLSS de verdade não existe no navegador; o equivalente prático aqui é ampliação espacial estilo FSR 1 (a cena é desenhada menor e ampliada seguindo a direção das bordas, em `nitidez.js`, desde a Entrega 7.3) com realce adaptativo ao contraste (ideia do RCAS, código próprio: mexe só no brilho, força cai onde o contraste já é alto para não criar contorno, detalhe miúdo não vira ruído). Anti-aliasing temporal de verdade ficou de fora: sem vetores de movimento, acumular quadros borraria a imagem em movimento; a alternativa entregue é desenhar a cena maior no preset padrão e deixar a resolução dinâmica proteger a fluidez.
+
+- **Presets em Ajustes → Qualidade de imagem** (`IMAGENS` em `graficos.js`, botões em `interface.js`/`index.html`): **Nítida** (padrão novo: teto interno de 1260 px no lado curto, sem o desconto de 7,5%, anisotropia 16, sombra de contato em todos os níveis), **Equilibrada** (o comportamento da 7.3: teto 1080, desconto, anisotropia 8), **Desempenho** (teto 900 com desconto maior, realce forte, sem sombra de contato, anisotropia 4) e **Desligada** (sem ampliação nem realce). Ajuste antigo abre igual: quem tinha desligado continua desligado, quem nunca mexeu cai em Nítida.
+- **FXAA desligado com a ampliação ligada** (Baixa/Média): ele borrava a cena antes de ampliar; as bordas ficam com o passo de nitidez. Desligando a ampliação, o FXAA do nível volta.
+- **Resolução dinâmica mais rápida** (`G.medir`): janela de 30 quadros e queda proporcional ao tombo de FPS (a 38 FPS em Média a escala cai de 0,80 para 0,67 numa janela, contra 0,08 a cada 45 quadros antes), subida após ~3 s bons, com a histerese de antes (não tenta de novo o tamanho que não aguentou) e o mínimo de cada nível respeitado.
+- **Tamanho interno medido** (roteiro `graficos`, Média, tela 1280×600, DPR 2,42): Nítida 896×420, Equilibrada 710×333, Desempenho 544×255 — Nítida desenha 59% mais pixels que o comportamento anterior e amplia só 1,43× em vez de 1,80×. No S23 Ultra a conta dá cerca de 1009 px de altura interna contra ~800 antes; a resolução dinâmica encolhe se a fluidez cair.
+- **Testes:** roteiro novo `graficos` (presets, ajustes antigos, tamanho interno, FXAA, anisotropia, contato, resolução dinâmica e fotos dos quatro presets em rua, Praça Grande, noite e café, conferidas: sem contorno claro, paralelepípedo e parede mais limpos em Nítida, cardápio do café legível), `aprovacao`, `testar-tela` e `testar-salvo` — tudo certo. Peso das vistas igual ao da Entrega 16 (arco 269/672 mil de média, Praça Grande 50/288 mil); o custo novo é pixel, não chamada de desenho, e FPS de headless não é FPS do celular — o roteiro de 20 minutos ganhou um item para comparar os presets no aparelho.
+
 ### Falta, nesta ordem
 
 Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem (feita), bosque vivo (feito), padaria e relojoaria (feitas), editor de personagem (feito), casa por dentro e missão completa (feitas). Em 28/12/2026 ele pediu e aprovou a Entrega 11 (rolagem e variedade, feita) e o **mundo maior** (Entrega 12, Praça Grande, feita). Noite com criaturas (13), moradores em casa (14) e segredos e canal (15) feitos. Depois: escudo e evolução das magias, outras lojas por dentro, desempenho em Alta e o teste de aprovação de 20 minutos no S23 Ultra.
@@ -329,6 +339,7 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `noite_moradores` | Entrega 14: moradores em casa, saudações por hora e dormir com escolha |
 | `segredos_canal` | Entrega 15: canal com barco, seis fragmentos, página perdida e sala oculta |
 | `aprovacao` | Entrega 16: percurso longo equivalente ao teste de 20 minutos, com peso das piores vistas |
+| `graficos` | Entrega 17: presets de qualidade de imagem, ajustes antigos, tamanho interno, FXAA, anisotropia, resolução dinâmica e fotos comparando |
 | `cafe` | café do Otávio: entrada, paredes, compras, efeitos, luta, progresso guardado e saída |
 | `padaria`, `relojoaria` | lojas da Celeste e do Anselmo: entrada, paredes, trabalho, compras, efeitos, progresso guardado e saída |
 | `casa` | casa do mago: porta, paredes, espelho, cama, troféus e progresso |
