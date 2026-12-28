@@ -41,7 +41,7 @@ export function criarDesafios(scene,k){const{F,M,P,C,D,X,W,I,T,som,H,Y,O,Re,dent
     for(const o of M.soltos)if(o!==T.preso&&!o.fixa&&Math.abs(o.no.position.x-q.p.x)<1.1&&V.Distance(o.no.position,q.p)<1.05&&o.corpo.getLinearVelocity().length()>4){acertar(q);break}}}
   if(S.ativo)linha()};
  S.destino=()=>{const a=S.ativo;if(!a||a.id==='alvo')return null;const q=a.id==='voo'?ANEIS[a.i]:PORTOES[a.i];return q?a.id==='voo'?{x:q[0],y:q[1]-2.2,z:q[2]}:{x:q[0],y:.3,z:q[1]}:null};
- S.pontos=()=>dentro()||!livre()?[]:[...['voo','alvo'].map(i=>({x:LISTA[i].placa[0],z:LISTA[i].placa[1],cor:LISTA[i].hex,r:4.5})),{x:PORTOES[0][0],z:PORTOES[0][1],cor:LISTA.corrida.hex,r:4.5}];
+ S.pontos=()=>dentro()||!livre()?[]:[...['voo','alvo'].map(i=>({nome:LISTA[i].nome,sempre:1,x:LISTA[i].placa[0],z:LISTA[i].placa[1],cor:LISTA[i].hex,r:4.5})),{nome:LISTA.corrida.nome,sempre:1,x:PORTOES[0][0],z:PORTOES[0][1],cor:LISTA.corrida.hex,r:4.5}];
  S.dados=()=>({dia:S.dia,marca:S.marca});S.restaurar=d=>{if(!d)return;for(const id in LISTA){if(Number.isInteger(d.dia?.[id]))S.dia[id]=d.dia[id];const m=+d.marca?.[id];if(m>0&&m<999)S.marca[id]=m}};
  S.secao=()=>{const s=document.createElement('section'),h=document.createElement('h3');h.textContent='Desafios da cidade';s.append(h);for(const id in LISTA){const l=LISTA[id],e=document.createElement('small'),m=S.marca[id];e.textContent=`${l.nome}: ${l.diz}. ${m?`Seu recorde é ${String(m).replace('.',',')} s. `:''}${S.dia[id]===Re.dia?`O prêmio de hoje já é seu, e repetir paga ${reais(DE_NOVO)}`:`Prêmio de hoje: ${reais(PREMIO)}`}.`;e.style.display='block';e.style.marginTop='6px';s.append(e)}return s};
  return S}

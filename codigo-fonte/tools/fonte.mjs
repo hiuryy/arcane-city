@@ -8,7 +8,7 @@ const ART=['hero','carro','objetos','ceu','floresta','interior','gente','luz'].m
 zipar(F+'arte/arte-cidade.zip',[...anda('game/assets_rua'),...anda('game/assets_interior'),...anda('game/assets_loja'),...anda('game/assets_floresta')].filter(f=>!REFEITOS.test(f)));
 zipar(F+'arte/arte-personagem-objetos.zip',['game/assets','game/assets_gente','game/assets_objetos','game/assets_carro','game/assets_som'].flatMap(anda).filter(f=>!REFEITOS.test(f)).concat(['game/capa.webp','game/icone.png','game/icone192.png']));
 zipar(F+'arte/geradores-de-arte.zip',ART.flatMap(anda).concat(anda('tools').filter(f=>FOTO.test(f))));
-const solto=[...anda('game/src'),'game/index.html','game/estilo.css','game/manifesto.json',...anda('docs'),...anda('tools').filter(f=>!ART.some(a=>f.startsWith(a+'/'))&&!/capa\.png$/.test(f)&&!FOTO.test(f)),'package.json','package-lock.json','CONTRATO.md','GUIA-DE-ENVIO.md','LEIA-PRIMEIRO.md'];
+const solto=[...anda('game/src'),'game/index.html','game/estilo.css','game/manifesto.json',...anda('docs'),...anda('tools').filter(f=>!ART.some(a=>f.startsWith(a+'/'))&&!/capa\.png$/.test(f)&&!FOTO.test(f)),'package.json','package-lock.json','CONTRATO.md','GUIA-DE-ENVIO.md','LEIA-PRIMEIRO.md',...(fs.existsSync(raiz+'guardado')?anda('guardado'):[])];
 for(const f of solto){fs.mkdirSync(path.dirname(F+f),{recursive:true});fs.copyFileSync(raiz+f,F+f)}
 const n=solto.length+3;let t=0,m=0;for(const f of[...solto,'arte/arte-cidade.zip','arte/arte-personagem-objetos.zip','arte/geradores-de-arte.zip']){const b=fs.statSync(F+f).size;t+=b;m=Math.max(m,b)}
 if(n>100)throw Error(n+' arquivos: o GitHub aceita 100 por envio');if(m>24.5e6)throw Error('arquivo grande demais');fs.rmSync(saida,{force:true});

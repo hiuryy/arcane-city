@@ -55,15 +55,33 @@ O fonte sobe ao fim de cada dia de trabalho, mesmo incompleto, e por isso esta p
 
 **Peso das vistas** (roteiro `peso_gente`, chamadas de desenho e mil triângulos por quadro). Em Média, a pior vista é o arco, com 279 e 760; as outras ficam entre 110 e 259 chamadas. Em Alta, o arco chega a 397 e 1.054, acima da meta.
 
-**A confirmar no S23 Ultra:** FPS com os moradores e se a travadinha ao puxar a barra sumiu. No teste sem aparelho só dá para simular os eventos da barra, não medir o tranco.
+**Testado pelo dono no S23 Ultra em 27/12:** a travadinha ao puxar a barra sumiu, e a rua cheia parece rodar a 60 FPS.
 
 **Ainda não é guardado:** o enigma das pedras rúnicas.
 
+### Entrega 7 corrigida: pronta
+
+Três consertos pedidos por ele depois de jogar a Entrega 7:
+
+| Conserto | Onde | Teste |
+|---|---|---|
+| Morador não trava: segue a rotina depois da conversa, entra na própria loja depois de um pedido e sai de novo. Ninguém fica parado mais de 30 segundos à toa | `moradores.js`, `rotas.js`, `conversa.js` | `travados` (`CENA=livre`, `conversa`, `estorvo`, `feira`, `fila` ou `pedido`) |
+| Mapa grande: abre ao tocar no mapa do canto (M no teclado), amplia com dois dedos, mostra lugares, moradores e desafios, e marca um caminho. Vale também no bosque | `atlas.js` | `atlas` |
+| Magias em um botão só, no canto. O botão Magias, acima dele, troca entre as aprendidas. Magia, corrida e voo só valem num toque parado: passar o dedo por cima gira a câmera | `magias.js`, `controles.js` (`data-toque`) | `atlas`, `toque`, `node tools/testa_hud.mjs` |
+
 ### Falta, nesta ordem
 
-Ordem e escopo definidos pelo dono do jogo em 27/12/2026.
+Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio, melhoria de imagem, bosque vivo e, depois, o editor de personagem.
 
-#### 1. Entrega 7: rua viva (feita; o escopo fica aqui como referência)
+#### 1. Café do Otávio, e depois as outras lojas
+
+Pedido dele: entrar nos estabelecimentos, "sejam jogáveis". O primeiro é o Café Meia-Lua, do Otávio: entrar pela porta e comprar café, que recupera vida. As outras lojas também fazem parte do pedido; propor a ele como encaixar.
+
+#### 2. Melhoria de imagem
+
+DLSS não existe no celular. A ideia aceita por ele: desenhar um pouco menor, ampliar e realçar a nitidez, e gastar a folga em luz e detalhes, com um botão de ligar e desligar nos ajustes para comparar. Manter 60 FPS em Média, que hoje desenha a 80% com FXAA (`graficos.js`). Se não valer a pena, mostrar a ele as imagens lado a lado.
+
+#### Referência: escopo da Entrega 7, rua viva (feita)
 
 Em ordem de importância:
 
@@ -80,18 +98,20 @@ Cuidados técnicos da mesma entrega:
 - **Padrão gráfico:** Média para quem nunca mexeu, e rebaixamento automático mais sensível, perto de 40 FPS e não só abaixo de 26.
 - **Progresso guardado:** migração de formato testada com um progresso real da Entrega 6 **antes** de mudar o formato para os pedidos, e código de texto para levar o progresso a outro aparelho.
 
-#### 2. Entrega 8: bosque vivo
+#### 3. Entrega 8: bosque vivo
+
+**Começado e guardado de lado** em `guardado/bosque-em-andamento.zip`; leia o `LEIA.md` de dentro dele antes de juntar.
 
 - **Cenário que responde às magias existentes:** raio racha pedra comum com minério; chamas queimam arbusto ou árvore morta marcados e revelam baú ou caminho; telecinese balança árvore e derruba fruta que cura.
 - **Fogo só em pontos marcados,** com teto de partículas e tronco carbonizado sólido.
 - **Fauna com função:** fada guia até um baú, duende rouba moeda e foge, cervo e corvo que fogem, vagalumes.
 - **O bosque muda depois do Guardião** e tem som próprio.
 
-#### 3. Editor de personagem
+#### 4. Editor de personagem
 
 Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
 
-#### 4. Depois
+#### 5. Depois
 
 - **Casa por dentro**, canal, dia e noite. Outros prédios por dentro, aos poucos. Prédio sem nada para fazer dentro fica de porta trancada.
 - **Magia e combate:** gelo, que pode vir de outro livro em outro lugar, teletransporte e escudo, com três níveis para cada magia, e inimigos na cidade.
@@ -161,8 +181,8 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `game/src/principal.js` | início: carrega, monta e liga tudo |
 | `game/src/personagem.js`, `pano.js` | corpo, movimento, voo, animação e tecido |
 | `game/src/mundo.js` | cidade, objetos, carros e o que aparece de cada ponto |
-| `game/src/carro.js`, `trabalhos.js`, `lugares.js`, `mapa.js`, `guardar.js` | carro, serviços, endereços, mapa e progresso |
-| `game/src/telecinese.js`, `chamas.js`, `centelhas.js`, `efeitos.js` | magia |
+| `game/src/carro.js`, `trabalhos.js`, `lugares.js`, `mapa.js`, `atlas.js`, `guardar.js` | carro, serviços, endereços, mapa do canto, mapa grande e progresso |
+| `game/src/magias.js`, `telecinese.js`, `chamas.js`, `centelhas.js`, `efeitos.js` | botão e troca de magia, e as magias |
 | `game/src/interior.js`, `biblioteca.js` | biblioteca por dentro e a história dela |
 | `game/src/interior_loja.js`, `loja.js`, `itens.js`, `roupas.js` | loja por dentro, compras, mochila, amuletos, poções e cores da roupa |
 | `game/src/moradores.js`, `gente.js`, `rotas.js`, `passeio.js` | moradores: rotina, corpos, caminhos |
@@ -182,6 +202,7 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `tools/luz/` | luz pré-calculada (`gerar.mjs`) e visibilidade por região (`visao.mjs`), dentro de `arte/geradores-de-arte.zip` |
 | `tools/pacote/empacotar.mjs`, `filtro.mjs` | junta a arte nos arquivos `.pac`, com um filtro que o jogo desfaz em `game/src/desfazer.js` |
 | `tools/build.mjs`, `tools/fonte.mjs` | gera o site e o pacote deste código |
+| `guardado/` | trabalho começado que espera a vez. Não entra no jogo |
 | `arte/` | texturas, modelos e sons prontos, e os geradores de arte |
 | `CONTRATO.md` | regras de arte: escala, materiais e limites |
 
