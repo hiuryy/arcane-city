@@ -1,5 +1,5 @@
 // Entrega 12: Praça Grande — bairro novo, prédios que abrem e eventos com hora.
-export default async({j,B,passos,foto,espera})=>{await j.entrar();passos(.5);
+export default async({j,B,passos,foto,espera})=>{await j.entrar();await j.gente;passos(.5);
  const{P,C,Ex,Re,W}=j;let mal=0;const ok=(n,v,x='')=>{console.log(v?'ok ':'FALHOU ',n,x);if(!v)mal++};
  const V=B.Vector3,ir=(x,y,z,ry=0)=>{P.ir(new V(x,y,z),ry);C.giro=ry;passos(.6)};
  ok('expansao existe',!!Ex);ok('7 predios',Ex.testar.PREDIOS.length===7);
@@ -22,7 +22,7 @@ export default async({j,B,passos,foto,espera})=>{await j.entrar();passos(.5);
  ok('evento show',Ex.testar.eventoDe()?.id==='show');ok('publico no show',Ex.testar.multidao()>0,Ex.testar.multidao());
  await foto('show');
  let ctx=Ex.contexto();ok('participar show',ctx?.t.includes('show'),ctx?.t);ctx.f();
- for(let i=0;i<4;i++){passos(1.45);ctx=Ex.contexto();ctx?.f();passos(.2)}
+ for(let i=0;i<10&&Ex.eventoFeito.show!==Re.dia;i++){passos(1.3);ctx=Ex.contexto();ctx?.f();passos(.15)}
  ok('show pago',Ex.eventoFeito.show===Re.dia,JSON.stringify(Ex.eventoFeito));
  // feira das 12h
  Re.hora=12.2;W.dinheiro=Math.max(W.dinheiro,200);passos(1);

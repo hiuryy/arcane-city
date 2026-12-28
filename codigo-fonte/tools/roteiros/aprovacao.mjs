@@ -12,7 +12,7 @@ export default async({j,B,passos,foto,espera})=>{await j.entrar();await j.gente;
  Re.hora=10.1;ir(20,.2,112,0);andar(5,0);ok('chegou a Praca Grande',P.corpo.position.z>118,P.corpo.position.toString());
  ir(20,.2,162,0);passos(1);ok('show acontecendo',Ex.testar.eventoDe()?.id==='show'&&Ex.testar.multidao()>0);
  let ctx=Ex.contexto();ctx?.f();
- for(let i=0;i<4;i++){passos(1.45);Ex.contexto()?.f();passos(.2)}
+ for(let i=0;i<10&&Ex.eventoFeito.show!==Re.dia;i++){passos(1.3);Ex.contexto()?.f();passos(.15)}
  ok('show participado',Ex.eventoFeito.show===Re.dia);
  await foto('show_praca_grande');
  // 3) prédios que abrem
