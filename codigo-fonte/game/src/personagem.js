@@ -7,7 +7,7 @@ export async function criarPersonagem(scene,mundo,F){
  const inf=await recurso('hero.json').json(),c=await B.LoadAssetContainerAsync(await recurso('hero.glb').abrir(),scene,{pluginExtension:'.glb'});recurso('hero.glb').soltar();c.addAllToScene();
  // corpo = pés no chão e rumo; vis = só o que se vê, para inclinar sem mexer na física
  const corpo=new B.TransformNode('mago',scene),vis=new B.TransformNode('mago_vis',scene);corpo.rotationQuaternion=Q.Identity();vis.rotationQuaternion=Q.Identity();vis.parent=corpo;c.meshes[0].parent=vis;
- const P={corpo,vis,malhas:c.meshes.filter(m=>m.getTotalVertices()),vel:new V(),noChao:true,giro:mundo.dados.nascimento.ry,ossos:new Map(c.transformNodes.map(n=>[n.name,n])),rapidez:0,voando:false,inf};
+ const P={corpo,vis,malhas:c.meshes.filter(m=>m.getTotalVertices()),vel:new V(),noChao:true,giro:mundo.dados.nascimento.ry,raiz:c.meshes[0],ossos:new Map(c.transformNodes.map(n=>[n.name,n])),rapidez:0,voando:false,inf};
  for(const m of P.malhas){m.isPickable=false;m.receiveShadows=true;m.alwaysSelectAsActiveMesh=true;m.metadata={};if(m.material&&m.name.includes('Hair'))m.material.backFaceCulling=false}
  mundo.vivos=P.malhas.filter(m=>!m.name.includes('Eyes'));
  const nasc=V.FromArray(mundo.dados.nascimento.p);const cc=new B.PhysicsCharacterController(nasc.add(new V(0,ALT/2+.05,0)),{capsuleHeight:ALT,capsuleRadius:RAIO},scene);
@@ -69,7 +69,7 @@ export async function criarPersonagem(scene,mundo,F){
  // depois da animação: olhar, tronco, amortecimento e tecido
  const os=n=>P.ossos.get(n),qx=new Q(),soma=(n,yaw,pit,rl=0)=>{const o=os(n);if(!o?.rotationQuaternion)return;Q.RotationYawPitchRollToRef(yaw,pit,rl,qx);qx.multiplyToRef(o.rotationQuaternion,o.rotationQuaternion)};
  let oy=0,op=0,alvoY=0,alvoP=0,tq=2,sorte=7;const acaso=()=>(sorte=(sorte*16807)%2147483647)/2147483647;const pel=os('pelvis');let segura=0;
- P.pose=(dt,cam,ocupado)=>{if(P.sentado){sentar(P.sentado,dt);return}let ty,tp;const d=volta(cam.giro-P.giro);if(parado>2.5&&!ocupado){tq-=dt;if(tq<0){tq=1.8+acaso()*3.5;if(acaso()<.35){alvoY=0;alvoP=0}else{alvoY=(acaso()-.5)*1.5;alvoP=(acaso()-.6)*.4}}ty=alvoY;tp=alvoP}else{tq=1.5;const at=1-rampa(1.5,2.4,Math.abs(d));ty=lim(d,-1.05,1.05)*at*(P.voando?.5:.8)+lim(giroVel*.05,-.3,.3);tp=lim(cam.altura-.12,-.5,.45)*at*.6}
+ P.pose=(dt,cam,ocupado)=>{if(P.sentado){sentar(P.sentado,dt);return}let ty,tp;const d=volta(cam.giro-P.giro);if(P.posando){ty=tp=0;tq=1.5}else if(parado>2.5&&!ocupado){tq-=dt;if(tq<0){tq=1.8+acaso()*3.5;if(acaso()<.35){alvoY=0;alvoP=0}else{alvoY=(acaso()-.5)*1.5;alvoP=(acaso()-.6)*.4}}ty=alvoY;tp=alvoP}else{tq=1.5;const at=1-rampa(1.5,2.4,Math.abs(d));ty=lim(d,-1.05,1.05)*at*(P.voando?.5:.8)+lim(giroVel*.05,-.3,.3);tp=lim(cam.altura-.12,-.5,.45)*at*.6}
   const k=parado>2.5?3.2:7;oy=suave(oy,ty,k,dt);op=suave(op,tp,k,dt);soma('spine_03',oy*.14,op*.08);soma('neck_01',oy*.32,op*.35);soma('head',oy*.5,op*.55);
   // ombros atrasam em relação ao quadril nas viradas, e o peso muda de perna quando parado
   const tw=tor.passo(lim(giroVel*.035,-.28,.28)*(P.voando?.4:1),dt);soma('spine_01',tw*.5,inc.x*-.25,rol.x*.35);soma('spine_02',tw*.5,inc.x*-.2,rol.x*.3);

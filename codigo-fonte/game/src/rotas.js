@@ -27,4 +27,4 @@ export function criarRotas(M){const g=new Float32Array(N),de=new Int32Array(N),v
   const bx=atual.b%W,bz=Math.floor(atual.b/W);while(n-->0){if(!heap.length){fim().ok(null);return}const[,i]=heapTira(heap);if(fechado[i]===vez)continue;fechado[i]=vez;if(i===atual.b){concluir(i);return}
    const x=i%W,z=Math.floor(i/W);for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){if(!j&&!k)continue;const u=x+k,v=z+j;if(u<0||v<0||u>=W||v>=H)continue;const q=v*W+u;if(!livre(q)||fechado[q]===vez)continue;if(j&&k&&(!livre(z*W+u)||!livre(v*W+x)))continue;
     const c=g[i]+(j&&k?1.41421:1)*Q.e*(peso[q]+peso[i])/2;if(visto[q]!==vez||c<g[q]){visto[q]=vez;g[q]=c;de[q]=i;const ax=Math.abs(u-bx),az=Math.abs(v-bz);heapPoe(heap,c+Q.e*(Math.max(ax,az)+.41421*Math.min(ax,az)),q)}}}};
- R.fila=()=>fila.length+(atual?1:0);R.olhar=()=>atual&&{x0:atual.x0,z0:atual.z0,x1:atual.x1,z1:atual.z1,heap:heap.length};return R}
+ return R}

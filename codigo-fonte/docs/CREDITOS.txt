@@ -39,6 +39,7 @@ TECNOLOGIA
 
 Babylon.js 9.40 (https://www.babylonjs.com), licença Apache 2.0, reproduzida abaixo.
 Havok Physics para Babylon.js 1.3.14, licença MIT, reproduzida abaixo.
+Imagem nítida: segue o método do FidelityFX Super Resolution 1, Copyright (c) 2021 Advanced Micro Devices, Inc., licença MIT, com o mesmo texto de permissão da licença MIT abaixo.
 
 ==================== HAVOK: LICENÇA MIT ====================
 

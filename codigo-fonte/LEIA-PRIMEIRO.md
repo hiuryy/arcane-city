@@ -48,7 +48,7 @@ O fonte sobe ao fim de cada dia de trabalho, mesmo incompleto, e por isso esta p
 | Relógio do jogo com dia da semana, sino, feirinha de sábado, pombos, gato com três segredos, banco para descansar | `relogio.js`, `praca.js`, `bichos.js` | `praca` |
 | Desafios da cidade: prova de voo, tiro ao alvo e corrida de carro | `desafios.js` | `desafios` |
 | Som por lugar e passos por superfície | `audio.js`, `praca.js` | `praca` |
-| Progresso no formato 2, migração do formato da Entrega 6 e código de texto | `guardar.js` | `node tools/testa_salvo.mjs` com `tools/roteiros/salvo_entrega6.json` |
+| Progresso guardado, migração do formato da Entrega 6 e código de texto | `guardar.js` | `node tools/testa_salvo.mjs` com `tools/roteiros/salvo_entrega6.json` |
 | Média para quem nunca mexeu e rebaixamento abaixo de 40 FPS | `principal.js`, `graficos.js` | |
 | Barra do celular: puxar a barra não refaz a imagem; com a cortina de avisos aberta ou em outro aplicativo, jogo e som param e voltam no mesmo ponto | `tela.js` | `node tools/testa_tela.mjs` |
 | O que está atrás dos prédios não é desenhado | tabelas `visaoObj` e `visaoMalha` em `mundo.json`, lidas em `mundo.js` | `ocultos` |
@@ -87,17 +87,100 @@ O Café Meia-Lua, na Rua do Arco, abre pela porta. Lá dentro o Otávio fica no 
 
 **Como abrir outro estabelecimento:** modele o salão em `tools/interior/<nome>.mjs` com as peças de `salao.mjs`, copie o caminho do `cafe` em `luz.mjs` e `empacotar.mjs`, e chame `criarSala(...)` com um X livre (1540, 1580 e assim por diante). `criarCafe` é o modelo de porta, balcão, falas e morador hospedado.
 
+### Entrega 7.3, imagem nítida: pronta
+
+DLSS não existe no celular. No lugar dele, a cena é desenhada menor e o último passo da imagem a leva ao tamanho real da tela. Tudo fica em `nitidez.js` e é ligado por `graficos.js` (`G.nitidar`).
+
+| Parte | O que faz |
+|---|---|
+| Ampliação | segue a direção das bordas, em vez de borrar. Em Média, a cena passou de 80% para 74% da altura de 1080: 14% menos pontos para pintar |
+| Realce | afasta cada ponto da média dos vizinhos, preso ao que já existe em volta, para não criar contorno claro |
+| Sombra de contato | escurece cantos e encontros (chão com parede, degrau, lenha, cadeira). Lê a profundidade que a cena já escreveu e não desenha nada de novo. Só em Média, porque Alta e Ultra usam MSAA e Baixa é para aparelho fraco |
+
+- **Botão para comparar:** Ajustes, **Imagem nítida**. Liga e desliga na hora e fica guardado. Desligado, a imagem é a da Entrega 7.2.
+- **Aparelho que não aceitar o programa** volta sozinho para a imagem comum.
+- **Custo:** dois desenhos a mais por quadro. O efeito no FPS do S23 Ultra só pode ser medido no aparelho, com o medidor ligado e o botão nas duas posições.
+- **Testes:** roteiro `nitidez` (botão, níveis, ajuste automático, mudança de tela) e roteiro `imagem` (`MODOS=v,n`, `VISTAS=rua,cafe,mata`...), que grava as fotos lado a lado. Use 2400x1080, porque em tamanho menor a cena não encolhe.
+- **Cuidado:** o programa de vídeo precisa de `precision highp int`. Sem ele, a conta de posição erra a partir do ponto 1024 e escurece um pedaço da tela.
+
+### Entrega 8, bosque vivo: pronta
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Rochas com minério | 10 rochas com cristais. O raio racha e paga em moedas. Rocha comum também racha | `vivo.js` |
+| Árvores secas e espinheiros | folhas de cobre marcam o que pega fogo. A árvore vira tronco carbonizado sólido. Quatro espinheiros escondem baús e três fecham o caminho de uma toca | `vivo.js`, `chamas.js` |
+| Árvores de fruta | balançam com a telecinese ou de perto. A fruta cura, e até três vão no bolso | `vivo.js`, `telecinese.js` |
+| Fadas | convidadas, guiam até um baú fechado e esperam o jogador | `fauna.js` |
+| Duendes | roubam até R$ 15 e fogem, um de cada vez. Chama, raio, telecinese ou corrida pegam o duende, que devolve tudo e larga mais um pouco | `fauna.js` |
+| Cervos, corvos e vaga-lumes | cervos e corvos fogem de aproximação, voo e magia | `fauna.js`, `bichos_mata.js` |
+| Depois do Guardião | mais luz, menos névoa, cogumelos acesos, cervos mansos (carinho cura) e uma harpa ao longe | `O.paz` em `vivo.js` |
+| Som próprio | água perto do riacho, grilos, coruja, pássaros, folhas e fogo | `A.mata` em `audio.js` |
+
+- **Renova no dia seguinte** do relógio do jogo: árvores, rochas, espinheiros e frutas. Baú aberto não enche de novo, então o ganho por dia tem limite.
+- **Tetos do fogo:** no máximo três fogos ao mesmo tempo, com até 130 partículas de chama e 34 de fumaça cada um.
+- **Progresso:** campo `vivo` dentro do bosque. Progresso antigo, sem o campo, abre normalmente.
+- **Lugares e modelos:** `tools/floresta/vivo.mjs` gera `vivo.glb` e `vivo.json`.
+- **Testes:** `vivo` (`PARTE=magia`, `bichos` ou `fotos`), `mata_som` (sons e mata em paz) e `mata_guarda` (duas rodadas: `GRAVA=arquivo`, depois `SALVO=arquivo`).
+- **Peso em Média, nas fotos de teste:** a pior vista teve 129 chamadas de desenho e 464 mil triângulos.
+
+### Entrega 8.1, padaria e relojoaria: pronta
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Padaria Forno Velho, da Celeste | as chamas acendem o forno de tijolo; sem elas, um pedido educado também acende. Tirar a fornada no ponto paga e rende um pão dourado | `padaria.js`, `tools/interior/padaria.mjs` |
+| Balcão da padaria | pão de nozes (vida e telecinese), sonho (voo) e broa (salto) | `CAFES` em `itens.js` |
+| Relojoaria Quarto de Hora, do Anselmo | conserto na bancada: tocar quando o ponteiro passa na marca verde, três vezes, paga até R$ 23 | `relojoaria.js`, `tools/interior/relojoaria.mjs` |
+| O Grande Relógio | três engrenagens espalhadas pelo salão voltam ao lugar com a telecinese e pagam R$ 60. Depois, por R$ 5, adianta a hora do jogo | `relojoaria.js`, `relogio.js` |
+| Balcão da relojoaria | corda (prazo das entregas), óleo (carro) e areia (rivais lentos) | `CAFES` e `MOD` em `itens.js` |
+
+- **Base comum:** `salas.js` (`criarSalao`) cuida de porta, balcão, dono e luz do café, da padaria e da relojoaria. Loja nova começa por ele, com o modelo em `tools/interior/salao.mjs`.
+- **Os relógios da relojoaria** marcam a hora do jogo.
+- **Progresso:** campos `padaria` e `relojoaria`. Progresso antigo, sem eles, abre normalmente.
+- **Moradores:** quem barra numa quina volta ao ponto da curva, em vez de cortar por fora da calçada, e quem para com o pé fora volta para dentro. O teste `moradores` passou em três de três rodadas.
+- **Testes:** `padaria` e `relojoaria`, com a história completa de cada loja. `FOTOS=1` só tira fotos.
+
+### Entrega 9, editor de personagem: pronta
+
+Abre no primeiro acesso, antes de o jogo começar, e depois em Ajustes, **Meu personagem**. Quem já tinha progresso vê a tela uma vez, com um X para deixar o mago como estava.
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Tela | 12 abas: nome, corpo, pele, rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba, marcas e roupa de começo. Oito rostos prontos, sortear e desfazer. Um dedo gira o mago, dois aproximam | `editor.js`, `#editor` em `index.html` e `estilo.css` |
+| Boneco | dois tipos de corpo, peso, músculos, altura e 42 ajustes de rosto e corpo; 11 cabelos, 4 barbas, cores, sardas, rugas, cicatrizes, maquiagem e marcas mágicas. Pisca os olhos | `rosto.js` |
+| Roupa sobre corpos diferentes | casaco, cachecol, calça e botas acompanham o corpo | `roupas.js`, `pano.js` |
+| Modelos | gerados do MakeHuman (CC0), com os ajustes em `game/assets_editor` | `tools/hero/editor.py` e depois `tools/hero/editor_jogo.py` |
+
+- **Ficha do mago:** um objeto simples (`FICHA` em `rosto.js`), guardado no campo `mago` do progresso. O formato passou de 2 para 3; progresso antigo sobe sozinho, e o código de texto leva o boneco junto.
+- **Roupa de começo:** quatro conjuntos, sem pagar, só no primeiro acesso. As outras roupas continuam à venda na alfaiataria.
+- **Enquanto a tela está aberta,** só o mago e a câmera se mexem. Ela não abre dirigindo, voando, lutando ou conversando.
+- **Miniaturas:** mudou um rosto pronto, rode o roteiro `retratos` (`PARTE=0` e `PARTE=1`), `python3 tools/hero/retratos.py shots/ret` e o empacotador.
+- **Testes:** `editor` (com `EDITOR=1`; `GRAVA=arquivo` grava o progresso), `editor_volta` (`SALVO=arquivo FORMATO=3 EDITOR=1`), `salvo6` com `EDITOR=1`, `poses` (corpos andando, correndo e voando), `rosto` e `testar-salvo`. Sem `EDITOR=1`, os roteiros pulam a tela.
+
+### Entrega 10, casa e missão completa: pronta
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Casa do mago | porta na Rua do Arco, perto do portal da floresta. Sala e quarto, espelho para trocar cabelo, barba e roupa que já é dele, cama para descansar, chá no fogão, estante com troféus do que ele já fez | `casa.js`, `tools/interior/casa.mjs`, `game/assets_casa` |
+| Missão "A Última Entrega do Dia" | seis partes: carta em casa, encomenda carregada com telecinese, carro até o Sebo do Corvo, fuga por três telhados, três postes antigos acesos com raio, luta na praça e a escolha final | `missao.js` |
+| Passo Curto | teletransporte de distância curta, aprendido no Sebo. Sobe em telhado e serve de esquiva na luta | `teleporte.js` |
+| Breu | a mariposa que come luz: 300 de vida, golpes no ar e no chão | `mariposa.js` (luta), `breu.js` (modelo e postes), `combate.js`, `game/assets_missao` |
+
+- **Nada obrigatório:** a missão começa por uma carta na escrivaninha de casa, pode ser recusada e pausada, e o resto do jogo continua aberto.
+- **Só aparece quando faz sentido:** enquanto o começo do jogo (as três pedras) não terminou, a carta não é sugerida.
+- **Raio:** a missão ensina o raio a quem ainda não venceu o Guardião. Quem vencer o Guardião depois ganha o raio mais forte.
+- **Perder a luta:** o mago acorda em casa e perde 5% do dinheiro, no máximo R$ 20. Nunca perde itens. Pode tentar de novo.
+- **Fim:** acolher ou selar Breu. Muda o poste da praça, a fala dos moradores e a ajuda diária no poste (voo mais rápido ou magias que recarregam antes). Paga R$ 250.
+- **Entardecer:** a cidade escurece só durante a missão, e o dia volta com as cores aprovadas.
+- **Progresso:** a parte, os telhados, os postes, a escolha e a ajuda do dia ficam guardados no campo `missao`.
+- **Testes:** `missao` com `PARTE=0` (carta, caixa, carro e Sebo), `4` (telhados e entardecer), `1` (postes, luta e acolher), `2` (perder, desistir, selar e guardar) e `3` (pausa e progresso estragado); `teleporte` com `PARTE=0` a `3`; `casa`. `FOTO=1` tira fotos da missão e `FOTOS=1`, da casa.
+
 ### Falta, nesta ordem
 
-Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem, bosque vivo e, depois, o editor de personagem.
+Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem (feita), bosque vivo (feito), padaria e relojoaria (feitas), editor de personagem (feito), casa por dentro e missão completa (feitas).
 
 #### 1. As outras lojas por dentro
 
-Pedido dele: entrar nos estabelecimentos, "sejam jogáveis". O café foi o primeiro. As outras lojas fazem parte do pedido, e o encaixe na ordem está proposto a ele: uma ou duas por entrega, cada uma com algo de verdade para comprar ou fazer. Dono de cada uma: `CASA` em `moradores.js`.
-
-#### 2. Melhoria de imagem
-
-DLSS não existe no celular. A ideia aceita por ele: desenhar um pouco menor, ampliar e realçar a nitidez, e gastar a folga em luz e detalhes, com um botão de ligar e desligar nos ajustes para comparar. Manter 60 FPS em Média, que hoje desenha a 80% com FXAA (`graficos.js`). Se não valer a pena, mostrar a ele as imagens lado a lado.
+Pedido dele: entrar nos estabelecimentos, "sejam jogáveis". Café, padaria, relojoaria e alfaiataria já abrem. As demais entram aos poucos, sempre com algo de verdade para comprar ou fazer. Dono de cada uma: `CASA` em `moradores.js`.
 
 #### Referência: escopo da Entrega 7, rua viva (feita)
 
@@ -116,24 +199,12 @@ Cuidados técnicos da mesma entrega:
 - **Padrão gráfico:** Média para quem nunca mexeu, e rebaixamento automático mais sensível, perto de 40 FPS e não só abaixo de 26.
 - **Progresso guardado:** migração de formato testada com um progresso real da Entrega 6 **antes** de mudar o formato para os pedidos, e código de texto para levar o progresso a outro aparelho.
 
-#### 3. Entrega 8: bosque vivo
+#### 2. Depois
 
-**Começado e guardado de lado** em `guardado/bosque-em-andamento.zip`; leia o `LEIA.md` de dentro dele antes de juntar.
-
-- **Cenário que responde às magias existentes:** raio racha pedra comum com minério; chamas queimam arbusto ou árvore morta marcados e revelam baú ou caminho; telecinese balança árvore e derruba fruta que cura.
-- **Fogo só em pontos marcados,** com teto de partículas e tronco carbonizado sólido.
-- **Fauna com função:** fada guia até um baú, duende rouba moeda e foge, cervo e corvo que fogem, vagalumes.
-- **O bosque muda depois do Guardião** e tem som próprio.
-
-#### 4. Editor de personagem
-
-Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nariz, boca, sobrancelhas, cabelo, barba e roupa inicial. A exportação de rostos, corpos, 11 cabelos e 4 barbas está começada em `tools/hero/editor.py` (dentro de `arte/geradores-de-arte.zip`), ainda sem tela no jogo.
-
-#### 5. Depois
-
-- **Casa por dentro**, canal, dia e noite. Outros prédios por dentro, aos poucos. Prédio sem nada para fazer dentro fica de porta trancada.
-- **Magia e combate:** gelo, que pode vir de outro livro em outro lugar, teletransporte e escudo, com três níveis para cada magia, e inimigos na cidade.
-- **A missão principal e segredos.**
+- **Canal, dia e noite.** Outros prédios por dentro, aos poucos. Prédio sem nada para fazer dentro fica de porta trancada.
+- **Magia e combate:** gelo, que pode vir de outro livro em outro lugar, e escudo, com três níveis para cada magia, e inimigos na cidade.
+- **Segredos:** seis fragmentos, uma página perdida e uma sala oculta.
+- **Desempenho em Alta.**
 - **Teste de aprovação**, descrito abaixo.
 
 ## O que o dono do jogo já decidiu
@@ -149,7 +220,7 @@ Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nari
 
 **Critério de aprovação da primeira versão:** jogar 20 minutos, dirigir, trabalhar, ganhar dinheiro, entrar em casa, conversar com moradores, usar magia e completar uma missão, sem função falsa nem tela só ilustrativa, e bonito no S23 Ultra.
 
-**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje está perto de 23 MB). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. O dono jogou a biblioteca e o duelo no aparelho e aprovou, sem anotar o FPS. A loja e a floresta ainda não foram medidas. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra. Na floresta, a pior vista em Média tem 151 chamadas e 573 mil triângulos; em Alta, perto de 180 chamadas e 807 mil.
+**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje são perto de 23 MB para entrar e mais 3,5 MB dos moradores logo depois). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. O dono jogou a biblioteca e o duelo no aparelho e aprovou, sem anotar o FPS. A loja e a floresta ainda não foram medidas. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra. Na floresta, a pior vista em Média tem 151 chamadas e 573 mil triângulos; em Alta, perto de 180 chamadas e 807 mil.
 
 ## Como gerar
 
@@ -161,8 +232,8 @@ npm run preparar
 npm run site
 ```
 
-- `npm run preparar` abre os zips de `arte/`, refaz a cidade e monta os pacotes de `game/pacote`. Rode de novo sempre que baixar o repositório.
-- `npm run site` cria a pasta `dist` e o `site.zip`. O conteúdo de `dist` (17 arquivos, com `gente.pac`) vai para a **raiz** do repositório, por cima dos antigos.
+- `npm run preparar` abre os zips de `arte/`, refaz a cidade e monta os pacotes de `game/pacote`. Rode de novo sempre que baixar o repositório. Dentro desses zips, os arquivos terminados em `.br` são modelos e luz em Brotli: o comando os abre sozinho, e `tools/fonte.mjs` os grava assim para o zip caber no envio.
+- `npm run site` cria a pasta `dist` e o `site.zip`. O conteúdo de `dist` (18 arquivos, com `gente.pac`) vai para a **raiz** do repositório, por cima dos antigos.
 - Para jogar no computador: `cd dist && python3 -m http.server 8000` e abra `http://localhost:8000`.
 
 ## Como testar
@@ -181,8 +252,12 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
 | `loja`, `peso_loja` | compras, mochila, efeito dos amuletos e poções, progresso guardado e peso da loja |
 | `cafe` | café do Otávio: entrada, paredes, compras, efeitos, luta, progresso guardado e saída |
+| `padaria`, `relojoaria` | lojas da Celeste e do Anselmo: entrada, paredes, trabalho, compras, efeitos, progresso guardado e saída |
+| `casa` | casa do mago: porta, paredes, espelho, cama, troféus e progresso |
+| `missao`, `teleporte` | missão completa em cinco partes (`PARTE`) e o Passo Curto |
 | `volta` | tempo que cada morador leva para contornar o mago parado na frente dele |
 | `mata`, `mata_muros`, `mata_salvo` | história completa da floresta, paredes e bordas, e progresso reaberto (`SALVO=tools/roteiros/salvo_floresta.json`) |
+| `vivo`, `mata_som`, `mata_guarda` | bosque vivo: magias, seres, sons, mata depois do Guardião e progresso |
 | `moradores`, `reacoes`, `pedidos` | rotina, reações, pedidos, reputação e desconto |
 | `praca`, `desafios` | relógio, sino, feirinha, pombos, gato e os três desafios da cidade |
 | `salvo6` | progresso da Entrega 6 aberto no jogo: `SALVO=arquivo.json`, com o campo `dados` de `salvo_entrega6.json` |
@@ -205,25 +280,27 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `game/src/magias.js`, `telecinese.js`, `chamas.js`, `centelhas.js`, `efeitos.js` | botão e troca de magia, e as magias |
 | `game/src/interior.js`, `biblioteca.js` | biblioteca por dentro e a história dela |
 | `game/src/interior_loja.js`, `loja.js`, `itens.js`, `roupas.js` | loja por dentro, compras, mochila, amuletos, poções e cores da roupa |
-| `game/src/salas.js` | estabelecimentos pequenos por dentro: salão, porta, balcão e o café do Otávio |
+| `game/src/salas.js` | estabelecimentos pequenos por dentro: salão, porta e balcão; café, `padaria.js` e `relojoaria.js` partem dele |
+| `game/src/casa.js`, `missao.js`, `teleporte.js`, `mariposa.js`, `breu.js` | casa do mago, missão, teletransporte e a criatura |
 | `game/src/moradores.js`, `gente.js`, `rotas.js`, `passeio.js` | moradores: rotina, corpos, caminhos |
 | `game/src/falas.js`, `pedidos.js`, `conversa.js` | falas, pedidos e painel de conversa |
 | `game/src/relogio.js`, `praca.js`, `bichos.js`, `desafios.js`, `feitos.js` | relógio, eventos de rua, gato e pombos, desafios e memória do que o jogador fez |
 | `game/src/tela.js` | tamanho da imagem, barra do celular, pausa e volta |
 | `game/src/duelo.js`, `esgrima.js` | regras do duelo e movimentos de espada |
 | `game/src/floresta.js`, `bosque.js`, `combate.js`, `raio.js` | cenário da floresta, provas e prêmios, luta fora do salão e raio |
-| `game/src/graficos.js`, `materiais.js`, `reflexo.js` | luz, qualidade e materiais |
+| `game/src/vivo.js`, `fauna.js`, `bichos_mata.js` | bosque vivo: rochas, fogo, frutas, baús escondidos e os seres da mata |
+| `game/src/graficos.js`, `nitidez.js`, `materiais.js`, `reflexo.js` | luz, qualidade, imagem nítida e materiais |
 | `game/src/controles.js`, `camera.js`, `interface.js`, `audio.js` | entrada, câmera, telas e som |
 | `game/index.html`, `game/estilo.css` | botões e menus |
-| `tools/rua/` | modelagem da cidade por código |
-| `tools/interior/` | biblioteca, loja, café e Sentinela, feitos por código, e a luz dos interiores. Vem dentro de `arte/geradores-de-arte.zip` |
+| `tools/rua/` | modelagem da cidade por código, dentro de `arte/geradores-de-arte.zip` |
+| `tools/interior/` | biblioteca, loja, café, padaria, relojoaria e Sentinela, feitos por código, e a luz dos interiores. Vem dentro de `arte/geradores-de-arte.zip` |
+| `tools/missao/` | asas da criatura, dentro de `arte/geradores-de-arte.zip` |
 | `tools/gente/` | receitas, gestos e geradores dos moradores, dentro de `arte/geradores-de-arte.zip` |
 | `tools/floresta/` | texturas, árvores, terreno e luz da floresta, dentro de `arte/geradores-de-arte.zip` |
-| `tools/mundo/gerar.mjs` | objetos soltos, luzes, limites do mapa e nascimento |
+| `tools/mundo/gerar.mjs` | objetos soltos, luzes, limites do mapa e nascimento, dentro de `arte/geradores-de-arte.zip` |
 | `tools/luz/` | luz pré-calculada (`gerar.mjs`) e visibilidade por região (`visao.mjs`), dentro de `arte/geradores-de-arte.zip` |
 | `tools/pacote/empacotar.mjs`, `filtro.mjs` | junta a arte nos arquivos `.pac`, com um filtro que o jogo desfaz em `game/src/desfazer.js` |
 | `tools/build.mjs`, `tools/fonte.mjs` | gera o site e o pacote deste código |
-| `guardado/` | trabalho começado que espera a vez. Não entra no jogo |
 | `arte/` | texturas, modelos e sons prontos, e os geradores de arte |
 | `CONTRATO.md` | regras de arte: escala, materiais e limites |
 
@@ -277,7 +354,7 @@ node tools/interior/luz.mjs 256 cafe
 node tools/pacote/empacotar.mjs
 ```
 
-O café fica a 1500 m da cidade, no eixo X.
+O café fica a 1500 m da cidade, no eixo X. A padaria (1540 m) e a relojoaria (1580 m) seguem os mesmos três comandos, trocando `cafe` por `padaria` ou `relojoaria`.
 
 ### Mudou a floresta
 
@@ -285,6 +362,8 @@ O café fica a 1500 m da cidade, no eixo X.
 node tools/floresta/bosque.mjs 160
 node tools/pacote/empacotar.mjs
 ```
+
+Só rochas de minério, árvores secas, espinheiros e fruteiras: `node tools/floresta/vivo.mjs` no lugar do primeiro comando.
 
 Ela fica a 3000 m da cidade, no eixo X. As peças vêm de `tools/floresta/modelos.mjs`, que esse comando já lê.
 
@@ -306,4 +385,4 @@ Editou `game/src`, `index.html` ou `estilo.css`: basta `npm run site`.
 
 ## Licenças
 
-Toda a arte de terceiros é de domínio público (CC0). Babylon.js usa Apache 2.0 e Havok, MIT. A lista completa está em `docs/CREDITOS.txt`.
+Toda a arte de terceiros é de domínio público (CC0). Babylon.js usa Apache 2.0 e Havok, MIT. A ampliação da imagem nítida segue o método do FidelityFX Super Resolution 1, da AMD, também MIT. A lista completa está em `docs/CREDITOS.txt`.

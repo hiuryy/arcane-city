@@ -1,7 +1,7 @@
 // Progresso guardado neste navegador. Duas cópias se alternam: se uma gravação falhar no meio, a outra continua inteira.
-const CHAVE='arcane-city.progresso.',FORMATO=2;let n=0;
+const CHAVE='arcane-city.progresso.',FORMATO=3;let n=0;
 // cada degrau leva os dados de um formato para o seguinte; nenhum valor antigo é jogado fora
-const SOBE={1:d=>({...d,bairro:null})}; // 1 = até a Entrega 6; 2 = relógio, feitos, nome e pedidos dos moradores
+const SOBE={1:d=>({...d,bairro:null}),2:d=>({...d,mago:null})}; // 1 = até a Entrega 6; 2 = relógio, feitos, nome e pedidos dos moradores; 3 = a ficha do personagem
 export function migrar(d){if(!d||typeof d!=='object'||!d.dados||typeof d.dados!=='object'||!(d.formato>=1)||d.formato>FORMATO)return null;let{formato:f,dados}=d;while(f<FORMATO)dados=SOBE[f++](dados);return{...d,formato:FORMATO,dados}}
 const cru=k=>{try{const d=JSON.parse(localStorage.getItem(CHAVE+k));return d&&d.n>0?d:null}catch{return null}};
 export function lerProgresso(){const l=['a','b'].map(cru).filter(Boolean).sort((x,y)=>y.n-x.n);n=l[0]?.n||0;for(const d of l){const m=migrar(d);if(!m)continue;

@@ -5,14 +5,14 @@ const BRASA=new B.Color3(1,.5,.16),AZUL=new B.Color3(.4,.75,1),OURO=new B.Color3
 const SH=B.Effect.ShadersStore;SH.ondaVertexShader='precision highp float;attribute vec3 position;attribute vec2 uv;uniform mat4 worldViewProjection;varying vec2 u;void main(){u=uv;gl_Position=worldViewProjection*vec4(position,1.);}';
 SH.ondaFragmentShader='precision highp float;varying vec2 u;uniform vec4 cor;uniform float t;void main(){float h=u.y,a=pow(1.-h,1.8)*(.75+.25*sin(u.x*90.+t*9.))+smoothstep(.12,.0,h)*.8;gl_FragColor=vec4(cor.rgb*a*cor.a,1.);}';
 export function criarCombate(scene,N,B2,k){const{P,C,H,I,X,W,som,A:L_}=k;const K={ativo:false,fase:'fora',vida:100,max:100,inimigos:[],alvo:null,chefe:null,vencidas:0,vitorias:0,eventos:{}};let tempo=0;
- const eu=()=>P.corpo.position,peitoMago=()=>eu().add(new V(0,1.15,0)),para=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),plano=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),chao=(x,z)=>B2.altura(x,z);
+ const eu=()=>P.corpo.position,peitoMago=()=>eu().add(new V(0,1.15,0)),para=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),plano=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),chao=(x,z)=>K.cidade?K.cidade.chao(x,z):B2.altura(x,z),daqui=e=>!!e.cidade===!!K.cidade;
  // ---------- o mago em combate (mesma esgrima do duelo) ----------
  const esp=N.pecas.espada_m,A=K.braco=criarBraco('guarda'),rastro=criarRastro(scene,'campo',new B.Color4(.35,.7,1.3,1.1));K.malhas=[rastro.malha];K.preparar=on=>rastro.malha.setEnabled(on);
  let peso=0,combo=0,comboT=9,fila=false,defende=false,defT=9,defW=0,esq=0,intocavel=0,dor=0,parada=0,calma=0,fuga=null,base=0,sopro=null,investida=null,dist0=0,feridoHa=99;
- const alerta=()=>K.inimigos.some(e=>e.acordado&&e.vivo());
+ const alerta=()=>K.inimigos.some(e=>daqui(e)&&e.acordado&&e.vivo());
  const placar=()=>{const e=K.chefe||K.alvo;I.duelo({vida:K.vida/K.max,inimigo:e?Math.max(0,e.vida/e.max):0,nome:e?e.nome:'Sombras do bosque',nota:e?.nota?.()||''})};
- const escolher=()=>{let m=null,n=1e9;for(const e of K.inimigos){if(!e.vivo()||!e.acordado)continue;const d=plano(eu(),e.p),a=Math.abs(volta(para(eu(),e.p)-P.giro)),v=d+a*1.3-(e===K.alvo?1.2:0);if(v<n){n=v;m=e}}if(m!==K.alvo){K.alvo=m;placar()}return m};
- const engajar=()=>{if(K.ativo)return;K.ativo=true;K.fase='luta';K.max=100+MOD.vida;K.vida=Math.min(K.vida,K.max);calma=0;if(k.T.preso)k.T.soltar();esp.setEnabled(true);peso=0;combo=0;esq=dor=intocavel=0;defende=fila=false;A.parar();H.canhota=true;H.recarga=1.6;I.modoDuelo(true,K.chefe?'chefe':'campo');som.brilho([294,440,587],.04);X.explodir(peitoMago(),60,AZUL,.9);escolher();placar();if(!K.avisou){K.avisou=true;I.dica('As sombras atacam em grupo. Golpe e Chamas ferem, Defender no instante certo devolve a magia delas',7);K.eventos.mudou?.()}};
+ const escolher=()=>{let m=null,n=1e9;for(const e of K.inimigos){if(!daqui(e)||!e.vivo()||!e.acordado)continue;const d=plano(eu(),e.p),a=Math.abs(volta(para(eu(),e.p)-P.giro)),v=d+a*1.3-(e===K.alvo?1.2:0);if(v<n){n=v;m=e}}if(m!==K.alvo){K.alvo=m;placar()}return m};
+ const engajar=()=>{if(K.ativo)return;K.ativo=true;K.fase='luta';K.max=100+MOD.vida;K.vida=Math.min(K.vida,K.max);calma=0;if(k.T.preso)k.T.soltar();esp.setEnabled(true);peso=0;combo=0;esq=dor=intocavel=0;defende=fila=false;A.parar();H.canhota=true;H.recarga=1.6;I.modoDuelo(true,K.chefe?'chefe':'campo');som.brilho([294,440,587],.04);X.explodir(peitoMago(),60,AZUL,.9);escolher();placar();if(!K.avisou&&!K.cidade){K.avisou=true;I.dica('As sombras atacam em grupo. Golpe e Chamas ferem, Defender no instante certo devolve a magia delas',7);K.eventos.mudou?.()}};
  const largar=K.largar=()=>{if(!K.ativo)return;K.ativo=false;K.fase='fora';K.alvo=null;esp.setEnabled(false);peso=0;H.canhota=false;H.fixo=null;H.recarga=0;I.modoDuelo(false);I.duelo(null);I.defesa(false);defende=false;A.parar();rastro.passo(1,V.Zero(),V.Zero(),false);if(dist0){C.dist=dist0;dist0=0}K.eventos.fim?.()};
  const meio=(e,f)=>V.Lerp(peitoMago(),e.centro(),f);
  // devolve 'passou', 'aparou', 'defendeu' ou 'feriu'
@@ -28,10 +28,13 @@ export function criarCombate(scene,N,B2,k){const{P,C,H,I,X,W,som,A:L_}=k;const K
  K.encerrar=()=>{if(!K.ativo)return;if(K.chefe){K.chefe.dormir();largar();return}largar();for(const e of K.inimigos)e.esquecer?.();P.voar(true)};
  const cair=()=>{K.fase='derrota';K.tFase=0;K.defender(false);som.brilho([392,311,233],.05)};
  K.encher=()=>{if(K.ativo)return;K.max=100+MOD.vida;K.vida=K.max};
- K.zerar=()=>{largar();K.vida=K.max;H.apagar();for(const e of K.inimigos)e.renascer()};
+ K.zerar=()=>{largar();K.vida=K.max;H.apagar();for(const e of K.inimigos)if(daqui(e))e.renascer()};
+ // a luta na cidade: quem entra traz o próprio chão e a própria roda
+ K.chamar=(S,cidade)=>{K.cidade=cidade;K.chefe=S;K.max=K.vida=100+MOD.vida;P.voar(false,true);engajar();K.alvo=S;dist0=C.dist;C.dist=Math.max(C.dist,4.9);placar()};
+ K.vencer=()=>{K.fase='vitoria';K.tFase=0;parada=.15;K.defender(false)};K.intocar=s=>{intocavel=Math.max(intocavel,s)};K.placar=placar;
  K.entrada=ent=>{if(!K.ativo)return;const e=K.alvo;ent.segurar=false;if(ent.saltar&&K.fase==='luta')K.esquivar(ent.x,ent.z);ent.saltar=false;const f=K.fase!=='luta'?0:A.g?.3:defende?.42:dor>.4?.3:1;if(f<1)ent.correr=false;ent.x*=f;ent.z*=f;const perto=e&&plano(eu(),e.p)<(K.chefe?30:11);ent.olhar=perto&&!(ent.correr&&!A.g)?para(eu(),e.p):A.g?P.giro:null;ent.carga=!fuga&&!ent.correr};
  const mago={dono:'mago',vivo:()=>K.ativo&&K.fase==='luta'&&K.vida>0&&intocavel<=0,centro:peitoMago,raio:.42,meia:1,rebate:(q,b)=>{if(!(defende&&defT<.36))return false;som.espada('aparar');X.explodir(q,90,OURO,1.6);parada=.07;const e=b.autor?.vivo()?b.autor:escolher();if(!e)return false;H.rebater(b,e.centro(),'mago');return true},atingir:(q,b)=>ferir(b.dano||9,q.subtract(b.v.normalizeToNew()),false)};H.alvos.push(mago);
- const golpear=()=>{let feito=false;for(const e of K.inimigos){if(!e.vivo())continue;const d=plano(eu(),e.p)-e.raio;if(d>1.75||Math.abs(e.p.y-eu().y)>2.4||Math.abs(volta(para(eu(),e.p)-P.giro))>1.1)continue;const q=meio(e,.62);X.explodir(q,56,e.cor,1.4);e.ferir(A.g.dano*.72*sorte(.9,1.1),{forte:A.g.forte});feito=true}
+ const golpear=()=>{let feito=false;for(const e of K.inimigos){if(!daqui(e)||!e.vivo())continue;const d=plano(eu(),e.p)-e.raio;if(d>1.75||Math.abs(e.p.y-eu().y)>2.4||Math.abs(volta(para(eu(),e.p)-P.giro))>1.1)continue;const q=meio(e,.62);X.explodir(q,56,e.cor,1.4);e.ferir(A.g.dano*.72*sorte(.9,1.1),{forte:A.g.forte});feito=true}
   if(feito){A.acertou=true;som.espada('metal');som.tocar('impacto',.35,1.3);C.tremer(A.g.forte?.4:.2);parada=A.g.forte?.08:.045;navigator.vibrate?.(16)}};
  // ---------- as sombras ----------
  const fora=new V();const DANO_TIRO=9,DANO_BOTE=13;
@@ -108,10 +111,10 @@ export function criarCombate(scene,N,B2,k){const{P,C,H,I,X,W,som,A:L_}=k;const K
  K.criarSombras=casas=>{let i=0;for(const c of casas)for(let j=0;j<c.n;j++)criarSombra(i++,c.p,j/c.n*2*Math.PI+.5)};
  K.sombrasVivas=c=>K.inimigos.filter(e=>e.tipo==='sombra'&&e.vivo()&&(!c||plano(e.p,c)<20)).length;
  // ---------- barreiras ----------
- const antes=P.barreira;P.barreira=(p,vx,vz)=>{if(!B2.dentro)return antes?antes(p,vx,vz):[vx,vz];const segura=(cx,cz,r,fora)=>{const x=p.x-cx,z=p.z-cz,d=Math.hypot(x,z)||1e-3,n=(vx*x+vz*z)/d;if(fora?d>r&&n>-.6:d<r&&n<(r-d)*5){const q=(fora?Math.min(n,-(d-r)*5):Math.max(n,(r-d)*5))-n;vx+=x/d*q;vz+=z/d*q}};if(K.chefe&&K.arena)segura(K.arena.centro.x,K.arena.centro.z,K.arena.R-.6,true);for(const e of K.inimigos)if((e.vivo()||e.tipo==='guardiao')&&Math.abs(p.y-1-e.p.y)<(e.tipo==='guardiao'?2.6:1.6))segura(e.p.x,e.p.z,e.raio+.42,false);return[vx,vz]};
+ const antes=P.barreira;P.barreira=(p,vx,vz)=>{if(!B2.dentro){if(antes)[vx,vz]=antes(p,vx,vz);if(!K.cidade)return[vx,vz]}const segura=(cx,cz,r,fora)=>{const x=p.x-cx,z=p.z-cz,d=Math.hypot(x,z)||1e-3,n=(vx*x+vz*z)/d;if(fora?d>r&&n>-.6:d<r&&n<(r-d)*5){const q=(fora?Math.min(n,-(d-r)*5):Math.max(n,(r-d)*5))-n;vx+=x/d*q;vz+=z/d*q}};if(K.cidade){if(K.chefe)segura(K.cidade.centro.x,K.cidade.centro.z,K.cidade.R-.6,true)}else if(K.chefe&&K.arena)segura(K.arena.centro.x,K.arena.centro.z,K.arena.R-.6,true);for(const e of K.inimigos)if(daqui(e)&&(e.vivo()||e.tipo==='guardiao')&&Math.abs(p.y-1-e.p.y)<(e.tipo==='guardiao'?2.6:1.6))segura(e.p.x,e.p.z,e.raio+.42,false);return[vx,vz]};
  // ---------- a cada quadro ----------
- K.passo=dt=>{if(!B2.dentro)return;tempo+=dt;if(parada>0)parada-=dt;const td=parada>0?dt*.06:dt;feridoHa+=dt;comboT+=td;defT+=td;esq=Math.max(0,esq-td);intocavel=Math.max(0,intocavel-td);dor=Math.max(0,dor-td*2.1);
-  for(const e of K.inimigos)e.passo(td);
+ K.passo=dt=>{if(!B2.dentro&&!K.cidade)return;tempo+=dt;if(parada>0)parada-=dt;const td=parada>0?dt*.06:dt;feridoHa+=dt;comboT+=td;defT+=td;esq=Math.max(0,esq-td);intocavel=Math.max(0,intocavel-td);dor=Math.max(0,dor-td*2.1);
+  for(const e of K.inimigos)if(daqui(e))e.passo(td*MOD.rival);
   if(!K.ativo){if(alerta()&&!P.voando)engajar();else if(K.vida<K.max&&feridoHa>4)K.vida=Math.min(K.max,K.vida+dt*14);return}
   if(alerta())calma=0;else if(K.fase==='luta'&&(calma+=dt)>1.3){largar();return}
   if(P.voando&&!K.chefe&&K.fase==='luta'){largar();return}
@@ -121,6 +124,6 @@ export function criarCombate(scene,N,B2,k){const{P,C,H,I,X,W,som,A:L_}=k;const K
    const e=K.alvo;if(e&&C.quieta>.6&&plano(eu(),e.p)<(K.chefe?30:10)){C.giro+=volta(para(eu(),e.p)+.18-C.giro)*(1-Math.exp(-(K.chefe?3:1.7)*dt));C.altura=suave(C.altura,K.chefe?.06:.15,1.4,dt)}}
   else{K.tFase+=dt;if(K.fase==='derrota'){if(K.tFase>.9&&!K.apagou){K.apagou=true;I.clarao()}if(K.tFase>1.15){K.apagou=false;const chefe=!!K.chefe;K.zerar();K.eventos.caiu?.(chefe)}}else if(K.fase==='vitoria'&&K.tFase>3){largar();K.chefe=null;K.vida=K.max;K.eventos.venceu?.(K.vitorias)}}
   I.recarga(H.espera/1.6)};
- K.pose=dt=>{if(!K.ativo||!B2.dentro)return;const td=parada>0?dt*.06:dt;peso=suave(peso,1,7,dt);defW=suave(defW,defende&&!A.g?1:0,18,dt);A.passo(td,K.fase==='vitoria'?'lado':K.fase==='derrota'||dor>.5?'tonto':defende?'defesa':'guarda',defende?24:12);const al=H.fila?.mira||C.cam.position.add(C.frente.scale(20));base=suave(base,P.noChao&&P.rapidez<.5&&!P.empurrado()?1:0,9,dt);firmarPernas(P,base*peso,A.g?.05:.03);posarMago(P,A,esp,peso,H.braco,al,defW);if(fuga&&(fuga.t-=dt)<=0)fuga=null;
+ K.pose=dt=>{if(!K.ativo||!B2.dentro&&!K.cidade)return;const td=parada>0?dt*.06:dt;peso=suave(peso,1,7,dt);defW=suave(defW,defende&&!A.g?1:0,18,dt);A.passo(td,K.fase==='vitoria'?'lado':K.fase==='derrota'||dor>.5?'tonto':defende?'defesa':'guarda',defende?24:12);const al=H.fila?.mira||C.cam.position.add(C.frente.scale(20));base=suave(base,P.noChao&&P.rapidez<.5&&!P.empurrado()?1:0,9,dt);firmarPernas(P,base*peso,A.g?.05:.03);posarMago(P,A,esp,peso,H.braco,al,defW);if(fuga&&(fuga.t-=dt)<=0)fuga=null;
   const y=l=>{const v=new V(0,l,0),r=new V();v.rotateByQuaternionToRef(esp.rotationQuaternion,r);return esp.position.add(r)};rastro.passo(td,y(.3),y(.92),!!A.g&&A.t>A.g.ativo[0]-.06&&A.t<A.g.ativo[1]+.03)};
  K.testar={A,estado:()=>({defende,defT,esq,intocavel,dor,combo})};return K}

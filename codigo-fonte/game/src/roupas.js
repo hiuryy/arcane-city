@@ -22,13 +22,16 @@ const CORTE=.93,CURTO=.5; // o casaco curto encolhe a saia a partir do quadril
 const cores=(partes,n,est)=>{const c=new Float32Array(n*4);let i=0;for(const[p,q]of partes){const t=FIXAS[p]||opcao(p,est[p]).t;for(let k=0;k<q;k++,i++){c[i*4]=t[0];c[i*4+1]=t[1];c[i*4+2]=t[2];c[i*4+3]=1}}if(i!==n)throw Error('roupa com '+n+' vértices, esperava '+i);return c};
 const encurta=pos=>{const p=Float32Array.from(pos);for(let i=1;i<p.length;i+=3)if(p[i]<CORTE)p[i]=CORTE-(CORTE-p[i])*CURTO;return p};
 export function criarRoupas(P){
- const acha=n=>P.malhas.find(m=>m.name.includes(n)),cas=acha('Coat'),rou=acha('Outfit'),longo=Float32Array.from(cas.getVerticesData('position')),curto=encurta(longo);
+ const acha=n=>P.malhas.find(m=>m.name.includes(n)),cas=acha('Coat'),rou=acha('Outfit'),molde=Float32Array.from(cas.getVerticesData('position')),moldeN=Float32Array.from(cas.getVerticesData('normal'));let longo=molde,curto=encurta(longo);
  const R={estado:{...PADRAO},casaco:cas};let vestido=null;
  const alt=rou.getVerticesData('position'),iCal=(553+185+254)*2+1,nCal=1361; // a parte da calça que vivia escondida é escura na textura; com o casaco curto ela clareia
  const pinta=(m,partes,e)=>{const c=cores(partes,m.getTotalVertices(),e);if(m===rou&&e.modelo==='curto')for(let i=iCal;i<iCal+nCal;i++){const k=1+.5*B.Scalar.SmoothStep(0,1,B.Scalar.Clamp((alt[i*3+1]-.44)/.16,0,1));c[i*4]*=k;c[i*4+1]*=k;c[i*4+2]*=k}if(m.isVerticesDataPresent('color'))m.updateVerticesData('color',c);else{m.setVerticesData('color',c,true,4);m.hasVertexAlpha=false}};
+ const solta=()=>{if(!cas.getVertexBuffer('position').isUpdatable())cas.setVerticesData('position',longo.slice(),true)};
+ // o corpo mudou de medida: o casaco vem junto, no corte que estiver em uso
+ R.forma=p=>{longo=p;curto=encurta(p);solta();cas.updateVerticesData('position',R.estado.modelo==='curto'?curto:longo)};
  R.vestir=e=>{const n={...PADRAO};for(const k in n)if(opcao(k,e?.[k]))n[k]=e[k];const a=vestido;R.estado=n;if(!a||a.casaco!==n.casaco||a.forro!==n.forro)pinta(cas,CASACO,n);if(!a||['cachecol','calca','botas','modelo'].some(k=>a[k]!==n[k]))pinta(rou,ROUPA,n);
   rou.material.ambientTextureStrength=n.modelo==='curto'?.3:1;
-  if(a?.modelo!==n.modelo&&(a||n.modelo==='curto')){if(!R.solta){R.solta=1;cas.setVerticesData('position',longo.slice(),true)}cas.updateVerticesData('position',n.modelo==='curto'?curto:longo)}vestido=n};
+  if(a?.modelo!==n.modelo&&(a||n.modelo==='curto')){solta();cas.updateVerticesData('position',n.modelo==='curto'?curto:longo)}vestido=n};
  // manequim: cópia parada do casaco, fora do esqueleto
- R.manequim=(scene,est,pai)=>{const e={...PADRAO,...est},v=new B.VertexData();v.positions=e.modelo==='curto'?curto:longo;v.normals=cas.getVerticesData('normal');v.uvs=cas.getVerticesData('uv');v.tangents=cas.getVerticesData('tangent');v.indices=cas.getIndices();v.colors=cores(CASACO,cas.getTotalVertices(),e);const m=new B.Mesh('manequim',scene);v.applyToMesh(m);m.hasVertexAlpha=false;m.sideOrientation=cas.sideOrientation;m.material=cas.material;m.parent=pai;return m};
+ R.manequim=(scene,est,pai)=>{const e={...PADRAO,...est},v=new B.VertexData();v.positions=e.modelo==='curto'?encurta(molde):molde;v.normals=moldeN;v.uvs=cas.getVerticesData('uv');v.tangents=cas.getVerticesData('tangent');v.indices=cas.getIndices();v.colors=cores(CASACO,cas.getTotalVertices(),e);const m=new B.Mesh('manequim',scene);v.applyToMesh(m);m.hasVertexAlpha=false;m.sideOrientation=cas.sideOrientation;m.material=cas.material;m.parent=pai;return m};
  R.vestir(PADRAO);return R}

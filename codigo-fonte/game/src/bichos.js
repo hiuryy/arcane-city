@@ -54,12 +54,12 @@ export function criarGato(scene){const l=[],p=(a,b,ra,rb,c,o,x={})=>l.push({a,b,
   const w=Math.sin(t*1.9),w2=Math.sin(t*1.9-.9);R[4][0]=s*.95+corre*.35-afago*.5;R[4][1]=w*.22*(1-corre)+s*.6;R[5][0]=s*-.12+corre*.3;R[5][1]=w2*.3*(1-corre)+s*.75;R[16][0]=s*-.75+corre*.5;R[16][1]=Math.sin(t*1.9-1.7)*.4+s*.6;g.posar()};
  return g}
 // ---------- pombo: um corpo parado, um voando e uma asa; o bando é desenhado em lotes ----------
-const CI=[.19,.21,.255],CL=[.33,.355,.4],PR=[.075,.085,.11],VE=[.05,.21,.15],RX=[.24,.08,.22];
-export function criarPombos(scene,n){const corpo=(voa)=>{const l=[],p=(a,b,ra,rb,c,x={})=>l.push({a,b,ra,rb,c,o:0,...x});p([0,.128,.045],[0,.118,-.055],.052,.044,CI);p([0,.165,.075],[0,.205,.09],.033,.024,VE);p([0,.15,.066],[0,.152,.07],.04,.04,RX,{k:.02});p([0,.228,.1],[0,.229,.104],.0235,.021,PR,{k:.012});p([0,.112,-.09],[0,.1,-.2],.028,.02,CL,{s:[1,.42,1]});
+const POMBO={CI:[.19,.21,.255],CL:[.33,.355,.4],PR:[.075,.085,.11],VE:[.05,.21,.15],RX:[.24,.08,.22],BI:[.14,.12,.12],PE:[.62,.15,.12],OL:[.75,.2,.04]};export const CORVO={CI:[.018,.02,.028],CL:[.03,.034,.05],PR:[.012,.013,.018],VE:[.02,.026,.05],RX:[.022,.02,.034],BI:[.03,.028,.026],PE:[.03,.028,.026],OL:[.01,.01,.01],bico:2.3};
+export function criarPombos(scene,n,{CI,CL,PR,VE,RX,BI,PE,OL,bico=1}=POMBO){const corpo=(voa)=>{const l=[],p=(a,b,ra,rb,c,x={})=>l.push({a,b,ra,rb,c,o:0,...x});p([0,.128,.045],[0,.118,-.055],.052,.044,CI);p([0,.165,.075],[0,.205,.09],.033,.024,VE);p([0,.15,.066],[0,.152,.07],.04,.04,RX,{k:.02});p([0,.228,.1],[0,.229,.104],.0235,.021,PR,{k:.012});p([0,.112,-.09],[0,.1,-.2],.028,.02,CL,{s:[1,.42,1]});
   if(!voa){for(const s of[-1,1])p([s*.036,.137,.03],[s*.022,.115,-.135],.034,.012,CL,{s:[.55,1,1],k:.008})}
   const m=esculpir(l,{e:.0125,k:.024,pinta:(x,y,z,c)=>{if(!voa&&Math.abs(x)>.03&&(z<-.045&&z>-.062||z<-.082&&z>-.1))return PR;if(z<-.172)return PR;return null}});
-  bolinha(m,[0,.224,.129],.0075,[.14,.12,.12],0,[.6,.6,1.7],4);bolinha(m,[0,.23,.1215],.0055,[.8,.78,.74],0,[1,.7,1],3);for(const s of[-1,1])bolinha(m,[s*.0205,.232,.108],.0048,[.75,.2,.04],0,[.6,1,1],3);
-  if(!voa)for(const s of[-1,1]){bolinha(m,[s*.02,.045,.002],.0045,[.62,.15,.12],0,[1,10,1],4);bolinha(m,[s*.02,.006,.014],.005,[.62,.15,.12],0,[1.9,.8,4.2],4)}return m};
+  bolinha(m,[0,.224,.122+.007*bico],.0075,BI,0,[.6+.25*(bico-1),.6+.35*(bico-1),1.7*bico],4);if(bico===1)bolinha(m,[0,.23,.1215],.0055,[.8,.78,.74],0,[1,.7,1],3);for(const s of[-1,1])bolinha(m,[s*.0205,.232,.108],.0048,OL,0,[.6,1,1],3);
+  if(!voa)for(const s of[-1,1]){bolinha(m,[s*.02,.045,.002],.0045,PE,0,[1,10,1],4);bolinha(m,[s*.02,.006,.014],.005,PE,0,[1.9,.8,4.2],4)}return m};
  const mt=pele(scene,'pena',.7),asaM=pele(scene,'asa',.75);asaM.backFaceCulling=false;asaM.twoSidedLighting=true;
  const parado=malha(scene,'pombo',corpo(false),mt),voando=malha(scene,'pombo_voo',corpo(true),mt);
  // asa direita, raiz no ombro, ponta para +x, frente em +z

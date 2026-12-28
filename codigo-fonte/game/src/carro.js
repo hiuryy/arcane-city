@@ -1,5 +1,5 @@
 // Carro: entrar, dirigir, bater e sair. A física é por velocidade: o motor decide a velocidade desejada e o Havok resolve as batidas.
-import * as B from './bab.js';import {FIXO,SOLTO,CARRO,GUIA} from './fisica.js';import {material} from './materiais.js';
+import * as B from './bab.js';import {FIXO,SOLTO,CARRO,GUIA} from './fisica.js';import {material} from './materiais.js';import {MOD} from './itens.js';
 const V=B.Vector3,Q=B.Quaternion,lim=B.Scalar.Clamp,suave=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),liso=x=>x*x*(3-2*x),volta=d=>((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 export const MOTOR={max:14.5,re:5,arranque:6.2,freio:13,solto:1.6,entreEixos:2.65};
 const QUADRIL=new V(.37,.6,-.13),PES=[new V(.46,.3,.62),new V(.26,.31,.64)],PORTA=new V(1.55,0,.15);
@@ -39,7 +39,7 @@ export function criarCarros(scene,M,F,P,C,X,som,hist){
   // rodas: quatro raios até o chão dizem altura e inclinação
   let n=0,sy=0,yf=0,yt=0,ye=0,yd=0;const hs=AX.map((a,i)=>{const p=mundo(no,new V(a.x,.95,a.z)),h=F.raio(p,p.add(new V(0,-1.75,0)),FIXO);if(!h)return null;const y=h.p.y;n++;sy+=y;if(i<2)yf+=y/2;else yt+=y/2;if(i%2)yd+=y/2;else ye+=y/2;return y});D.noChao=n;const chao=n>=3&&no.position.y<sy/n+.45;
   let vf=v.x*sx+v.z*cz,vl=v.x*cz-v.z*sx;const quer=D.estado==='parando'?0:ent.x*-1,lx=.6-.44*Math.min(1,Math.abs(vf)/14);dirY=suave(dirY,quer*lx,Math.abs(quer)<.05?9:5.5,dt);
-  if(chao){if(ent.gas){if(vf<-.2)vf=Math.min(0,vf+MOTOR.freio*dt);else vf=Math.min(MOTOR.max,Math.max(vf,vf+MOTOR.arranque*(1-.72*vf/MOTOR.max)*dt))}else if(ent.freio){if(vf>.3)vf=Math.max(0,vf-MOTOR.freio*dt);else vf=Math.max(-MOTOR.re,vf-MOTOR.arranque*.7*dt)}else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(MOTOR.solto+Math.abs(vf)*.12)*dt);
+  if(chao){if(ent.gas){if(vf<-.2)vf=Math.min(0,vf+MOTOR.freio*dt);else if(vf>MOTOR.max*MOD.motor)vf-=4*dt;else vf=Math.min(MOTOR.max*MOD.motor,Math.max(vf,vf+MOTOR.arranque*MOD.motor*(1-.72*vf/(MOTOR.max*MOD.motor))*dt))}else if(ent.freio){if(vf>.3)vf=Math.max(0,vf-MOTOR.freio*dt);else vf=Math.max(-MOTOR.re,vf-MOTOR.arranque*.7*dt)}else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(MOTOR.solto+Math.abs(vf)*.12)*dt);
    if(ent.mao)vf-=Math.sign(vf)*Math.min(Math.abs(vf),(ent.pare?MOTOR.freio:7.5)*dt);vl*=Math.exp(-(ent.mao&&!ent.pare?1.5:9)*dt)}
   D.desliza=lim((Math.abs(vl)-.8)/4,0,1)*(chao?1:0);const giro=vf*Math.tan(dirY)/MOTOR.entreEixos*(ent.mao&&!ent.pare&&Math.abs(vf)>3?1.65:1);let vx=sx*vf+cz*vl,vz=cz*vf-sx*vl;
   // fim da cidade: para fora dela o carro não anda

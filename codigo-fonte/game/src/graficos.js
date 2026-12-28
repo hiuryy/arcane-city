@@ -1,11 +1,12 @@
 // Gráficos: céu, sol, névoa, luz pré-calculada, reflexos, pós-processamento e níveis de qualidade.
 import * as B from './bab.js';
 import {recurso} from './recursos.js';
+import {criarNitidez} from './nitidez.js';
 
 export const SOL=new B.Vector3(.36,.5,.79).normalize();
 export const NIVEIS={
  baixa:{nome:'Baixa',escala:.62,minimo:.5,fps:60,sombra:1024,cascatas:2,brilho:false,msaa:1,espelho:0,fxaa:true,particulas:.35,distancia:260},
- media:{nome:'Média',escala:.8,minimo:.6,fps:60,sombra:1024,cascatas:2,brilho:true,msaa:1,espelho:0,fxaa:true,particulas:.6,distancia:260},
+ media:{nome:'Média',escala:.8,minimo:.6,contato:true,fps:60,sombra:1024,cascatas:2,brilho:true,msaa:1,espelho:0,fxaa:true,particulas:.6,distancia:260},
  alta:{nome:'Alta',escala:1,minimo:.7,fps:60,sombra:1536,cascatas:3,brilho:true,msaa:4,espelho:.4,fxaa:false,particulas:1,distancia:400},
  ultra:{nome:'Ultra',escala:1.3,minimo:.95,fps:45,sombra:2048,cascatas:4,brilho:true,msaa:4,espelho:.6,fxaa:false,particulas:1.4,distancia:500}};
 
@@ -131,18 +132,23 @@ export async function criarGraficos(engine,scene,opc={}){
  G.envBase=ambienteBase(scene,sh);scene.environmentTexture=G.envBase;scene.environmentIntensity=1;
  G.projetar=(m,sim=true)=>{for(const x of [m,...(m.getChildMeshes?.()||[])]){if(!x.getTotalVertices?.())continue;x.receiveShadows=x.metadata?.semSombra?false:true;if(sim)G.projetores.add(x);else G.projetores.delete(x);if(G.sombras)sim?G.sombras.addShadowCaster(x,false):G.sombras.removeShadowCaster(x,false)}};
  G.listaSombras=l=>{G.projetores=new Set(l);const m=G.sombras?.getShadowMap();if(m)m.renderList=l};
- G.definir=(nome,camera)=>{const c=NIVEIS[nome];G.nivel=nome;G.cfg=c;
+ G.definir=(nome,camera)=>{const c=NIVEIS[nome];G.nivel=nome;G.cfg=c;G.camera=camera;
   G.sombras?.dispose();const estava=[...G.projetores];
   {const s=new B.CascadedShadowGenerator(c.sombra,sol,undefined,camera);s.numCascades=c.cascatas;s.lambda=.86;s.shadowMaxZ=nome==='baixa'?30:nome==='media'?45:75;s.stabilizeCascades=true;s.cascadeBlendPercentage=.08;s.filter=B.ShadowGenerator.FILTER_PCF;s.filteringQuality=c.cascatas<3?B.ShadowGenerator.QUALITY_LOW:B.ShadowGenerator.QUALITY_MEDIUM;s.bias=.006;s.normalBias=.018;s.depthClamp=true;s.autoCalcDepthBounds=false;s.getShadowMap().refreshRate=nome==='ultra'?1:nome==='baixa'?3:2;G.sombras=s;
    // cada cascata desenha só o que cai dentro dela
    const v=new B.Vector3(),listas=Array.from({length:c.cascatas},()=>[]);s.getShadowMap().getCustomRenderList=(k,l,n)=>{const m=s.getCascadeTransformMatrix(k);if(!m)return null;const a=m.m,e=Math.hypot(a[0],a[4],a[8]),r=listas[k];r.length=0;for(let i=0;i<n;i++){const x=l[i];if(!x)continue;const b=x.getBoundingInfo().boundingSphere,R=b.radiusWorld*e+1.02;B.Vector3.TransformCoordinatesToRef(b.centerWorld,m,v);if(Math.abs(v.x)<R&&Math.abs(v.y)<R)r.push(x)}return r}}
   for(const m of estava)G.sombras.addShadowCaster(m,false);
-  G.pipeline?.dispose();const p=new B.DefaultRenderingPipeline('pos',true,scene,[camera]);p.samples=c.msaa;p.fxaaEnabled=c.fxaa;p.bloomEnabled=c.brilho;p.bloomThreshold=1.05;p.bloomWeight=.34;p.bloomKernel=nome==='ultra'?72:56;p.bloomScale=nome==='ultra'?.5:.35;p.imageProcessingEnabled=true;
+  G.nitidez?.dispose(camera);G.nitidez=null;G.pipeline?.dispose();const p=new B.DefaultRenderingPipeline('pos',true,scene,[camera]);p.samples=c.msaa;p.fxaaEnabled=c.fxaa;p.bloomEnabled=c.brilho;p.bloomThreshold=1.05;p.bloomWeight=.34;p.bloomKernel=nome==='ultra'?72:56;p.bloomScale=nome==='ultra'?.5:.35;p.imageProcessingEnabled=true;
   const ip=p.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=clima.exposicao;ip.contrast=1.12;ip.vignetteEnabled=true;ip.vignetteWeight=.8;ip.vignetteStretch=.4;ip.vignetteColor=new B.Color4(.12,.05,.02,0);ip.vignetteBlendMode=0;
-  const cc=new B.ColorCurves();cc.globalSaturation=34;cc.shadowsHue=225;cc.shadowsDensity=10;cc.highlightsHue=38;cc.highlightsDensity=6;ip.colorCurvesEnabled=true;ip.colorCurves=cc;G.pipeline=p;
+  const cc=new B.ColorCurves();cc.globalSaturation=34;cc.shadowsHue=225;cc.shadowsDensity=10;cc.highlightsHue=38;cc.highlightsDensity=6;ip.colorCurvesEnabled=true;ip.colorCurves=cc;G.pipeline=p;if(G.nitida)G.nitidez=criarNitidez(engine,camera,c.contato,()=>setTimeout(()=>G.nitidar(false)));
   camera.maxZ=c.distancia;G.aoMudar?.(c);G.escala=c.escala;teto=9;subiu=0;aplicarEscala();for(const m of scene.materials)m.markAsDirty?.(B.Material.AllDirtyFlag)};
  // resolução dinâmica: alvo em pixels de altura, ajustada pela fluidez medida
- function aplicarEscala(){const cv=engine.getRenderingCanvas(),h=Math.max(1,Math.min(cv?.clientWidth||innerWidth,cv?.clientHeight||innerHeight)),px=Math.min(devicePixelRatio||1,1080/h*G.escala);const lim=Math.min(px,(devicePixelRatio||1));engine.setHardwareScalingLevel(1/Math.max(.4,lim));const w=engine.getRenderWidth(),y=engine.getRenderHeight();uni.tela.set(1/w,1/y)}
+ // com a imagem nítida, a tela fica no tamanho do aparelho e só a cena é desenhada menor; sem ela, a tela inteira diminui e o navegador estica
+ /* com a imagem nítida ligada, a cena encolhe mais um pouco e paga o custo dos passos novos */function aplicarEscala(){const cv=engine.getRenderingCanvas(),h=Math.max(1,Math.min(cv?.clientWidth||innerWidth,cv?.clientHeight||innerHeight)),d=devicePixelRatio||1,px=Math.max(.4,Math.min(d,1080/h*G.escala*(G.nitidez&&G.cfg.msaa<2?.925:1))),cheio=G.nitidez?Math.max(px,Math.min(d,(G.nivel==='baixa'?1080:1440)/h)):px;
+  engine.setHardwareScalingLevel(1/cheio);G.razao=G.razaoTeste||px/cheio;for(const x of G.camera?._postProcesses||[])if(x){x.razao0??=x._options;x._options=x.razao0*G.razao}
+  G.larg=Math.max(1,engine.getRenderWidth()*G.razao|0);G.alt=Math.max(1,engine.getRenderHeight()*G.razao|0);uni.tela.set(1/G.larg,1/G.alt)}
+ // liga e desliga sem refazer sombras nem brilho, para comparar na hora
+ G.nitidar=v=>{G.nitida=v;if(v&&!G.nitidez)G.nitidez=criarNitidez(engine,G.camera,G.cfg.contato,()=>setTimeout(()=>G.nitidar(false)));else if(!v&&G.nitidez){G.nitidez.dispose(G.camera);G.nitidez=null}aplicarEscala()};
  G.aplicarEscala=aplicarEscala;let soma=0,q=0,bons=0,teto=9,subiu=0;
  G.medir=dt=>{uni.tempo+=dt;if(G.ignorar>0){G.ignorar-=dt;soma=q=0;return}soma+=dt;if(++q<45)return;const fps=q/soma;G.fps=fps;soma=0;q=0;if(G.fixa)return;const c=G.cfg;if(fps<c.fps*.9&&G.escala>c.minimo){/* subiu e não aguentou: não tenta de novo, porque cada troca de tamanho é um tranco */if(subiu){teto=subiu;subiu=0}G.escala=Math.max(c.minimo,G.escala-.08);bons=0;aplicarEscala()}else if(fps>c.fps*.985&&G.escala<Math.min(c.escala,teto)-.001){if(++bons>8){subiu=G.escala;G.escala=Math.min(c.escala,teto,G.escala+.04);bons=0;aplicarEscala()}}else bons=0};
  return G}

@@ -2,7 +2,33 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 7, rua viva
+## Entrega 8.1, padaria e relojoaria
+
+- A Padaria Forno Velho, da Celeste, abre pela porta. O forno acende com as suas chamas ou com um pedido educado, e a fornada tirada no ponto paga.
+- A relojoaria Quarto de Hora, do Anselmo, abre pela porta. Consertar relógios na bancada paga, e a telecinese devolve as engrenagens do Grande Relógio.
+- Com o Grande Relógio andando, você pode adiantar a hora da cidade.
+- Pães, corda, óleo e areia têm efeito de verdade em voo, salto, magia, entregas, carro e luta.
+
+Da Entrega 8, bosque vivo:
+
+- O raio racha rochas com cristais, que pagam em moedas.
+- As chamas queimam árvores secas e espinheiros marcados por folhas de cobre. Atrás de alguns há baús, e três fecham o caminho de uma toca.
+- A telecinese balança árvores de fruta, e a fruta recupera vida.
+- Fadas guiam até um baú fechado. Duendes roubam moedas e fogem: pegue o duende e ele devolve tudo.
+- Cervos, corvos e vaga-lumes. Cervos e corvos fogem de quem chega perto, de voo e de magia.
+- Depois do Guardião, a mata clareia e os cervos deixam chegar perto.
+- Som próprio do bosque: riacho, grilos, coruja, pássaros e folhas.
+- No dia seguinte do relógio do jogo, árvores, rochas e frutas voltam.
+
+Das correções da Entrega 7:
+
+- Moradores seguem a rotina depois da conversa e entram no próprio estabelecimento depois do pedido.
+- O mapa abre e amplia, e um toque num lugar marca o caminho.
+- As magias ficam num botão só, com troca ao lado.
+- O café do Otávio abre pela porta, com café e bolo que recuperam vida.
+- Imagem nítida, com botão de ligar e desligar nos Ajustes.
+
+Da Entrega 7, rua viva:
 
 - Catorze moradores com nome, rotina e conversa. Olham para o mago voando, acenam de volta, se assustam com magia e com batidas de carro e comentam o que você fez.
 - Catorze pedidos curtos, um por morador, com telecinese, chamas, raio ou entrega a pé. Pagam em dinheiro e abrem uma fala nova.

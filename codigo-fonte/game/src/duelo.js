@@ -96,7 +96,7 @@ export function criarDuelo(scene,N,k){const{P,C,H,I,X,W,som,G}=k;const U={ombro:
   comboT+=td;defT+=td;esq=Math.max(0,esq-td);intocavel=Math.max(0,intocavel-td);dor=Math.max(0,dor-td*2.1);S.tremor=Math.max(0,S.tremor-dt*4);
   if(U.ativo){U.tFase+=dt;
    if(U.fase==='saudar'&&U.tFase>1.5){U.fase='luta';mudar('guarda')}
-   if(U.fase==='luta'){decidir(td);
+   if(U.fase==='luta'){decidir(td*MOD.rival);
     if(A.g){comboT=0;const iv=A.investida;if(iv&&A.t>=iv.t){A.investida=null;const d=lim((dist()-1.25)/.16,0,iv.v);if(d>.2)P.empurrar(Math.sin(iv.a)*d,Math.cos(iv.a)*d,.16)}if(U.sopro!=null&&A.t>=U.sopro){U.sopro=null;som.espada('corte',A.g.forte?.85:1.15)}
      if(A.naJanela()&&!A.acertou&&dist()<2.15&&Math.abs(volta(para(P.corpo.position,S.p)-P.giro))<1){A.acertou=true;const f=S.estado==='bloqueio'&&S.guarda>.45,q=meio(.72);if(f&&!A.g.forte){som.espada('metal');X.explodir(q,46,OURO,1.2);C.tremer(.18);P.empurrar(-Math.sin(P.giro)*2.2,-Math.cos(P.giro)*2.2,.12);ferirS(1.5);if(S.estado==='sente')mudar('bloqueio',.4)}else if(f){som.espada('metal');atordoar(1.2);ferirS(A.g.dano*.5)}else{som.espada('metal');som.tocar('impacto',.35,1.3);X.explodir(q,60,BRASA,1.4);C.tremer(A.g.forte?.4:.22);parada=A.g.forte?.09:.05;navigator.vibrate?.(16);ferirS(A.g.dano*.72*sorte(.9,1.1),{forte:A.g.forte})}}}
     if(fila&&(!A.g||A.t>A.g.ativo[1]+.03)){fila=false;A.parar();comboT=0;U.golpe()}}
@@ -107,7 +107,7 @@ export function criarDuelo(scene,N,k){const{P,C,H,I,X,W,som,G}=k;const U={ombro:
    I.recarga(H.espera/2.6)}
   if(S.estado==='caida'){if(!U.ativo)S.t-=dt;if(S.t<=0){S.p.copyFrom(posto);S.giro=Math.PI/2;mudar('descanso')}}
   if(S.estado==='saudar'||S.estado==='descanso'||S.estado==='caida'){S.v.setAll(0);S.guarda=0;if(S.estado==='saudar')S.giro+=volta(para(S.p,P.corpo.position)-S.giro)*(1-Math.exp(-5*dt))}
-  S.braco.passo(td,S.estado==='tonta'?'tonto':S.estado==='descanso'||S.estado==='caida'?'descanso':S.estado==='saudar'?'saudar':S.magia>0?'lancar':'guarda',10);
+  S.braco.passo(td*MOD.rival,S.estado==='tonta'?'tonto':S.estado==='descanso'||S.estado==='caida'?'descanso':S.estado==='saudar'?'saudar':S.magia>0?'lancar':'guarda',10);
   montar(td||dt);if(S.estado==='caida'){const v=lim((1.5-S.t)/1.4,0,1);if(!v){S.p2=null;pecasNoChao(dt,0)}else{if(!S.p2){S.p2=true;X.explodir(S.p.add(new V(0,.5,0)),90,BRASA,.8);som.brilho([196,262,330],.03)}pecasNoChao(dt,v*v*(3-2*v))}}aplicar();
   sombras[0].position.set(S.p.x-X0,.022,S.p.z);sombras[0].setEnabled(S.estado!=='caida');
   luz=suave(luz,U.ativo?1:U.contexto(P.corpo.position)?.45:.18,3,dt);mc.setColor4('cor',new B.Color4(1.1*luz+.1,.62*luz+.05,.26*luz+.02,luz));
