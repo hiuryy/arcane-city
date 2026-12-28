@@ -14,9 +14,11 @@ float z2=dot(d,d);d=z2<3e-5?vec2(1.,0.):d*inversesqrt(z2);t*=.5;t*=t;float es=1.
 vec3 s=vec3(0.);float w=0.;
 soma(s,w,vec2(0.,-1.)-f,d,k2,lo,cl,b);soma(s,w,vec2(1.,-1.)-f,d,k2,lo,cl,c);soma(s,w,vec2(-1.,0.)-f,d,k2,lo,cl,e);soma(s,w,-f,d,k2,lo,cl,g);soma(s,w,vec2(1.,0.)-f,d,k2,lo,cl,h);soma(s,w,vec2(2.,0.)-f,d,k2,lo,cl,j);soma(s,w,vec2(-1.,1.)-f,d,k2,lo,cl,k);soma(s,w,vec2(0.,1.)-f,d,k2,lo,cl,l);soma(s,w,vec2(1.,1.)-f,d,k2,lo,cl,n);soma(s,w,vec2(2.,1.)-f,d,k2,lo,cl,o);soma(s,w,vec2(0.,2.)-f,d,k2,lo,cl,q);soma(s,w,vec2(1.,2.)-f,d,k2,lo,cl,r);
 vec3 a0=min(min(g,h),min(l,n)),a1=max(max(g,h),max(l,n)),x=clamp(s/w,a0,a1);
-// realce: afasta da média da vizinhança, preso ao que já existe em volta para não criar contorno claro
+// realce adaptativo (ideia do RCAS do FSR 1, código próprio): mexe só no brilho, sem mudar a cor;
+// onde o contraste já é alto a força cai para não criar contorno, e detalhe miúdo demais não vira ruído
 vec3 u=(b+c+e+j+k+o+q+r)*.075+(g+h+l+n)*.1;vec3 v0=min(a0,min(min(min(b,c),min(e,j)),min(min(k,o),min(q,r)))),v1=max(a1,max(max(max(b,c),max(e,j)),max(max(k,o),max(q,r))));
-vec3 y=x+(x-u)*ajuste.x;x=clamp(y,mix(x,v0,ajuste.y),mix(x,v1,ajuste.y));
+float lx=lu(x),dl=lx-lu(u),rf=ajuste.x/(1.+(lu(v1)-lu(v0))*2.2);rf*=abs(dl)/(abs(dl)+.012);
+vec3 y=x*(max(lx+dl*rf,0.)/max(lx,1e-3));x=clamp(y,mix(x,v0,ajuste.y),mix(x,v1,ajuste.y));
 // sombra de contato: quatro leituras apagam o grão; luz forte (lampião, céu) não escurece
 if(ajuste.z>0.){vec2 e2=ajuste.zw;float ao=.25*(texture2D(contato,vUV+e2*vec2(-.5,-1.5)).r+texture2D(contato,vUV+e2*vec2(1.5,-.5)).r+texture2D(contato,vUV+e2*vec2(.5,1.5)).r+texture2D(contato,vUV+e2*vec2(-1.5,.5)).r);x*=mix(ao,1.,smoothstep(.62,.95,max(x.r,max(x.g,x.b))));}
 gl_FragColor=vec4(x,1.);}`;

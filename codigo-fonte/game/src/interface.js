@@ -1,8 +1,8 @@
 // Interface: botões, mira, dicas, objetivo, pausa e ajustes salvos no aparelho.
-import {NIVEIS} from './graficos.js';const $=q=>document.querySelector(q);const CHAVE='arcane-city.ajustes';
+import {NIVEIS,IMAGENS} from './graficos.js';const $=q=>document.querySelector(q);const CHAVE='arcane-city.ajustes';
 export const NOMES={caixote:'Caixote',caixote_pequeno:'Caixote pequeno',barril:'Barril',livros:'Livros',vaso:'Vaso',lampiao:'Lampião',cesto_frutas:'Cesto de frutas',cadeira:'Cadeira',placa_cavalete:'Placa',caldeirao:'Caldeirão',pedra_runica_1:'Pedra rúnica azul',pedra_runica_2:'Pedra rúnica verde',pedra_runica_3:'Pedra rúnica violeta'};
 const NOTA={baixa:'Para aparelhos mais simples ou para poupar bateria.',media:'Sombras próximas e brilho da magia. É a que o jogo usa ao abrir pela primeira vez.',alta:'Chão molhado com reflexo e sombras longas. Só para aparelhos muito rápidos.',ultra:'Tudo no máximo. Esquenta e gasta mais bateria.'};
-export function lerAjustes(){let a={};try{a=JSON.parse(localStorage.getItem(CHAVE)||'{}')}catch{}return{nivel:NIVEIS[a.nivel]?a.nivel:'media',auto:a.auto!==false,fps:a.fps!==false,nitida:a.nitida!==false,sens:+a.sens||1,vol:a.vol==null?.8:+a.vol,magia:['tele','chamas','raio','passo'].includes(a.magia)?a.magia:'tele',viuMapa:!!a.viuMapa}}
+export function lerAjustes(){let a={};try{a=JSON.parse(localStorage.getItem(CHAVE)||'{}')}catch{}const imagem=IMAGENS[a.imagem]?a.imagem:a.nitida===false?'desligada':'nitida';return{nivel:NIVEIS[a.nivel]?a.nivel:'media',auto:a.auto!==false,fps:a.fps!==false,imagem,nitida:imagem!=='desligada',sens:+a.sens||1,vol:a.vol==null?.8:+a.vol,magia:['tele','chamas','raio','passo'].includes(a.magia)?a.magia:'tele',viuMapa:!!a.viuMapa}}
 export function criarInterface(aj,chamar){const I={};const hud=$('#hud'),mira=$('#mira'),nome=$('#mira em'),dica=$('#dica');const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(aj))}catch{}};let td=0,txt='';
  I.dica=(t,seg=0)=>{clearTimeout(td);if(t!==txt){txt=t;if(t)dica.textContent=t}dica.classList.toggle('vista',!!t);if(t&&seg)td=setTimeout(()=>I.dica(''),seg*1000)};
  I.objetivo=(a,b)=>{$('#obj-titulo').textContent=a;$('#obj-texto').textContent=b};I.runa=n=>$('#obj-runas').children[n-1].classList.add('feita');
@@ -14,7 +14,10 @@ export function criarInterface(aj,chamar){const I={};const hud=$('#hud'),mira=$(
  I.fps=t=>{const e=$('#fps');e.classList.toggle('oculto',!aj.fps);if(aj.fps&&t)e.textContent=t};
  const nv=$('#niveis');for(const k in NIVEIS){const b=document.createElement('button');b.type='button';b.textContent=NIVEIS[k].nome;b.dataset.k=k;b.addEventListener('click',()=>{aj.nivel=k;I.nivel(k);salvar();chamar('nivel',k)});nv.appendChild(b)}
  I.nivel=k=>{for(const b of nv.children)b.classList.toggle('sim',b.dataset.k===k);$('#nivel-nota').textContent=NOTA[k]};I.nivel(aj.nivel);
- const lig=(id,k)=>{const e=$(id);e.checked=aj[k];e.addEventListener('change',()=>{aj[k]=e.checked;salvar();chamar(k,aj[k])})};lig('#a-auto','auto');lig('#a-fps','fps');lig('#a-nitida','nitida');
+ const lig=(id,k)=>{const e=$(id);e.checked=aj[k];e.addEventListener('change',()=>{aj[k]=e.checked;salvar();chamar(k,aj[k])})};lig('#a-auto','auto');lig('#a-fps','fps');
+ const NOTA_IMG={nitida:'Cena desenhada maior e ampliada seguindo as bordas, com realce sem contorno. É o padrão.',equilibrada:'Como era antes: cena menor, ampliada e realçada. Poupa um pouco de bateria.',desempenho:'Cena bem menor e realce forte, para fluidez máxima em aparelho fraco ou bateria baixa.',desligada:'Sem ampliação nem realce: a tela inteira diminui e o navegador estica.'};
+ const im=$('#imagens');for(const k in IMAGENS){const b=document.createElement('button');b.type='button';b.textContent=IMAGENS[k].nome;b.dataset.k=k;b.addEventListener('click',()=>{aj.imagem=k;aj.nitida=k!=='desligada';I.imagem(k);salvar();chamar('imagem',k)});im.appendChild(b)}
+ I.imagem=k=>{for(const b of im.children)b.classList.toggle('sim',b.dataset.k===k);$('#imagem-nota').textContent=NOTA_IMG[k]};I.imagem(aj.imagem);
  const fx=(id,k)=>{const e=$(id);e.value=aj[k];e.addEventListener('input',()=>{aj[k]=+e.value;salvar();chamar(k,aj[k])})};fx('#a-sens','sens');fx('#a-vol','vol');
  // levar o progresso a outro aparelho por um código de texto
  I.codigo=null;{const c=$('#codigo'),tx=$('#cod-texto'),nota=$('#cod-nota'),ok=$('#b-codok');let modo='',za=0;const abrir=m=>{modo=m;za=0;c.classList.remove('oculto');tx.readOnly=m==='levar';ok.textContent=m==='levar'?'Copiar o código':'Usar este código'};

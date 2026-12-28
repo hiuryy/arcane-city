@@ -9,6 +9,8 @@ export async function baixar(lista,aoAvancar=()=>{}){prog.total=lista.reduce((s,
 export function recurso(nome){const d=cache.get(nome);if(!d)throw Error('Arquivo não carregado: '+nome);
  return{bytes:d,json:async()=>JSON.parse(new TextDecoder().decode(d)),blob:tipo=>new Blob([d],{type:tipo}),soltar:()=>cache.delete(nome),
   async abrir(){const f=d[0]===65&&d[1]===67&&d[2]===70&&d[3]===49;if(!f&&(d[0]!==31||d[1]!==139))return d.slice();const s=new Blob([f?d.subarray(4):d]).stream().pipeThrough(new DecompressionStream('gzip'));const r=new Uint8Array(await new Response(s).arrayBuffer());return f?desfazer(r):r},
-  textura(scene,{srgb=true,mip=true}={}){return new Promise((ok,ruim)=>{const t=new B.Texture('data:'+nome,scene,{noMipmap:!mip,invertY:false,buffer:d,mimeType:'image/webp',onLoad:()=>ok(t),onError:(m)=>ruim(Error(nome+': '+m))});t.gammaSpace=srgb;t.anisotropicFilteringLevel=8})},
+  textura(scene,{srgb=true,mip=true}={}){return new Promise((ok,ruim)=>{const t=new B.Texture('data:'+nome,scene,{noMipmap:!mip,invertY:false,buffer:d,mimeType:'image/webp',onLoad:()=>ok(t),onError:(m)=>ruim(Error(nome+': '+m))});t.gammaSpace=srgb;t.anisotropicFilteringLevel=texCfg.aniso})},
   async modelo(scene){return B.LoadAssetContainerAsync(d.slice(),scene,{pluginExtension:'.glb'})}}}
 export const existe=n=>cache.has(n);
+// nível de anisotropia das texturas novas; quem manda é o preset de imagem (graficos.js)
+export const texCfg={aniso:8};

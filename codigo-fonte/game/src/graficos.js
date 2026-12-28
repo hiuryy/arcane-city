@@ -1,6 +1,6 @@
 // Gráficos: céu, sol, névoa, luz pré-calculada, reflexos, pós-processamento e níveis de qualidade.
 import * as B from './bab.js';
-import {recurso} from './recursos.js';
+import {recurso,texCfg} from './recursos.js';
 import {criarNitidez} from './nitidez.js';
 
 export const SOL=new B.Vector3(.36,.5,.79).normalize();
@@ -9,6 +9,15 @@ export const NIVEIS={
  media:{nome:'Média',escala:.8,minimo:.6,contato:true,fps:60,sombra:1024,cascatas:2,brilho:true,msaa:1,espelho:0,fxaa:true,particulas:.6,distancia:260},
  alta:{nome:'Alta',escala:1,minimo:.7,fps:60,sombra:1536,cascatas:3,brilho:true,msaa:4,espelho:.4,fxaa:false,particulas:1,distancia:400},
  ultra:{nome:'Ultra',escala:1.3,minimo:.95,fps:45,sombra:2048,cascatas:4,brilho:true,msaa:4,espelho:.6,fxaa:false,particulas:1.4,distancia:500}};
+
+// Qualidade de imagem: o equivalente prático a DLSS/FSR no celular. A cena é desenhada menor
+// (teto = lado curto interno em pixels, fator = desconto extra sem MSAA) e o passo de nitidez
+// amplia seguindo as bordas e realça sem contorno. Equilibrada é o comportamento da Entrega 7.3.
+export const IMAGENS={
+ nitida:{nome:'Nítida',teto:1260,fator:1,realce:.8,contorno:.85,contato:true,aniso:16},
+ equilibrada:{nome:'Equilibrada',teto:1080,fator:.925,realce:1.1,contorno:.75,contato:null,aniso:8},
+ desempenho:{nome:'Desempenho',teto:900,fator:.85,realce:1.3,contorno:.7,contato:false,aniso:4},
+ desligada:{nome:'Desligada',teto:1080,fator:1,realce:0,contorno:0,contato:false,aniso:8}};
 
 const clima={ // valores do fim de tarde; o ciclo de dia e noite vai interpolar isto
  sol:new B.Color3(1,.80,.56),forcaSol:9.2,ceu:3.9,rebote:new B.Color3(1.1,.86,.66),lampada:new B.Color3(1,.52,.2),
@@ -119,7 +128,7 @@ export async function criarGraficos(engine,scene,opc={}){
  const sol=new B.DirectionalLight('sol',SOL.scale(-1),scene);sol.position=SOL.scale(80);sol.diffuse=clima.sol;sol.specular=clima.sol;sol.intensity=clima.forcaSol;sol.autoCalcShadowZBounds=false;sol.shadowMinZ=1;sol.shadowMaxZ=200;
  // reflexos do ambiente: harmônicos só do céu (a oclusão vem da luz pré-calculada)
  const sh=(await recurso('ceu.json').json()).sh;
- const G={scene,engine,sol,domo,clima,uni,nivel:'alta',cfg:NIVEIS.alta,projetores:new Set(),pipeline:null,sombras:null};
+ const G={scene,engine,sol,domo,clima,uni,nivel:'alta',cfg:NIVEIS.alta,imagemNome:'nitida',nitida:true,projetores:new Set(),pipeline:null,sombras:null};
  // troca a sonda de luz dos objetos móveis ao entrar e sair de um interior
  G.criarSonda=(d,w,h,a)=>{const t=texSonda(scene,d,w,h);return{t,a:new B.Vector4(a[0],a[1],1/(a[2]-a[0]),1/(a[3]-a[1]))}};let sondaRua=null;G.usarSonda=s=>{sondaRua??={t:uni.sonda,a:uni.sondaArea.clone()};const x=s||sondaRua;uni.sonda=x.t;uni.sondaArea.copyFrom(x.a)};
  G.capturarAmbiente=async(pos=new B.Vector3(0,3.2,0),so=null)=>{
@@ -138,19 +147,28 @@ export async function criarGraficos(engine,scene,opc={}){
    // cada cascata desenha só o que cai dentro dela
    const v=new B.Vector3(),listas=Array.from({length:c.cascatas},()=>[]);s.getShadowMap().getCustomRenderList=(k,l,n)=>{const m=s.getCascadeTransformMatrix(k);if(!m)return null;const a=m.m,e=Math.hypot(a[0],a[4],a[8]),r=listas[k];r.length=0;for(let i=0;i<n;i++){const x=l[i];if(!x)continue;const b=x.getBoundingInfo().boundingSphere,R=b.radiusWorld*e+1.02;B.Vector3.TransformCoordinatesToRef(b.centerWorld,m,v);if(Math.abs(v.x)<R&&Math.abs(v.y)<R)r.push(x)}return r}}
   for(const m of estava)G.sombras.addShadowCaster(m,false);
-  G.nitidez?.dispose(camera);G.nitidez=null;G.pipeline?.dispose();const p=new B.DefaultRenderingPipeline('pos',true,scene,[camera]);p.samples=c.msaa;p.fxaaEnabled=c.fxaa;p.bloomEnabled=c.brilho;p.bloomThreshold=1.05;p.bloomWeight=.34;p.bloomKernel=nome==='ultra'?72:56;p.bloomScale=nome==='ultra'?.5:.35;p.imageProcessingEnabled=true;
+  G.nitidez?.dispose(camera);G.nitidez=null;G.pipeline?.dispose();const p=new B.DefaultRenderingPipeline('pos',true,scene,[camera]);p.samples=c.msaa;/* com a ampliação ligada o FXAA só borra antes de ampliar: as bordas ficam com o passo de nitidez */p.fxaaEnabled=G.nitida?false:c.fxaa;p.bloomEnabled=c.brilho;p.bloomThreshold=1.05;p.bloomWeight=.34;p.bloomKernel=nome==='ultra'?72:56;p.bloomScale=nome==='ultra'?.5:.35;p.imageProcessingEnabled=true;
   const ip=p.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=clima.exposicao;ip.contrast=1.12;ip.vignetteEnabled=true;ip.vignetteWeight=.8;ip.vignetteStretch=.4;ip.vignetteColor=new B.Color4(.12,.05,.02,0);ip.vignetteBlendMode=0;
-  const cc=new B.ColorCurves();cc.globalSaturation=34;cc.shadowsHue=225;cc.shadowsDensity=10;cc.highlightsHue=38;cc.highlightsDensity=6;ip.colorCurvesEnabled=true;ip.colorCurves=cc;G.pipeline=p;if(G.nitida)G.nitidez=criarNitidez(engine,camera,c.contato,()=>setTimeout(()=>G.nitidar(false)));
+  const cc=new B.ColorCurves();cc.globalSaturation=34;cc.shadowsHue=225;cc.shadowsDensity=10;cc.highlightsHue=38;cc.highlightsDensity=6;ip.colorCurvesEnabled=true;ip.colorCurves=cc;G.pipeline=p;if(G.nitida)G.nitidez=criarPasso();aplicarAniso();
   camera.maxZ=c.distancia;G.aoMudar?.(c);G.escala=c.escala;teto=9;subiu=0;aplicarEscala();for(const m of scene.materials)m.markAsDirty?.(B.Material.AllDirtyFlag)};
  // resolução dinâmica: alvo em pixels de altura, ajustada pela fluidez medida
  // com a imagem nítida, a tela fica no tamanho do aparelho e só a cena é desenhada menor; sem ela, a tela inteira diminui e o navegador estica
- /* com a imagem nítida ligada, a cena encolhe mais um pouco e paga o custo dos passos novos */function aplicarEscala(){const cv=engine.getRenderingCanvas(),h=Math.max(1,Math.min(cv?.clientWidth||innerWidth,cv?.clientHeight||innerHeight)),d=devicePixelRatio||1,px=Math.max(.4,Math.min(d,1080/h*G.escala*(G.nitidez&&G.cfg.msaa<2?.925:1))),cheio=G.nitidez?Math.max(px,Math.min(d,(G.nivel==='baixa'?1080:1440)/h)):px;
+ const preset=()=>IMAGENS[G.imagemNome]||IMAGENS.nitida;
+ const comContato=()=>preset().contato??G.cfg.contato;
+ const criarPasso=()=>{const p=criarNitidez(engine,G.camera,comContato(),()=>setTimeout(()=>G.imagem('desligada')));p.comContato=!!comContato();p.forca=preset().realce;p.contorno=preset().contorno;return p};
+ const aplicarAniso=()=>{const teto=engine.getCaps?.().maxAnisotropy||16,n=Math.min(preset().aniso,teto);texCfg.aniso=n;for(const t of scene.textures)if(t.anisotropicFilteringLevel>=4)t.anisotropicFilteringLevel=n};
+ function aplicarEscala(){const cv=engine.getRenderingCanvas(),h=Math.max(1,Math.min(cv?.clientWidth||innerWidth,cv?.clientHeight||innerHeight)),d=devicePixelRatio||1,pr=preset(),px=Math.max(.4,Math.min(d,pr.teto/h*G.escala*(G.nitidez&&G.cfg.msaa<2?pr.fator:1))),cheio=G.nitidez?Math.max(px,Math.min(d,(G.nivel==='baixa'?1080:1440)/h)):px;
   engine.setHardwareScalingLevel(1/cheio);G.razao=G.razaoTeste||px/cheio;for(const x of G.camera?._postProcesses||[])if(x){x.razao0??=x._options;x._options=x.razao0*G.razao}
   G.larg=Math.max(1,engine.getRenderWidth()*G.razao|0);G.alt=Math.max(1,engine.getRenderHeight()*G.razao|0);uni.tela.set(1/G.larg,1/G.alt)}
  // liga e desliga sem refazer sombras nem brilho, para comparar na hora
- G.nitidar=v=>{G.nitida=v;if(v&&!G.nitidez)G.nitidez=criarNitidez(engine,G.camera,G.cfg.contato,()=>setTimeout(()=>G.nitidar(false)));else if(!v&&G.nitidez){G.nitidez.dispose(G.camera);G.nitidez=null}aplicarEscala()};
+ G.imagem=nome=>{if(!IMAGENS[nome])nome='nitida';G.imagemNome=nome;G.nitida=nome!=='desligada';if(G.nitida)G.ultimaImagem=nome;
+  if(!G.nitida&&G.nitidez){G.nitidez.dispose(G.camera);G.nitidez=null}
+  else if(G.nitida&&(!G.nitidez||G.nitidez.comContato!==!!comContato())){G.nitidez?.dispose(G.camera);G.nitidez=G.camera?criarPasso():null}
+  else if(G.nitidez){G.nitidez.forca=preset().realce;G.nitidez.contorno=preset().contorno}
+  if(G.pipeline)G.pipeline.fxaaEnabled=G.nitida?false:G.cfg.fxaa;aplicarAniso();aplicarEscala()};
+ G.nitidar=v=>G.imagem(v?G.ultimaImagem||'nitida':'desligada');
  G.aplicarEscala=aplicarEscala;let soma=0,q=0,bons=0,teto=9,subiu=0;
- G.medir=dt=>{uni.tempo+=dt;if(G.ignorar>0){G.ignorar-=dt;soma=q=0;return}soma+=dt;if(++q<45)return;const fps=q/soma;G.fps=fps;soma=0;q=0;if(G.fixa)return;const c=G.cfg;if(fps<c.fps*.9&&G.escala>c.minimo){/* subiu e não aguentou: não tenta de novo, porque cada troca de tamanho é um tranco */if(subiu){teto=subiu;subiu=0}G.escala=Math.max(c.minimo,G.escala-.08);bons=0;aplicarEscala()}else if(fps>c.fps*.985&&G.escala<Math.min(c.escala,teto)-.001){if(++bons>8){subiu=G.escala;G.escala=Math.min(c.escala,teto,G.escala+.04);bons=0;aplicarEscala()}}else bons=0};
+ G.medir=dt=>{uni.tempo+=dt;if(G.ignorar>0){G.ignorar-=dt;soma=q=0;return}soma+=dt;if(++q<30)return;const fps=q/soma;G.fps=fps;soma=0;q=0;if(G.fixa)return;const c=G.cfg;if(fps<c.fps*.9&&G.escala>c.minimo){/* subiu e não aguentou: não tenta de novo, porque cada troca de tamanho é um tranco. A queda é proporcional ao tombo, para sair do aperto em meia dúzia de quadros */if(subiu){teto=subiu;subiu=0}G.escala=Math.max(c.minimo,G.escala-(.06+.22*Math.max(0,1-fps/(c.fps*.95))));bons=0;aplicarEscala()}else if(fps>c.fps*.985&&G.escala<Math.min(c.escala,teto)-.001){if(++bons>6){subiu=G.escala;G.escala=Math.min(c.escala,teto,G.escala+.04);bons=0;aplicarEscala()}}else bons=0};
  return G}
 
 function aplicarSH(t,sh){const s=new B.SphericalHarmonics();const v=sh.map(a=>B.Vector3.FromArray(a));s.updateFromArray(sh);s.convertIncidentRadianceToIrradiance();s.convertIrradianceToLambertianRadiance();const p=B.SphericalPolynomial.FromHarmonics(s);t._texture&&(t._texture._sphericalPolynomial=p);t.sphericalPolynomial=p}
