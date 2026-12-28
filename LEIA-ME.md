@@ -2,7 +2,20 @@
 
 RPG de mundo aberto para o navegador do celular: uma cidade comum e uma magia que quase ninguém vê.
 
-## Entrega 6, floresta e magia ancestral
+## Entrega 7, rua viva
+
+- Catorze moradores com nome, rotina e conversa. Olham para o mago voando, acenam de volta, se assustam com magia e com batidas de carro e comentam o que você fez.
+- Catorze pedidos curtos, um por morador, com telecinese, chamas, raio ou entrega a pé. Pagam em dinheiro e abrem uma fala nova.
+- Reputação: os moradores passam a chamar você pelo nome, e a alfaiataria dá desconto de até 20%.
+- Relógio da cidade: o sino toca na hora certa, a feirinha monta aos sábados, os pombos levantam voo quando você pousa na praça e um gato foge até um segredo.
+- Três desafios na cidade: prova de voo, tiro ao alvo e corrida de carro contra o relógio.
+- Som de cada lugar: vozes perto da praça e da loja, pássaros de manhã e passos que mudam na pedra, na madeira e na grama.
+- O jogo abre em Média para quem nunca mexeu na qualidade e desce de nível mais cedo se faltar fôlego.
+- O que está escondido atrás dos prédios não é mais desenhado.
+- Puxar a barra do celular não refaz mais a imagem, e o jogo espera parado enquanto a cortina de avisos está aberta.
+- Código de progresso, no menu: copie o texto e cole em outro aparelho.
+
+Da Entrega 6:
 
 - Um portal de pedra no começo da rua principal leva ao Bosque Antigo, uma floresta com trilhas, riacho, ruínas e árvores gigantes.
 - Três provas: voar pelos anéis do vento, acender os braseiros e devolver as pedras aos pedestais. Cada uma paga e acende um monolito.
@@ -51,7 +64,7 @@ Da Entrega 2:
 
 Da Entrega 1: telecinese, as três pedras rúnicas e o arco do largo, gráficos em quatro níveis e medidor de fluidez.
 
-O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas, as vitórias no duelo, o que você fez na floresta, o raio, as roupas, os amuletos e as poções.
+O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as centelhas, as chamas, as vitórias no duelo, o que você fez na floresta, o raio, as roupas, os amuletos, as poções, os pedidos, a reputação e os recordes dos desafios.
 
 ## Como jogar
 
