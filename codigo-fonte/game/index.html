@@ -19,8 +19,10 @@
 <div id="hud" class="oculto">
  <div id="objetivo"><b id="obj-titulo"></b><span id="obj-texto"></span><i id="obj-runas"><u></u><u></u><u></u></i><span id="centelhas" class="oculto" aria-label="Centelhas arcanas"><svg viewBox="0 0 24 24"><path d="M12 2.500l2 7.500 7.500 2-7.500 2-2 7.500-2-7.500-7.500-2 7.500-2z"/></svg><b></b></span><b id="trab-titulo"></b><span id="trab-texto"></span><em id="trab-info"></em></div>
  <canvas id="mapa" aria-label="Mapa do bairro"></canvas><button id="b-mapa" data-sempre="1" data-fixo="1" data-toque="1" aria-label="Abrir o mapa"><svg viewBox="0 0 24 24"><path d="M9.500 4.500h-5v5M14.500 19.500h5v-5M4.500 4.500l6 6M19.500 19.500l-6-6"/></svg></button><p id="relogio"></p><div id="alvo" class="oculto"><i></i><b></b></div>
+ <div id="consequencia" aria-label="Reputação"><b>Neutro (0)</b><div><u></u><i></i></div><span>temido</span><span>querido</span></div>
  <div id="topo"><span id="fps" class="oculto"></span><span id="saldo">R$ 0</span><button id="b-trab" data-sempre="1" data-fixo="1" aria-label="Trabalhos"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5.500h6V8M4 13h16M12 12v2.500"/></svg></button><button id="b-moch" data-sempre="1" data-fixo="1" aria-label="Mochila"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0112 0v9.500H6zM9.500 5V3.500h5V5M9 19.500V14h6v5.500M9 10h6"/></svg></button><button id="b-menu" data-sempre="1" data-fixo="1" aria-label="Menu e ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
  <div id="efeito"></div>
+ <div id="danos"></div>
  <div id="mira"><i></i><em></em></div>
  <div id="dica"></div>
  <div id="lado-esq"><div id="alavanca"><div id="pino"></div></div></div>
@@ -64,6 +66,18 @@
     <label class="chave"><span>Mostrar fluidez (FPS)</span><input type="checkbox" id="a-fps"><i></i></label></section>
    <section><h3>Controle e som</h3><label class="faixa"><span>Velocidade da câmera</span><input type="range" id="a-sens" min="0.4" max="2" step="0.05"></label>
     <label class="faixa"><span>Volume</span><input type="range" id="a-vol" min="0" max="1" step="0.05"></label>
+    <label class="faixa"><span>Volume da música</span><input type="range" id="a-volmus" min="0" max="1" step="0.05"></label>
+    <label class="faixa"><span>Volume dos efeitos</span><input type="range" id="a-volef" min="0" max="1" step="0.05"></label>
+    <label class="chave"><span>Números de dano</span><input type="checkbox" id="a-danos"><i></i></label>
+    <p class="rotulo">Acessibilidade</p>
+    <label class="faixa"><span>Tamanho dos botões</span><input type="range" id="a-botoes" min="0.85" max="1.3" step="0.05"></label>
+    <label class="faixa"><span>Opacidade dos botões</span><input type="range" id="a-opacidade" min="0.45" max="1" step="0.05"></label>
+    <label class="faixa"><span>Tamanho do texto</span><input type="range" id="a-texto" min="0.85" max="1.4" step="0.05"></label>
+    <label class="chave"><span>Modo canhoto (espelhar os botões)</span><input type="checkbox" id="a-canhoto"><i></i></label>
+    <label class="chave"><span>Tremor de câmera</span><input type="checkbox" id="a-tremor"><i></i></label>
+    <label class="chave"><span>Vibração</span><input type="checkbox" id="a-vibracao"><i></i></label>
+    <label class="chave"><span>Câmera automática</span><input type="checkbox" id="a-camauto"><i></i></label>
+    <p id="meu-progresso"></p>
     <div class="linha"><button id="b-mago">Meu personagem</button><button id="b-cheia">Tela cheia</button><button id="b-inicio">Voltar ao começo da rua</button><button id="b-zerar">Apagar meu progresso</button></div>
     <div class="linha"><button id="b-levar">Levar progresso para outro aparelho</button><button id="b-trazer">Trazer progresso</button></div>
     <div id="codigo" class="oculto"><p id="cod-nota"></p><textarea id="cod-texto" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código do progresso"></textarea><button id="b-codok">Copiar o código</button></div></section>
