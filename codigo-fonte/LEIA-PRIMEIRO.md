@@ -174,9 +174,25 @@ Abre no primeiro acesso, antes de o jogo começar, e depois em Ajustes, **Meu pe
 - **Progresso:** a parte, os telhados, os postes, a escolha e a ajuda do dia ficam guardados no campo `missao`.
 - **Testes:** `missao` com `PARTE=0` (carta, caixa, carro e Sebo), `4` (telhados e entardecer), `1` (postes, luta e acolher), `2` (perder, desistir, selar e guardar) e `3` (pausa e progresso estragado); `teleporte` com `PARTE=0` a `3`; `casa`. `FOTO=1` tira fotos da missão e `FOTOS=1`, da casa.
 
+### Entrega 11, rolagem e variedade: pronta
+
+Pedido do dono em 28/12/2026, depois de jogar a Entrega 10: pouca roupa, cabelo e rosto; na alfaiataria, ao passar do forro, a rolagem travava; quer muita variedade (magia, anos 60, 80, 90 e 2000). O limite do Claude estourou no meio e a Noctua assumiu a partir da Entrega 10 — o trabalho pós-feedback dele (rolagem, 34 cabelos, zips) não tinha subido ao GitHub.
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Rolagem consertada | A causa era `button{touch-action:none}` global: os botões da fileira de abas da alfaiataria não deixavam arrastar para o lado (travava ao passar do forro, cachecol e calça ficavam fora de alcance), e botões dentro das listas travavam a rolagem vertical. Agora abas são `pan-x` e botões de lista/folha são `pan-y`: alfaiataria (provador e balcão), editor, guarda-roupa da casa, mochila, trabalhos, conversa e ajustes | `estilo.css` |
+| Conjuntos por estilo | A alfaiataria abre na aba **Conjuntos**: 12 conjuntos nomeados (Magia do Arco, Magia da Noite, Magia do Bosque, Anos 60, Anos 60 Vinho, Anos 80, Anos 80 Neon, Anos 90, Anos 90 Grunge, Anos 2000, Anos 2000 Noite, Festa na Praça). Provar veste tudo; comprar paga só as peças que ainda não são do jogador, com o desconto da reputação | `ESTILOS` em `roupas.js`, `loja.js` |
+| Mais peças de verdade | Blusa, botões e fivelas viraram peças compráveis (antes eram cor fixa na malha). Corte do casaco ganhou **Médio** e **Curtíssimo**. No total: 9 peças e 81 opções (antes 6 peças e 27 opções) | `roupas.js` |
+| Cabelos e barbas | 25 cabelos (antes 13) e 10 barbas (antes 7), 19 cores de cabelo (antes 13). As malhas continuam as 11 do pacote: as 12 opções novas são variantes reais da mecha — espelho (de lado/rabo do outro lado), volume e comprimento (crespo volumoso/curto, dreads curtos, moicano alto, coque alto etc.), em `VARIANTES_PELO`. Cabelo com malha nova de verdade exige gerar arte nova (MakeHuman) | `rosto.js` |
+| Rostos prontos | 16 rostos prontos no editor (antes 8), com retratos refeitos no próprio jogo; conjuntos de começo: 9 (antes 4), incluindo magia e as quatro décadas, sem pagar no primeiro acesso | `editor.js`, `prontos.webp` |
+| Progresso | Progresso da Entrega 10 abre igual: peças novas entram no padrão (blusa creme, botões e fivelas de latão) e nenhum id antigo mudou | `loja.js` (`restaurar` parte do padrão) |
+
+- **Testes:** roteiro novo `variedade` (contagens, regra de rolagem no CSS, provar/comprar conjunto, abas depois do forro, save da 10 e da 11, cabelos/barbas novos no boneco, mochila), mais `loja` e `editor` (`EDITOR=1`) atualizados. Retratos: `retratos` em duas metades e `python3 tools/hero/retratos.py shots/ret` (agora junta quantos retratos houver).
+- **Peso:** nenhum pacote novo; o `editor.pac` só muda pelo `prontos.webp` maior. FPS no S23 Ultra não medido nesta entrega — conferir no aparelho, principalmente provador e editor.
+
 ### Falta, nesta ordem
 
-Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem (feita), bosque vivo (feito), padaria e relojoaria (feitas), editor de personagem (feito), casa por dentro e missão completa (feitas).
+Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem (feita), bosque vivo (feito), padaria e relojoaria (feitas), editor de personagem (feito), casa por dentro e missão completa (feitas). Em 28/12/2026 ele pediu e aprovou a Entrega 11 (rolagem e variedade, feita) e, como próximo passo, **mundo maior: ampliar a cidade com bairro novo, praça pública grande, prédios para entrar e eventos** (show, feira, festival de magia). Depois: noite com criaturas nos postes e moradores em casa, segredos e canal, escudo e evolução das magias, desempenho em Alta e o teste de aprovação de 20 minutos no S23 Ultra.
 
 #### 1. As outras lojas por dentro
 
@@ -251,6 +267,7 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `dirigir`, `entregas`, `carona` | carro, os oito serviços, dinheiro e progresso |
 | `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
 | `loja`, `peso_loja` | compras, mochila, efeito dos amuletos e poções, progresso guardado e peso da loja |
+| `variedade` | Entrega 11: rolagem das telas com lista, conjuntos por estilo, cabelos/barbas novos, save da 10 e da 11 |
 | `cafe` | café do Otávio: entrada, paredes, compras, efeitos, luta, progresso guardado e saída |
 | `padaria`, `relojoaria` | lojas da Celeste e do Anselmo: entrada, paredes, trabalho, compras, efeitos, progresso guardado e saída |
 | `casa` | casa do mago: porta, paredes, espelho, cama, troféus e progresso |
