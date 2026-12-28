@@ -8,6 +8,12 @@ export default async({j,B,passos,foto})=>{let mal=0;
  ok('botao de musica',!!document.querySelector('#b-som-carga'));
  await j.entrar();await j.gente;passos(1);
  const{P,C,Ex,Re}=j;const V=B.Vector3;
+ // hotfix 26.1: marca do mapa é chamada todo quadro no navegador (canvas de
+ // verdade), mas no headless o canvas é nulo e extras() nunca roda — chamar
+ // direto, como o mapa faz, senão ReferenceError passa batido
+ ok('marca da expansao nao quebra',Array.isArray(Ex.marca())&&Ex.marca().some(m=>m.nome==='Praça Grande'));
+ P.ir(new V(20,.2,104),0);passos(.2);
+ ok('marca perto da avenida nao quebra',Array.isArray(Ex.marca()));
  // FPS escondido por padrão e ligável no menu
  ok('fps escondido por padrao',document.querySelector('#fps').classList.contains('oculto'));
  const cx=document.querySelector('#a-fps');cx.checked=true;cx.dispatchEvent(new Event('change'));
