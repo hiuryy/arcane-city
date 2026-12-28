@@ -127,7 +127,7 @@ export function criarMoradores(scene,k){const{F,M,P,C,D,X,G,I,T,Fe,som,Re}=k;con
  const receber=dt=>{olhos(aux2);const olho=C.vitrine?C.cam.position:aux2,nivel=G.cfg.distancia<300?1:0;for(const v of visitas){const m=v.r.m;if(m.nivel!==nivel)m.detalhe(nivel);if(v.at>0&&(v.at-=dt)<=0)m.fazer(v.g,.4);const d=Math.hypot(olho.x-m.p.x,olho.z-m.p.z);
    if(!v.sentado&&d<3.6){const a=Math.atan2(olho.x-m.p.x,olho.z-m.p.z);m.giro+=lim(volta(a-m.giro),-2*dt,2*dt)}else if(!v.sentado)m.giro+=lim(volta(v.giro-m.giro),-2*dt,2*dt);if(d<5){if(!v.viu)v.viu=new V();v.viu.copyFrom(olho);m.olhar=v.viu}else m.olhar=null;m.assentar();m.posar(dt)}
   M.gente=visitas.map(v=>v.r.m.niveis[v.r.m.nivel][0]);mostrarBaloes(dt)};
- let fora=false,flutua=0,quadro=0;Ge.passo=dt=>{const tempo=dt;if(!Ge.pronto)return;if(k.dentro()){if(!fora){fora=true;Ge.esconder()}if(visitas.length)receber(dt);return}fora=false;t+=dt;if(Re?.noite())Ge.recolherNoite();else Ge.acordar();R.passo(G.cfg.distancia<300?260:420);papear(dt);
+ let fora=false,flutua=0,quadro=0;Ge.passo=dt=>{const tempo=dt;if(!Ge.pronto)return;posarExtras(dt);if(k.dentro()){if(!fora){fora=true;Ge.esconder()}if(visitas.length)receber(dt);return}fora=false;t+=dt;if(Re?.noite())Ge.recolherNoite();else Ge.acordar();R.passo(G.cfg.distancia<300?260:420);papear(dt);
   for(let i=volta_.length;i--;){const v=volta_[i];if((v.t-=dt)<=0){volta_.splice(i,1);reagir(v.r,olhos(aux2),2.3,'Aceno');if(v.fala){v.r.saudou=t;dizer(v.r,CURTAS.aceno,4)}}}if(T?.preso&&(flutua-=dt)<=0){flutua=2.4;Ge.magia('flutua',T.preso.no.position)}
   // quem não aparece na tela anda em passos espaçados: um quadro em cada quatro, com o tempo somado
   quadro++;for(let n=0;n<Ge.todos.length;n++){const r=Ge.todos[n],m=r.m;r.folga=(r.folga||0)+tempo;if(m.nivel<0&&!r.desliza&&!(r.susto>0||r.pasmo>0)&&(quadro+n)%4)continue;const dt=Math.min(r.folga,.2);r.folga=0;if(Math.hypot(m.p.x-(r.ax??1e9),m.p.z-r.az)>.6){r.ax=m.p.x;r.az=m.p.z;r.aqui=0}else r.aqui+=dt;const para=(r.pasmo>0||r.susto>0)&&chao(m.p.x,m.p.z)!==2;if((r.estado==='faz'||r.estado==='conversa'||r.estado==='anda'&&(para||!(r.fura>0)))&&!r.sentado&&!r.desliza&&!chao(m.p.x,m.p.z))recolher(r,dt);if(r.pasmo>0)r.pasmo-=dt;if(r.estado==='dentro'){r.susto=r.pasmo=0;if(!recolhidos&&((r.resta-=dt)<=0||Ge.precisa?.(r.id))){const p=P.corpo.position;if(Math.hypot(p.x-r.fora.x,p.z-r.fora.z)>.8||P.voando)sair(r)}continue}if(r.estado==='porta'){r.susto=r.pasmo=r.aceno=0;naPorta(r,dt);reparar(r,dt);continue}if(r.estado==='anda'&&!r.desliza&&!para)caminhar(r,dt);else{r.v=0;if(r.estado==='anda'&&(r.gesto==='Walk'||r.aceno>0&&(r.aceno-=dt)<=0))gesto(r,'Idle',.25);if(r.estado==='faz'){if(r.aqui>30&&!r.papo){r.longe=true;r.resta=Math.min(r.resta,0)}if(r.aceno>0&&(r.aceno-=dt)<=0)gesto(r,r.at.g);if((r.resta-=dt)<=0&&!(r.aceno>0)&&!para){if(visitado(r)&&!r.longe&&!(r.aqui>30)&&(r.segurou=(r.segurou||0)+2)<20)r.resta=2;else proximo(r)}}const g=para&&!r.sentado&&!r.papo?Math.atan2(r.de.x-m.p.x,r.de.z-m.p.z):r.estado==='anda'?m.giro:r.ry??m.giro;m.giro+=lim(volta(g-m.giro),-4*dt,4*dt)}
@@ -138,6 +138,17 @@ export function criarMoradores(scene,k){const{F,M,P,C,D,X,G,I,T,Fe,som,Re}=k;con
   for(const r of Ge.todos){const m=r.m,on=m.nivel>=0;r.mancha.setEnabled(on&&!r.sentado);if(!on){if(r.prop){r.prop.setEnabled(false);r.prop=null}continue}m.assentar();r.mancha.position.set(m.p.x,m.p.y+.012,m.p.z);r.acum=(r.acum||0)+dt;r.conta=(r.conta||0)+1;const cada=!r.frente?6:r.d<12?1:r.d<26?2:3;if(r.conta%cada===0){m.posar(r.acum);r.acum=0;prop(r)}}
   mostrarBaloes(dt)};
  Ge.capturar=()=>N?.dispor();
+ Ge.extras=[];
+ Ge.clonar=(base,id,tint)=>{if(!N)return null;const m=N.clonar(base,id,tint);if(!m)return null;
+  const e={id,m,visivel:false,conta:Math.random()*4|0};Ge.extras.push(e);return e};
+ const posarExtras=dt=>{const p=P.corpo.position;
+  for(const e of Ge.extras){const m=e.m;
+   if(!e.visivel){if(m.nivel>=0)m.detalhe(-1);continue}
+   const d=Math.hypot(m.p.x-p.x,m.p.z-p.z);
+   const nivel=d<9?0:1;if(m.nivel!==nivel)m.detalhe(nivel);
+   m.olhar=d<6?olhos(e.olho||(e.olho=new V())):null;
+   m.assentar();e.conta++;
+   if(e.conta%(d<14?1:3)===0)m.posar(dt*(d<14?1:3))}};
  // novo dia: cada um aparece no seu lugar (sumidos: só quem está fora da vista)
  let recolhidos=false;
  Ge.recolherNoite=()=>{if(recolhidos||!Ge.todos.length)return;recolhidos=true;

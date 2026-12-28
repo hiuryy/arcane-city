@@ -1,8 +1,8 @@
 // Som: ambiente sintetizado (vento, sino distante, acorde calmo), zumbido da magia e efeitos gravados.
 import {recurso} from './recursos.js';
-export function criarAudio(){let c=null,mestre,amb,ef,zum=null;const buf=new Map();let chi=null;const A={ligado:true,volume:.8};
+export function criarAudio(){let c=null,mestre,amb,ef,efGain,zum=null;const buf=new Map();let chi=null;const A={ligado:true,volume:.8};
  const ruido=()=>{const b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[d.length-2000+i]*(1-k)}return b};
- A.iniciar=async()=>{if(c){c.resume();return}const K=globalThis.AudioContext||globalThis.webkitAudioContext;if(!K)return;c=new K({latencyHint:'interactive'});A.ctx=c;mestre=c.createGain();mestre.gain.value=A.ligado?A.volume:0;const comp=c.createDynamicsCompressor();mestre.connect(comp).connect(c.destination);amb=c.createGain();amb.gain.value=0;amb.connect(mestre);ef=c.createGain();ef.connect(mestre);amb.gain.linearRampToValueAtTime(1,c.currentTime+4);
+ A.iniciar=async()=>{if(c){c.resume();return}const K=globalThis.AudioContext||globalThis.webkitAudioContext;if(!K)return;c=new K({latencyHint:'interactive'});A.ctx=c;mestre=c.createGain();mestre.gain.value=A.ligado?A.volume:0;const comp=c.createDynamicsCompressor();mestre.connect(comp).connect(c.destination);amb=c.createGain();amb.gain.value=0;amb.connect(mestre);ef=c.createGain();ef.connect(mestre);efGain=ef;amb.gain.linearRampToValueAtTime(1,c.currentTime+4);
   // vento
   const n=ruido();for(const[f,g,q,t]of[[320,.16,.6,.07],[900,.035,1.2,.11]]){const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const v=c.createGain();v.gain.value=g;const o=c.createOscillator(),og=c.createGain();o.frequency.value=t;og.gain.value=g*.55;o.connect(og).connect(v.gain);o.start();s.connect(b).connect(v).connect(amb);s.start()}
   // eco de rua para sino e magia
@@ -53,4 +53,34 @@ export function criarAudio(){let c=null,mestre,amb,ef,zum=null;const buf=new Map
    const s=c.createBufferSource(),pb=c.createBiquadFilter(),pg=c.createGain();s.buffer=ruido();s.loop=true;pb.type='bandpass';pb.frequency.value=1500;pb.Q.value=3;pg.gain.value=0;s.connect(pb).connect(pg).connect(ef);s.start();mot={g,b,os,pb,pg,fim:[...os.map(x=>x[0]),s]}}
   const a=Math.abs(v),M=[0,4.2,8.2,15.5],i=a<M[1]?0:a<M[2]?1:2,r=.28+.72*(a-M[i]*.72)/(M[i+1]-M[i]*.72),f=30+58*Math.max(0,Math.min(1.1,r))+gas*5;for(const[o,k]of mot.os)o.frequency.setTargetAtTime(f*k,t,.07);mot.b.frequency.setTargetAtTime(220+gas*340+a*22,t,.08);mot.g.gain.setTargetAtTime(.07+gas*.055+a*.0025,t,.09);mot.pb.frequency.setTargetAtTime(desliza>.2?1700:420,t,.05);mot.pg.gain.setTargetAtTime(Math.min(.5,a*.014+desliza*.35),t,.06)};
  let buz=null;A.buzina=on=>{if(!c||c.state!=='running')return;if(on&&!buz){const g=c.createGain(),b=c.createBiquadFilter();b.type='lowpass';b.frequency.value=2100;g.gain.value=0;g.gain.setTargetAtTime(.11,c.currentTime,.012);b.connect(g);g.connect(ef);g.connect(A.eco);buz={g,o:[392,494].map(f=>{const o=c.createOscillator();o.type='square';o.frequency.value=f;o.connect(b);o.start();return o})}}else if(!on&&buz){const z=buz;buz=null;z.g.gain.setTargetAtTime(0,c.currentTime,.03);setTimeout(()=>z.o.forEach(o=>o.stop()),250)}};
- A.definir=(on,v=A.volume)=>{A.ligado=on;A.volume=v;if(mestre)mestre.gain.setTargetAtTime(on?v:0,c.currentTime,.05)};A.pausar=p=>{if(c)p?c.suspend():c.resume()};return A}
+ A.definir=(on,v=A.volume)=>{A.ligado=on;A.volume=v;if(mestre)mestre.gain.setTargetAtTime(on?v:0,c.currentTime,.05)};
+ A.volMus=.7;A.volEf=1;A.volumes=(mus,ef)=>{A.volMus=mus;A.volEf=ef;
+  if(amb)amb.gain.setTargetAtTime(mus,c.currentTime,.1);
+  if(efGain)efGain.gain.setTargetAtTime(ef,c.currentTime,.05)};
+ let modoMusica=null,proxNota=0,passoNota=0;
+ const ESCALAS={noite:[220,261.6,329.6,392,493.9],festival:[293.7,369.9,440,587.3,739.9]};
+ let chuvaNo=null;
+ A.chuva=on=>{if(!c)return;
+  if(on&&!chuvaNo){const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),
+   d=buf.getChannelData(0);let ultimo=0;
+   for(let i=0;i<len;i++){const branco=Math.random()*2-1;
+    ultimo=(ultimo+.02*branco)/1.02;d[i]=ultimo*3.2}
+   const fonte=c.createBufferSource();fonte.buffer=buf;fonte.loop=true;
+   const filtro=c.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=1400;
+   const g=c.createGain();g.gain.value=0;
+   g.gain.linearRampToValueAtTime(.05,c.currentTime+1.5);
+   fonte.connect(filtro).connect(g).connect(amb);fonte.start();
+   chuvaNo={fonte,g}}
+  else if(!on&&chuvaNo){const{fonte,g}=chuvaNo;chuvaNo=null;
+   g.gain.linearRampToValueAtTime(0,c.currentTime+1.2);
+   setTimeout(()=>{try{fonte.stop()}catch{}},1400)}};
+ A.musica=modo=>{modoMusica=modo;if(!c||c.state!=='running'||!modo)return;
+  const t=c.currentTime;if(t<proxNota)return;
+  const esc=ESCALAS[modo],padrao=modo==='festival'?[0,2,4,2,3,2,1,2]:[0,2,1,3,2,4,2,1];
+  const f=esc[padrao[passoNota++%padrao.length]]*(modo==='noite'?.5:1);
+  const o=c.createOscillator(),g=c.createGain();o.type=modo==='festival'?'triangle':'sine';
+  o.frequency.value=f;const dur=modo==='festival'?.42:1.6;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.06);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(amb);o.start(t);o.stop(t+dur+.05);
+  proxNota=t+(modo==='festival'?.34:1.35)};A.pausar=p=>{if(c)p?c.suspend():c.resume()};return A}

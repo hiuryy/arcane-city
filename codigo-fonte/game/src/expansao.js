@@ -125,10 +125,6 @@ export function criarExpansao(scene,k){
  const bairro=[mSolo,mPedra,mPred,mLuz,palco,barracas,lanternas,barco].filter(Boolean);
 
  // ---------- interiores ----------
- const figura=(l,x,z,ry,roupa,pele=[.82,.62,.48])=>{const c=Math.cos(ry),s=Math.sin(ry),loc=(dx,dy,dz)=>[x+c*dx+s*dz,dy,z-s*dx+c*dz];let q;
-  q=loc(0,.66,0);cil(l,.36,1.32,q[0],q[1],q[2],roupa,10,.24);q=loc(0,1.62,0);esfera(l,.27,q[0],q[1],q[2],pele);
-  q=loc(0,1.86,-.03);esfera(l,.28,q[0],q[1],q[2],[.24,.16,.1]);
-  for(const sg of[-1,1]){q=loc(sg*.42,1.05,.08);caixa(l,.16,.85,.16,q[0],q[1],q[2],roupa,ry,sg*.25)}};
  const interiores=new Map();
  for(const p of PREDIOS){const l=[],ll=[],ix=p.ix;
   caixa(l,19,.12,15,ix,-.06,0,[.58,.46,.34]);caixa(l,19,4.8,.35,ix,2.4,7.2,p.cor.map(v=>v*.9));
@@ -152,7 +148,6 @@ export function criarExpansao(scene,k){
   else{for(let j=0;j<5;j++){caixa(l,3.1,3.4,.65,ix-7+j*3.5,1.7,6.5,MADEIRA);
     for(let q=0;q<6;q++)caixa(l,.34,1.15,.4,ix-8.1+j*3.5+q*.45,1.15,6.1,[[.6,.25,.2],[.25,.4,.6],[.3,.55,.35],[.75,.6,.3],[.5,.3,.6],[.7,.45,.25]][q])}
    caixa(l,5,.9,2,ix,.45,1.5,MADEIRA)}
-  figura(l,ix+3.4,4.9,Math.PI,p.roupa);
   const m=junta(l,'interior_'+p.id),ml=junta(ll,'interior_luz_'+p.id,mtLuz);
   interiores.set(p.id,[m,ml].filter(Boolean))}
 
@@ -187,12 +182,29 @@ export function criarExpansao(scene,k){
   const n=Ex.fragmentos.length;
   I.dica('Fragmento da página perdida ('+n+' de 6): '+f.txt+(n>=6?' A fonte da Praça Grande está chamando…':''),9);
   Ex.mudou?.()};
- // ---------- multidão dos eventos (figuras simples, só durante o evento) ----------
- const CORES=[[.7,.3,.25],[.25,.45,.7],[.3,.6,.35],[.75,.6,.25],[.55,.35,.7],[.8,.5,.3]];
- for(let i=0;i<14;i++){const l=[];figura(l,0,0,0,CORES[i%6]);const m=junta(l,'publico_'+i);m.visible=false;multidao.push({m,fase:i*1.7,x:0,z:0,ry:0})}
+ // ---------- personagens novos no padrão original ----------
+ // Donos e público usam o mesmo sistema dos moradores do Claude (gente.js):
+ // malha com ossos, rosto, cabelo, roupa e gestos. Nada de figura simplificada.
+ const BASES={teatro:'livia',mercado:'otavio',torre:'iris',cha:'celeste',
+  oficina:'beto',livros:'baltazar',flores:'nara'};
+ const donos={};
+ const tintDe=roupa=>roupa.map(v=>.55+.45*v).concat([.85,.8,.75]);
+ const montarPersonagens=()=>{if(donos.teatro||!Ge.clonar)return;
+  for(const p of PREDIOS){const e=Ge.clonar(BASES[p.id],'dono_'+p.id,tintDe(p.roupa));
+   if(!e)continue;e.m.p.set(p.ix+3.4,0,4.9);e.m.giro=Math.PI;
+   e.m.fazer(p.id==='oficina'||p.id==='flores'?'Maos':'Idle',.4);
+   donos[p.id]=e}
+  const bases=['celeste','otavio','livia','nara','tome','zuleica','cirilo','guiomar','dora','valdemar','anselmo','iris'];
+  const CORES=[[.7,.3,.25],[.25,.45,.7],[.3,.6,.35],[.75,.6,.25],[.55,.35,.7],[.8,.5,.3]];
+  for(let i=0;i<12;i++){const e=Ge.clonar(bases[i],'publico_'+i,tintDe(CORES[i%6]));
+   if(e)multidao.push({e,fase:i*1.7,x:0,z:0,ry:0})}};
+ {const a=Ge.eventos.pronto;Ge.eventos.pronto=()=>{a?.();montarPersonagens()}}
+ if(Ge.pronto)montarPersonagens();
  const porMultidao=(cx,cz,raio,olhar)=>{multidao.forEach((q,i)=>{const a=i/multidao.length*Math.PI*2;q.x=cx+Math.sin(a)*raio*(0.75+((i*37)%10)/22);q.z=cz+Math.cos(a)*raio*(0.75+((i*53)%10)/22);
-  q.ry=Math.atan2(olhar.x-q.x,olhar.z-q.z);q.m.visible=true;q.m.setEnabled(true)})};
- const tirarMultidao=()=>{for(const q of multidao){q.m.visible=false;q.m.setEnabled(false)}};
+  q.ry=Math.atan2(olhar.x-q.x,olhar.z-q.z);q.e.visivel=true;
+  q.e.m.p.set(q.x,0,q.z);q.e.m.giro=q.ry;
+  q.e.m.fazer(i%3===0?'Aceno':i%3===1?'Fala1':'Idle',.4,1.15)})};
+ const tirarMultidao=()=>{for(const q of multidao)q.e.visivel=false};
 
  // ---------- área jogável e colisores ----------
  M.dados.limites.area.push([12,102,28,136],[-34,124,74,192],[-52,120,-28,196],[2050-9,-8,2050+9,8]);
@@ -215,10 +227,14 @@ export function criarExpansao(scene,k){
  // ---------- eventos com hora ----------
  const EVENTOS=[
   {id:'show',nome:'Show no palco da Praça Grande',ini:10,fim:11.5,onde:{x:20,z:163}},
+  {id:'piquenique',nome:'Piquenique de domingo no canal',ini:11,fim:13.5,onde:{x:-31.5,z:140}},
   {id:'feira',nome:'Feira da Praça Grande',ini:12,fim:14.5,onde:{x:CENTRO.x,z:CENTRO.z-13}},
   {id:'festival',nome:'Festival de Magia',ini:16,fim:18.5,onde:{x:CENTRO.x,z:CENTRO.z}},
  ];
- const eventoDe=()=>EVENTOS.find(e=>Re.hora>=e.ini&&Re.hora<e.fim)||null;
+ const estreia=()=>Re.semana()===5,feiraGrande=()=>Re.semana()===6,festivalHoje=()=>Re.dia%2===0;
+ const eventoDe=()=>EVENTOS.find(e=>{if(e.id==='feira'&&Ex.chuva)return false;if(Re.hora<e.ini||Re.hora>=(e.id==='feira'&&feiraGrande()?16.5:e.fim))return false;
+  if(e.id==='festival')return festivalHoje();if(e.id==='piquenique')return Re.semana()===0;return true})||null;
+ Ex.calendario={estreia,feiraGrande,festivalHoje,hoje:()=>({dia:Re.nome(),estreia:estreia(),feiraGrande:feiraGrande(),festival:festivalHoje(),piquenique:Re.semana()===0})};
  const pagar=(v,txt)=>{W.dinheiro+=v;I.saldo(W.dinheiro,v);I.dica(txt,6);som.brilho([784,988,1318],.05);navigator.vibrate?.([20,40,30]);Ex.mudou?.()};
 
  const acaoInterior=p=>{
@@ -230,7 +246,7 @@ export function criarExpansao(scene,k){
   if(hoje)return{t:p.npc+' já ajudou hoje',f:()=>I.dica('Volte amanhã: '+p.nome+' tem novidade todo dia',4)};
   if(p.id==='teatro')return{t:'Assistir ao ensaio com '+p.npc,f:()=>{Ex.feitos[p.id]=Re.dia;
    O.cena({quem:p.npc,oficio:p.nome,paginas:['Você chegou bem na hora do ensaio! Sente-se onde quiser.','A peça de hoje fala de uma praça que aprendeu a guardar a luz do dia para a noite.','Obrigada por assistir. A bilheteria separou isto para você.'],
-    fim:()=>pagar(18,'Ensaio assistido. Você ganhou R$ 18 da bilheteria')})}};
+    fim:()=>pagar(estreia()?30:18,estreia()?'Estreia de sexta assistida! Você ganhou R$ 30 da bilheteria':'Ensaio assistido. Você ganhou R$ 18 da bilheteria')})}};
   if(p.id==='torre')return{t:'Tocar as runas com '+p.npc,f:()=>{runas={n:0,t:0,alvo:1.2};I.dica('Toque na runa quando ela brilhar: use o botão de ação no instante certo, três vezes',6)}};
   if(p.id==='oficina')return{t:'Pedir revisão com '+p.npc,f:()=>{Ex.feitos[p.id]=Re.dia;
    O.cena({quem:p.npc,oficio:p.nome,paginas:['Deixa eu olhar suas botas e a correia da mochila… pronto, apertado e lubrificado.','Quem anda pela cidade inteira merece andar leve. Hoje é por conta da casa.'],
@@ -288,21 +304,27 @@ export function criarExpansao(scene,k){
    return{t:'Descer à sala oculta',f:entrarSala};
   if(dist(p,-31.5,132)<2.6&&p.y<3&&!passeio)
    return{t:'Passear de barco pelo canal',f:()=>{passeio={t:0};I.dica('O barco desliza pelo canal. Aproveite a vista!',5);som.brilho([523,659,784],.04)}};
+  if(!festivalHoje()&&Re.hora>=16&&Re.hora<18.5&&dist(p,CENTRO.x,CENTRO.z)<18&&p.y<3)
+   return{t:'Festival de Magia: hoje não tem',f:()=>I.dica('O Festival de Magia acontece em dias pares, às 16h. Amanhã tem lanternas acesas',6)};
   const ev=eventoDe();
+  if(ev&&ev.id==='piquenique'&&dist(p,ev.onde.x,ev.onde.z)<10&&p.y<3){
+   if(Ex.eventoFeito.piquenique===Re.dia)return{t:'Piquenique de hoje já aproveitado',f:()=>I.dica('Domingo que vem tem piquenique de novo no canal',4)};
+   return{t:'Participar do piquenique no canal',f:()=>{Ex.eventoFeito.piquenique=Re.dia;
+    O.cena({quem:'Vizinhos da Praça Grande',oficio:'piquenique de domingo',paginas:['Senta aqui, tem bolo de canela e chá gelado para todo mundo.','Domingo no canal é assim: ninguém tem pressa e o barco passa devagar.'],fim:()=>pagar(20,'Piquenique aproveitado: R$ 20 de gorjeta dos vizinhos')})}}}
   if(ev&&dist(p,ev.onde.x,ev.onde.z)<18&&p.y<3){
-   if(ev.id==='show'){if(show)return{t:'Bater palma no ritmo ('+(show.n+1)+' de 4)',f:()=>{
+   if(ev.id==='show'){if(show)return{t:'Bater palma no ritmo ('+(show.n+1)+' de '+(estreia()?5:4)+')',f:()=>{
       if(Math.abs(show.t-show.alvo)<.5){show.n++;X.explodir(new V(20,3.4,169),80,OURO,1.3);som.brilho([523,659,784],.05);
-       if(show.n>=4){show=null;Ex.eventoFeito.show=Re.dia;pagar(30,'O público aplaudiu junto! Você ganhou R$ 30 do show')}
+       if(show.n>=(estreia()?5:4)){show=null;Ex.eventoFeito.show=Re.dia;pagar(estreia()?45:30,estreia()?'Estreia de sexta aplaudida de pé! Você ganhou R$ 45':'O público aplaudiu junto! Você ganhou R$ 30 do show')}
        else{show.t=0;show.alvo=1.1+Math.random()*.9;I.dica('Isso! Prepare a próxima palma…',2.5)}}
       else{I.dica('Fora do ritmo. Espere a nota brilhar',2.5);show.t=0;show.alvo=1.1+Math.random()*.9}}};
     if(Ex.eventoFeito.show===Re.dia)return{t:'Show de hoje já aplaudido',f:()=>I.dica('Amanhã tem show de novo, às 10h',4)};
     return{t:'Participar do show',f:()=>{show={n:0,t:0,alvo:1.4};I.dica('Bata palma com o botão de ação quando a nota brilhar, quatro vezes',6)}}}
    if(ev.id==='feira'){for(const b of BARRACAS){const fx=b.x+Math.sin(b.ry)*1.6,fz=b.z+Math.cos(b.ry)*1.6;
-     if(dist(p,fx,fz)<1.8)return{t:'Comprar na feira, '+reais(A.val(b.preco)),f:()=>{
-       if(W.dinheiro<A.val(b.preco)){I.dica('Falta dinheiro',3);return}
-       W.dinheiro-=A.val(b.preco);I.saldo(W.dinheiro);const nome=A.ganhar(b.item);
+     if(dist(p,fx,fz)<1.8)return{t:'Comprar na feira'+(feiraGrande()?' grande de sábado':'')+', '+reais(Math.round(A.val(b.preco)*(feiraGrande()?.8:1))),f:()=>{const preco=Math.round(A.val(b.preco)*(feiraGrande()?.8:1));
+       if(W.dinheiro<preco){I.dica('Falta dinheiro',3);return}
+       W.dinheiro-=preco;I.saldo(W.dinheiro);const nome=A.ganhar(b.item);
        I.dica(nome?nome+' na mochila, preço de feira':'Mochila cheia desse item; o feirante devolveu o dinheiro',4);
-       if(!nome){W.dinheiro+=A.val(b.preco);I.saldo(W.dinheiro)}Ex.mudou?.()}}}}
+       if(!nome){W.dinheiro+=preco;I.saldo(W.dinheiro)}Ex.mudou?.()}}}}
    if(ev.id==='festival'){const apagada=LANT.find(l=>!l.acesa);
     if(!apagada)return{t:'Festival aceso',f:()=>I.dica('Todas as lanternas acesas. Amanhã, às 16h, tem mais',4)};
     if(dist(p,apagada.x,apagada.z)<2.4)return{t:'Acender a lanterna do festival',f:()=>{
@@ -389,7 +411,10 @@ export function criarExpansao(scene,k){
     if(e.p.subtract(alvo).length()<.5){e.estado=e.acordado?'ronda':'dorme';e.t=1.4}}
    else if(e.estado==='ronda'){const a=e.tique*1.5*e.dir;
     alvo.set(poste.x+Math.sin(a)*3.4,poste.topo.y+1.1+Math.sin(e.tique*2.3)*.5,poste.z+Math.cos(a)*3.4);
-    if(e.t<=0&&d<20){e.estado=Math.random()<.55?'bote':'tiro';e.t=e.estado==='bote'?1.1:.7}}
+    if(e.t<=0&&d<20){e.estado='arma';e.proximo=Math.random()<.55?'bote':'tiro';e.t=.55;som.tocar?.('arremesso',.22,2.2);X.explodir(e.centro(),26,new B.Color4(1,.8,.3,1),.7)}}
+   else if(e.estado==='arma'){alvo.copyFrom(e.p).addInPlaceFromFloats(0,.35,0);
+    corpo.scaling.setAll(1.18+Math.sin(e.tique*30)*.07);
+    if(e.t<=0){corpo.scaling.setAll(1);e.estado=e.proximo||'bote';e.t=e.estado==='bote'?1.1:.7}}
    else if(e.estado==='tiro'){alvo.set(poste.x,poste.topo.y+1.6,poste.z);
     if(e.t<=0){const b=H.disparar(e.p.clone(),q.clone().add(new V(0,1.15,0)),'sombra',11);
      if(b){b.dano=9;b.autor=e}som.tocar('arremesso',.3,1.3);e.estado='ronda';e.t=1.8+Math.random()*1.4}}
@@ -432,6 +457,7 @@ export function criarExpansao(scene,k){
   const pertoBairro=!Ex.dentroFlag&&Math.hypot(cam.x-CENTRO.x,cam.z-CENTRO.z)<150&&cam.y<90;
   const noBairroNovo=!Ex.dentroFlag&&p.z>104;M.ocultar=noBairroNovo?new Set(['borda_n','fundo']):null;M.semRecorte=noBairroNovo;
   for(const m of bairro)m.setEnabled(pertoBairro);
+  for(const p of PREDIOS)if(donos[p.id])donos[p.id].visivel=Ex.dentroFlag&&Ex.dentroId===p.id;
   if(Ex.dentroFlag)return;
   FRAGMENTOS.forEach((f,i)=>{const m=fragMeshes[i];if(!m)return;
    const ve=pertoBairro&&!Ex.fragmentos.includes(f.id)&&(!f.noite||Re.noite());
@@ -446,13 +472,15 @@ export function criarExpansao(scene,k){
   else barco.position.set(-39,.12,132);
   const ev=eventoDe();
   if(ev!==eventoAtual){eventoAtual=ev;show=null;
-   if(ev){if(ev.id==='show')porMultidao(20,161,7,{x:20,z:170});
-    else if(ev.id==='feira')porMultidao(CENTRO.x,CENTRO.z-13,9,{x:CENTRO.x,z:CENTRO.z-13});
+   if(ev){if(ev.id==='show')porMultidao(20,161,estreia()?10:7,{x:20,z:170});
+    else if(ev.id==='piquenique')porMultidao(-31.5,140,7,{x:-31.5,z:140});
+    else if(ev.id==='feira')porMultidao(CENTRO.x,CENTRO.z-13,feiraGrande()?14:9,{x:CENTRO.x,z:CENTRO.z-13});
     else porMultidao(CENTRO.x,CENTRO.z,14,{x:CENTRO.x,z:CENTRO.z});
     if(dist(p,CENTRO.x,CENTRO.z)<70&&avisoEvento!==ev.id+Re.dia){avisoEvento=ev.id+Re.dia;
      I.dica('Começou: '+ev.nome+' na Praça Grande',6);som.brilho([523,659,784,1047],.04)}}
    else tirarMultidao()}
-  if(ev&&pertoBairro)for(const q of multidao){q.m.position.set(q.x,Math.abs(Math.sin(t*3.2+q.fase))*.14,q.z);q.m.rotation.y=q.ry+Math.sin(t*1.4+q.fase)*.18}
+  for(const p of PREDIOS)if(donos[p.id])donos[p.id].visivel=Ex.dentroFlag&&Ex.dentroId===p.id;
+  if(ev&&pertoBairro)for(const q of multidao){q.e.m.giro=q.ry+Math.sin(t*1.4+q.fase)*.18}
   if(show){show.t+=dt;if(show.t>show.alvo+.55){show.t=0;show.alvo=1.1+Math.random()*.9;I.dica('A nota passou. Prepare a próxima palma…',2.5)}
    else if(Math.abs(show.t-show.alvo)<.12&&!show.brilhou){show.brilhou=true;X.explodir(new V(20,4.2,168),50,OURO,1)}
    if(show.t<.2)show.brilhou=false}
@@ -462,5 +490,5 @@ export function criarExpansao(scene,k){
    if(runas.t<.2)runas.brilhou=false}
  };
  Ex.testar={PREDIOS,CENTRO,RAIO,EVENTOS,eventoDe,LANT,BARRACAS,entrar,sair,postesPraca,
-  bairro,interiores,criaturas,FRAGMENTOS,salaOculta,barco:()=>barco,passeio:()=>passeio,multidao:()=>multidao.filter(q=>q.m.visible).length};
+  bairro,interiores,criaturas,FRAGMENTOS,salaOculta,barco:()=>barco,passeio:()=>passeio,multidao:()=>multidao.filter(q=>q.e.visivel).length,donos:()=>donos};
  return Ex}

@@ -2,7 +2,7 @@
 import {MOD} from './itens.js';import * as B from './bab.js';import {FIXO} from './fisica.js';import {mirarOsso} from './personagem.js';const V=B.Vector3,Q=B.Quaternion;const suave=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const CORES={1:new B.Color3(.18,.62,1),2:new B.Color3(.2,1,.55),3:new B.Color3(.62,.34,1)};
 export function criarTelecinese(scene,mundo,F,P,C,X,som,avisar){
- const T={alvo:null,preso:null,nivel:1,encaixadas:0,completo:false,braco:0};const capas=new Map(),magicos=new Map();let dist=3.2,procura=0,tempo=0,brilho=0,ocupado=null;const alcance=()=>(T.nivel>1?17:11)+MOD.alcance;
+ const T={alvo:null,preso:null,nivel:1,encaixadas:0,completo:false,braco:0};T.dadosEnigma=()=>({encaixadas:T.encaixadas,completo:T.completo});const capas=new Map(),magicos=new Map();let dist=3.2,procura=0,tempo=0,brilho=0,ocupado=null;const alcance=()=>(T.nivel>1?17:11)+MOD.alcance;
  // cópia luminosa da peça apontada: troca a instância comum por uma com material mágico
  const mag=m=>{if(!magicos.has(m)){const c=m.clone(m.name+'_magico');c.metadata={...m.metadata,magico:true,molhado:false};magicos.set(m,c)}return magicos.get(m)};
  const capa=nome=>{if(!capas.has(nome)){const no=new B.TransformNode('capa_'+nome,scene);const ms=mundo.fontes.get(nome).map(f=>{const c=f.clone('capa_'+nome);c.isVisible=true;c.material=mag(f.material);c.parent=no;c.receiveShadows=true;return c});no.setEnabled(false);capas.set(nome,{no,ms})}return capas.get(nome)};
@@ -26,6 +26,13 @@ export function criarTelecinese(scene,mundo,F,P,C,X,som,avisar){
  // enigma
  for(const p of mundo.pedestais){p.farol=X.farol(CORES[p.runa],4.5);p.farol.position.copyFrom(p.encaixe);p.farol.position.y+=p.farol.meia-.02}
  for(const o of mundo.soltos)if(o.runa){o.farol=X.farol(CORES[o.runa],9)}
+ T.restaurarEnigma=d=>{if(!d)return;const n=Math.min(3,d.encaixadas|0);let feitas=0;
+  for(const p of mundo.pedestais){if(feitas>=n)break;const o=mundo.soltos.find(x=>x.runa===p.runa&&!x.fixa);if(!o)continue;
+   o.fixa=true;p.pedra=o;o.corpo?.dispose();o.no.position.copyFrom(p.encaixe).addInPlaceFromFloats(0,o.o.apoio,0);
+   firmar(o.no,o.o.caixa,{p:p.encaixe.add(new V(0,o.o.apoio,0)),q:Q.RotationYawPitchRoll(mundo.dados.pedestais[0].ry,0,0)});
+   p.farol?.forca(.18);feitas++}
+  T.encaixadas=feitas;if(d.completo||feitas>=3){T.completo=true;T.nivel=2;
+   for(const b of mundo.arco){b.corpo?.dispose();b.corpo=null;if(b.montada){b.no.position.copyFrom(b.montada.p);b.no.rotationQuaternion.copyFrom(b.montada.q);b.pronto=true;firmar(b.no,b.caixa,b.montada)}}}}
  const veu=X.veu();{const g=Q.RotationYawPitchRoll(mundo.dados.arco.ry,0,0);veu.rotationQuaternion=g;veu.position=V.FromArray(mundo.dados.arco.p).add(new V(0,1.95,0))}let montagem=null,passagem=0;
  function encaixar(o,p){livrar();o.fixa=true;p.pedra=o;o.corpo.dispose();ocupado={o,p,t:0,de:centro(o).clone(),q:(o.no.rotationQuaternion||Q.Identity()).clone(),fim:p.encaixe.add(new V(0,o.o.apoio,0)),qf:Q.RotationYawPitchRoll(mundo.dados.pedestais[0].ry,0,0)}}
  // depois que a peça chega ao lugar, vira parte sólida do cenário

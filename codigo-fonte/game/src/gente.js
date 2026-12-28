@@ -12,9 +12,12 @@ export async function criarGente(scene,G,arquivo){await baixar([arquivo]);const 
   x.numBoneInfluencers=4;x.skeleton=sk;x.material=mat;x.parent=no;x.isPickable=false;x.receiveShadows=true;x.hasVertexAlpha=false;x.sideOrientation=x.overrideMaterialSideOrientation=B.Material.CounterClockWiseSideOrientation;x.doNotSyncBoundingInfo=false;x.setBoundingInfo(new B.BoundingInfo(new V(-.75,-.05,-.75),new V(.75,1.95,.75)));return x};
  const N={todos:[],por:{},J};
  const ler=(g,quadro,q,p)=>{const n=g.n,f0=Math.floor(quadro),t=quadro-f0,a=f0%n,b=(f0+1)%n,qo=g.q>>1,po=g.p>>1;for(let i=0;i<NQ;i++){const u=qo+(i*n+a)*4,w=qo+(i*n+b)*4,k=i*4;for(let c=0;c<4;c++)q[k+c]=inteiros[u+c]+(inteiros[w+c]-inteiros[u+c])*t}for(let c=0;c<3;c++)p[c]=(inteiros[po+a*3+c]*(1-t)+inteiros[po+b*3+c]*t)/8192};
- for(const[id,d]of Object.entries(J.gente)){const no=new B.TransformNode('morador_'+id,scene),sk=new B.Skeleton('ossos_'+id,'ossos_'+id,scene);for(let i=0;i<NO;i++)new B.Bone(J.ossos[i],sk,J.pais[i]<0?null:sk.bones[J.pais[i]],B.Matrix.Identity());
+ const criarUm=(id,d,tint)=>{const no=new B.TransformNode('morador_'+id,scene),sk=new B.Skeleton('ossos_'+id,'ossos_'+id,scene);for(let i=0;i<NO;i++)new B.Bone(J.ossos[i],sk,J.pais[i]<0?null:sk.bones[J.pais[i]],B.Matrix.Identity());
   const mt=new Float32Array(16*(NO+1));for(let i=0;i<=NO;i++)mt[i*16]=mt[i*16+5]=mt[i*16+10]=mt[i*16+15]=1;sk.needInitialSkinMatrix=false;sk._computeTransformMatrices=alvo=>alvo.set(mt);sk.useTextureToStoreBoneMatrices=true;
-  const niveis=d.niveis.map((n,l)=>[montar(`${id}_corpo${l}`,n.corpo,mats.corpo,sk,no),montar(`${id}_cabelo${l}`,n.cabelo,mats.cabelo,sk,no)]);
+  let mc=mats.corpo,mh=mats.cabelo;
+  if(tint){mc=mats.corpo.clone(id+'_corpo_mat');mc.diffuseColor=new B.Color3(tint[0],tint[1],tint[2]);
+   mh=mats.cabelo.clone(id+'_cabelo_mat');mh.diffuseColor=new B.Color3(tint[3]??1,tint[4]??1,tint[5]??1)}
+  const niveis=d.niveis.map((n,l)=>[montar(`${id}_corpo${l}`,n.corpo,mc,sk,no),montar(`${id}_cabelo${l}`,n.cabelo,mh,sk,no)]);
   const j=Float32Array.from(d.j),k=j[osso.thigh_l*3+1]/J.coxa;const m={id,no,sk,niveis,nivel:-1,giro:0,p:no.position,gesto:'Idle',t:Math.random()*4,ritmo:1,antes:null,ta:0,mistura:1,tempo:.3,olhar:null,yaw:0,pit:0,falando:0,boca:0,pisca:0,prox:1+Math.random()*3,visivel:false,conta:Math.random()*4|0,altura:j[osso.head*3+1]};
   const qa=new Float32Array(NQ*4),qb=new Float32Array(NQ*4),pa=new Float32Array(3),pb=new Float32Array(3),wq=new Float32Array(NO*4),wp=new Float32Array(NO*3);
   // troca de gesto com passagem suave
@@ -38,7 +41,11 @@ export async function criarGente(scene,G,arquivo){await baixar([arquivo]);const 
   m.detalhe=l=>{if(l===m.nivel)return;m.nivel=l;m.visivel=l>=0;no.setEnabled(l>=0);niveis.forEach((ms,i)=>ms.forEach(x=>x.setEnabled(i===l)))};
   // osso no mundo: para prender livro, vassoura e luzes na mão
   m.osso=(n,q)=>{const i=osso[n]*3,s=Math.sin(m.giro),c=Math.cos(m.giro),x=wp[i],y=wp[i+1],z=wp[i+2];return q.copyFromFloats(m.p.x+c*x+s*z,m.p.y+y,m.p.z-s*x+c*z)};
-  no.rotationQuaternion=null;m.assentar=()=>{no.rotation.y=m.giro};m.posar(.01);m.detalhe(1);m.detalhe(-1);N.todos.push(m);N.por[id]=m}
+  no.rotationQuaternion=null;m.assentar=()=>{no.rotation.y=m.giro};m.posar(.01);m.detalhe(1);m.detalhe(-1);return m};
+ for(const[id,d]of Object.entries(J.gente)){const m=criarUm(id,d);N.todos.push(m);N.por[id]=m}
+ // personagem novo no MESMO padrão dos moradores originais: mesma malha com
+ // ossos, rosto, cabelo, roupa e gestos de um morador-base, com variação de cor.
+ N.clonar=(base,id,tint)=>{const d=J.gente[base];if(!d)return null;return criarUm(id,d,tint)};
  // compila tudo antes de alguém aparecer, para o jogo não travar
  N.aquecer=async()=>{const m=N.todos[0],e=[];for(const ms of m.niveis)for(const x of ms)e.push(x.material.forceCompilationAsync(x).catch(()=>{}));await Promise.all(e)};
  N.dispor=()=>{const l=[];for(const m of N.todos)if(m.nivel>=0)l.push(...m.niveis[m.nivel]);return l};
