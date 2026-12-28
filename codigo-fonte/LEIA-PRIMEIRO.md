@@ -65,17 +65,35 @@ Três consertos pedidos por ele depois de jogar a Entrega 7:
 
 | Conserto | Onde | Teste |
 |---|---|---|
-| Morador não trava: segue a rotina depois da conversa, entra na própria loja depois de um pedido e sai de novo. Ninguém fica parado mais de 30 segundos à toa | `moradores.js`, `rotas.js`, `conversa.js` | `travados` (`CENA=livre`, `conversa`, `estorvo`, `feira`, `fila` ou `pedido`) |
+| Morador não trava: segue a rotina depois da conversa, entra na própria loja depois de um pedido e sai de novo. Ninguém fica parado à toa: só passa mais tempo no lugar quem está sentado ou conversando com um vizinho | `moradores.js`, `rotas.js`, `conversa.js` | `travados` (`CENA=livre`, `conversa`, `estorvo`, `feira`, `fila` ou `pedido`) |
 | Mapa grande: abre ao tocar no mapa do canto (M no teclado), amplia com dois dedos, mostra lugares, moradores e desafios, e marca um caminho. Vale também no bosque | `atlas.js` | `atlas` |
 | Magias em um botão só, no canto. O botão Magias, acima dele, troca entre as aprendidas. Magia, corrida e voo só valem num toque parado: passar o dedo por cima gira a câmera | `magias.js`, `controles.js` (`data-toque`) | `atlas`, `toque`, `node tools/testa_hud.mjs` |
 
+### Entrega 7.2, café do Otávio: pronta
+
+O Café Meia-Lua, na Rua do Arco, abre pela porta. Lá dentro o Otávio fica no balcão, cumprimenta e serve, e até dois moradores sentam às mesas. Teste: roteiro `cafe` (`FOTOS=1` grava as fotos).
+
+| Item | Preço | Efeito |
+|---|---|---|
+| Café da casa | R$ 6 | enche a vida e dá mais 25 de vida nas lutas por 10 minutos |
+| Espresso duplo | R$ 9 | chamas e raio recarregam 25% mais rápido por 5 minutos |
+| Bolo de canela | R$ 8 | recupera 2 de vida por segundo nas lutas por 10 minutos |
+| Café para viagem | R$ 12 | vai para a mochila e devolve 60 de vida no meio da luta |
+
+- **Preços:** o desconto da reputação vale aqui também. Café para viagem e chá dividem o limite de três por luta.
+- **Regras e efeitos:** em `itens.js` (`CAFES`) e `loja.js` (`A.servir`). O salão e o balcão ficam em `salas.js`.
+- **Guardado:** o que foi comprado e os efeitos em andamento voltam ao reabrir. O progresso da Entrega 7 abre normalmente.
+- **Moradores:** depois de uma conversa, o morador não puxa papo com o vizinho ao lado; ele sai dali. Era o que ainda segurava alguns por até 36 segundos. Com o mago parado na frente, ele dá a volta em uns 2 segundos, e na calçada estreita passa espremido em até 6. Quem vê o mago voar e depois pousar no telhado agora lembra das duas coisas.
+
+**Como abrir outro estabelecimento:** modele o salão em `tools/interior/<nome>.mjs` com as peças de `salao.mjs`, copie o caminho do `cafe` em `luz.mjs` e `empacotar.mjs`, e chame `criarSala(...)` com um X livre (1540, 1580 e assim por diante). `criarCafe` é o modelo de porta, balcão, falas e morador hospedado.
+
 ### Falta, nesta ordem
 
-Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio, melhoria de imagem, bosque vivo e, depois, o editor de personagem.
+Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem, bosque vivo e, depois, o editor de personagem.
 
-#### 1. Café do Otávio, e depois as outras lojas
+#### 1. As outras lojas por dentro
 
-Pedido dele: entrar nos estabelecimentos, "sejam jogáveis". O primeiro é o Café Meia-Lua, do Otávio: entrar pela porta e comprar café, que recupera vida. As outras lojas também fazem parte do pedido; propor a ele como encaixar.
+Pedido dele: entrar nos estabelecimentos, "sejam jogáveis". O café foi o primeiro. As outras lojas fazem parte do pedido, e o encaixe na ordem está proposto a ele: uma ou duas por entrega, cada uma com algo de verdade para comprar ou fazer. Dono de cada uma: `CASA` em `moradores.js`.
 
 #### 2. Melhoria de imagem
 
@@ -162,6 +180,8 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `dirigir`, `entregas`, `carona` | carro, os oito serviços, dinheiro e progresso |
 | `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
 | `loja`, `peso_loja` | compras, mochila, efeito dos amuletos e poções, progresso guardado e peso da loja |
+| `cafe` | café do Otávio: entrada, paredes, compras, efeitos, luta, progresso guardado e saída |
+| `volta` | tempo que cada morador leva para contornar o mago parado na frente dele |
 | `mata`, `mata_muros`, `mata_salvo` | história completa da floresta, paredes e bordas, e progresso reaberto (`SALVO=tools/roteiros/salvo_floresta.json`) |
 | `moradores`, `reacoes`, `pedidos` | rotina, reações, pedidos, reputação e desconto |
 | `praca`, `desafios` | relógio, sino, feirinha, pombos, gato e os três desafios da cidade |
@@ -185,6 +205,7 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `game/src/magias.js`, `telecinese.js`, `chamas.js`, `centelhas.js`, `efeitos.js` | botão e troca de magia, e as magias |
 | `game/src/interior.js`, `biblioteca.js` | biblioteca por dentro e a história dela |
 | `game/src/interior_loja.js`, `loja.js`, `itens.js`, `roupas.js` | loja por dentro, compras, mochila, amuletos, poções e cores da roupa |
+| `game/src/salas.js` | estabelecimentos pequenos por dentro: salão, porta, balcão e o café do Otávio |
 | `game/src/moradores.js`, `gente.js`, `rotas.js`, `passeio.js` | moradores: rotina, corpos, caminhos |
 | `game/src/falas.js`, `pedidos.js`, `conversa.js` | falas, pedidos e painel de conversa |
 | `game/src/relogio.js`, `praca.js`, `bichos.js`, `desafios.js`, `feitos.js` | relógio, eventos de rua, gato e pombos, desafios e memória do que o jogador fez |
@@ -195,7 +216,7 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `game/src/controles.js`, `camera.js`, `interface.js`, `audio.js` | entrada, câmera, telas e som |
 | `game/index.html`, `game/estilo.css` | botões e menus |
 | `tools/rua/` | modelagem da cidade por código |
-| `tools/interior/` | biblioteca, loja e Sentinela, feitas por código, e a luz dos interiores. Vem dentro de `arte/geradores-de-arte.zip` |
+| `tools/interior/` | biblioteca, loja, café e Sentinela, feitos por código, e a luz dos interiores. Vem dentro de `arte/geradores-de-arte.zip` |
 | `tools/gente/` | receitas, gestos e geradores dos moradores, dentro de `arte/geradores-de-arte.zip` |
 | `tools/floresta/` | texturas, árvores, terreno e luz da floresta, dentro de `arte/geradores-de-arte.zip` |
 | `tools/mundo/gerar.mjs` | objetos soltos, luzes, limites do mapa e nascimento |
@@ -247,6 +268,16 @@ node tools/pacote/empacotar.mjs
 ```
 
 A loja fica a 2000 m da cidade, também no eixo X.
+
+### Mudou o café por dentro
+
+```
+node tools/interior/cafe.mjs
+node tools/interior/luz.mjs 256 cafe
+node tools/pacote/empacotar.mjs
+```
+
+O café fica a 1500 m da cidade, no eixo X.
 
 ### Mudou a floresta
 

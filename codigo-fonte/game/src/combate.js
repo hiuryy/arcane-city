@@ -27,6 +27,7 @@ export function criarCombate(scene,N,B2,k){const{P,C,H,I,X,W,som,A:L_}=k;const K
  // sair da luta: nas sombras, levanta voo; contra o Guardião, desiste
  K.encerrar=()=>{if(!K.ativo)return;if(K.chefe){K.chefe.dormir();largar();return}largar();for(const e of K.inimigos)e.esquecer?.();P.voar(true)};
  const cair=()=>{K.fase='derrota';K.tFase=0;K.defender(false);som.brilho([392,311,233],.05)};
+ K.encher=()=>{if(K.ativo)return;K.max=100+MOD.vida;K.vida=K.max};
  K.zerar=()=>{largar();K.vida=K.max;H.apagar();for(const e of K.inimigos)e.renascer()};
  K.entrada=ent=>{if(!K.ativo)return;const e=K.alvo;ent.segurar=false;if(ent.saltar&&K.fase==='luta')K.esquivar(ent.x,ent.z);ent.saltar=false;const f=K.fase!=='luta'?0:A.g?.3:defende?.42:dor>.4?.3:1;if(f<1)ent.correr=false;ent.x*=f;ent.z*=f;const perto=e&&plano(eu(),e.p)<(K.chefe?30:11);ent.olhar=perto&&!(ent.correr&&!A.g)?para(eu(),e.p):A.g?P.giro:null;ent.carga=!fuga&&!ent.correr};
  const mago={dono:'mago',vivo:()=>K.ativo&&K.fase==='luta'&&K.vida>0&&intocavel<=0,centro:peitoMago,raio:.42,meia:1,rebate:(q,b)=>{if(!(defende&&defT<.36))return false;som.espada('aparar');X.explodir(q,90,OURO,1.6);parada=.07;const e=b.autor?.vivo()?b.autor:escolher();if(!e)return false;H.rebater(b,e.centro(),'mago');return true},atingir:(q,b)=>ferir(b.dano||9,q.subtract(b.v.normalizeToNew()),false)};H.alvos.push(mago);
