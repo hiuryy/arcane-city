@@ -105,7 +105,7 @@ finalColor.rgb=atmAplicar(min(finalColor.rgb,vec3(40.)),vPositionW,vEyePosition.
 let registrado=false;
 
 B.Effect.ShadersStore.ceuVertexShader='precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 vD;void main(){vD=position;vec4 p=worldViewProjection*vec4(position,1.);gl_Position=p.xyww;}';
-B.Effect.ShadersStore.ceuFragmentShader='precision highp float;varying vec3 vD;uniform sampler2D mapa;uniform vec3 sol;uniform vec3 nevoa;uniform vec3 nevoaSol;void main(){vec3 d=normalize(vD);float az=atan(d.x,d.z)/6.2831853;float el=asin(clamp(d.y,0.,1.))/1.5707963;vec3 a=textureLod(mapa,vec2(fract(az),1.-max(el,.002)),0.).rgb;vec3 c=a*a*6.;float s=max(dot(d,sol),0.);c+=vec3(9.,6.,3.)*smoothstep(.9993,.9998,s)+vec3(1.6,.9,.36)*pow(s,90.)*.5;vec3 n=mix(mix(nevoa,vec3(1.05,1.,1.05),.45),nevoaSol,.10*s+.38*pow(s,8.)+.34*pow(s,40.));float f=exp(-max(d.y,0.)*13.)*.8;gl_FragColor=vec4(mix(c,n,f),1.);}';
+B.Effect.ShadersStore.ceuFragmentShader='precision highp float;varying vec3 vD;uniform sampler2D mapa;uniform vec3 sol;uniform vec3 nevoa;uniform vec3 nevoaSol;uniform float noite;void main(){vec3 d=normalize(vD);float az=atan(d.x,d.z)/6.2831853;float el=asin(clamp(d.y,0.,1.))/1.5707963;vec3 a=textureLod(mapa,vec2(fract(az),1.-max(el,.002)),0.).rgb;vec3 c=a*a*6.;float s=max(dot(d,sol),0.);c+=vec3(9.,6.,3.)*smoothstep(.9993,.9998,s)+vec3(1.6,.9,.36)*pow(s,90.)*.5;vec3 n=mix(mix(nevoa,vec3(1.05,1.,1.05),.45),nevoaSol,.10*s+.38*pow(s,8.)+.34*pow(s,40.));float f=exp(-max(d.y,0.)*13.)*.8;vec3 cor=mix(c,n,f);float est=fract(sin(dot(floor(d.xz/max(.12,1.-d.y)*90.),vec2(12.9898,78.233)))*43758.5453);cor=mix(cor,vec3(.03,.05,.16)+vec3(step(.997,est)*smoothstep(.08,.4,d.y)*.8),noite*.92);gl_FragColor=vec4(cor,1.);}';
 
 export async function criarGraficos(engine,scene,opc={}){
  if(!registrado){B.RegisterMaterialPlugin('Atmosfera',m=>m instanceof B.PBRMaterial||m instanceof B.PBRMetallicRoughnessMaterial?new Atmosfera(m):null);registrado=true}
@@ -114,7 +114,7 @@ export async function criarGraficos(engine,scene,opc={}){
  // céu
  const mapa=await recurso('ceu.webp').textura(scene,{srgb:false});mapa.wrapU=1;mapa.wrapV=0;
  const domo=B.CreateSphere('ceu',{diameter:2,segments:24,sideOrientation:B.Mesh.BACKSIDE},scene);domo.scaling.setAll(500);domo.infiniteDistance=true;domo.isPickable=false;domo.applyFog=false;
- const mc=new B.ShaderMaterial('ceu',scene,'ceu',{attributes:['position'],uniforms:['worldViewProjection','sol','nevoa','nevoaSol'],samplers:['mapa']});mc.setTexture('mapa',mapa);mc.setVector3('sol',SOL);mc.setColor3('nevoa',clima.nevoa);mc.setColor3('nevoaSol',clima.nevoaSol);mc.backFaceCulling=false;mc.disableDepthWrite=true;domo.material=mc;domo.renderingGroupId=0;domo.alphaIndex=-1;
+ const mc=new B.ShaderMaterial('ceu',scene,'ceu',{attributes:['position'],uniforms:['worldViewProjection','sol','nevoa','nevoaSol','noite'],samplers:['mapa']});mc.setTexture('mapa',mapa);mc.setVector3('sol',SOL);mc.setColor3('nevoa',clima.nevoa);mc.setColor3('nevoaSol',clima.nevoaSol);mc.setFloat('noite',0);mc.backFaceCulling=false;mc.disableDepthWrite=true;domo.material=mc;domo.renderingGroupId=0;domo.alphaIndex=-1;
  // sol e sombras
  const sol=new B.DirectionalLight('sol',SOL.scale(-1),scene);sol.position=SOL.scale(80);sol.diffuse=clima.sol;sol.specular=clima.sol;sol.intensity=clima.forcaSol;sol.autoCalcShadowZBounds=false;sol.shadowMinZ=1;sol.shadowMaxZ=200;
  // reflexos do ambiente: harmônicos só do céu (a oclusão vem da luz pré-calculada)

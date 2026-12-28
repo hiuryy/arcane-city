@@ -23,11 +23,17 @@ export function criarCasa(scene,S,k){const{P,C,T,X,G,M,R,I,E,som,W,D,A,Re}=k,U={
  // ---------- o que dá para fazer ----------
  const ate=(p,q,r)=>Math.hypot(p.x-X0-q[0],p.z-q[2])<r;
  U.arrumarVisual=()=>{if(!S.dentro||ocupado)return;P.voar(false,true);P.ir({x:X0+e.mago[0],y:.02,z:e.mago[2]},Math.PI);P.noChao=true;k.editor({abas:['cabelo','barba','sobrancelha','marcas'],titulo:'Espelho'})};
- U.dormir=()=>{if(!S.dentro||ocupado)return;if(W.ativo){I.dica('Termine o serviço antes de dormir',4);return}k.descansar(()=>{A.servir('sono');U.mudou?.()})};
+ U.dormir=()=>{if(!S.dentro||ocupado)return;if(W.ativo){I.dica('Termine o serviço antes de dormir',4);return}
+  const dormir=h=>k.descansar(()=>{A.servir('sono');U.mudou?.();
+   I.dica(h>=19?'Você acordou à noite. As mariposas de poste estão acordadas':h===7?'Bom dia! Um novo dia no bairro':'Você descansou até às '+h+'h',6)},h);
+  if(k.O?.cena&&!k.O.aberta)k.O.cena({quem:'Sua cama',oficio:'dormir até quando?',
+   paginas:['A cama está macia e a casa, quieta. Até quando você quer dormir?'],
+   opcoes:[['Até amanhã cedo, às 7h',7],['Até às 10h',10],['Até o fim da tarde, às 16h',16],['Até a noite, às 20h',20]],
+   fim:h=>dormir(h||7)});else dormir(7)};
  U.cha=()=>{if(serve>0||!S.dentro)return;serve=4.6;som.vapor?.()};
  U.trofeus=()=>{const q=U.tem(),n=arrumar(),f=TROFEUS.filter(([id])=>!q[id]);I.dica(f.length?`${n} de ${TROFEUS.length} troféus. Próximo: ${f[0][2]}`:'Todos os troféus são seus. O bairro inteiro sabe seu nome',7)};
  U.contexto=()=>{if(A.aberta||ocupado||D.atual)return null;const p=P.corpo.position;if(!S.dentro)return!k.dentro()&&!P.voando&&p.y<1.6&&Math.hypot(p.x-porta[0],p.z-porta[1])<1.5?{t:'Entrar em casa',f:U.entrar}:null;
-  if(p.z<S.saida+.75&&Math.abs(p.x-X0)<1.4&&p.y<1)return{t:'Sair para a rua',f:U.sair};if(ate(p,e.mago,1.25))return{t:'Mudar cabelo e barba',f:U.arrumarVisual};if(ate(p,d.roupeiro,1.15))return{t:'Trocar de roupa',f:U.abrir};if(ate(p,d.cama.p,1.2))return{t:'Dormir até amanhã',f:U.dormir};if(ate(p,d.fogao,1.05)&&serve<=0)return{t:'Fazer um chá',f:U.cha};if(ate(p,d.mesa,1.35)&&U.carta)return{t:'Ler a carta',f:()=>U.carta?.()};if(p.z>3.6&&p.z<5.4&&p.x-X0>1.3)return{t:'Ver os troféus',f:U.trofeus};return null};
+  if(p.z<S.saida+.75&&Math.abs(p.x-X0)<1.4&&p.y<1)return{t:'Sair para a rua',f:U.sair};if(ate(p,e.mago,1.25))return{t:'Mudar cabelo e barba',f:U.arrumarVisual};if(ate(p,d.roupeiro,1.15))return{t:'Trocar de roupa',f:U.abrir};if(ate(p,d.cama.p,1.2))return{t:'Dormir…',f:U.dormir};if(ate(p,d.fogao,1.05)&&serve<=0)return{t:'Fazer um chá',f:U.cha};if(ate(p,d.mesa,1.35)&&U.carta)return{t:'Ler a carta',f:()=>U.carta?.()};if(p.z>3.6&&p.z<5.4&&p.x-X0>1.3)return{t:'Ver os troféus',f:U.trofeus};return null};
  // ---------- guarda-roupa: só o que já é do mago ----------
  const minhas=p=>p.op.filter(o=>!o.preco||A.roupas.has(p.id+'.'+o.id));
  U.abrir=()=>{if(!S.dentro||A.aberta)return;if(T.preso)T.soltar();P.voar(false,true);A.aberta='roupeiro';aberta=true;E.ativo=false;E.limpar();I.usar('');I.dica('');I.comprando(true);som.tocar('confirma',.3,1);const r=d.roupeiro;P.ir({x:X0+r[0],y:.02,z:r[2]},Math.PI/2);C.vitrine={olho:new V(X0+r[0]+3.35,1.62,r[2]-1.35),alvo:new V(X0+r[0],1.2,r[2]-1.35)};veste={...A.veste};montar()};
