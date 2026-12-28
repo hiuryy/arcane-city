@@ -40,6 +40,10 @@ Média e, se der, em Alta, nas vistas marcadas com ★. FPS de teste automatizad
 ## Minutos 17–20 · fechar e reabrir
 13. Guarde o progresso, feche o jogo e reabra: dinheiro, roupas, fragmentos,
     lanternas e hora têm de voltar como estavam.
-14. Anote: FPS mínimo em Média/Alta, qualquer travadinha de toque ou
+14. Qualidade de imagem (Entrega 17): em Ajustes, compare **Nítida**
+    (padrão), **Equilibrada** e **Desempenho** na mesma vista da Rua do
+    Arco e da Praça Grande. Anote FPS e nitidez de cada uma, e se algum
+    contorno claro aparece em volta de telhados, placas ou postes.
+15. Anote: FPS mínimo em Média/Alta, qualquer travadinha de toque ou
     rolagem, prédio sem interior, função que não respondeu e o que achou
     da Praça Grande e da noite.
