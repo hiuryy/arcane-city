@@ -190,9 +190,65 @@ Pedido do dono em 28/12/2026, depois de jogar a Entrega 10: pouca roupa, cabelo 
 - **Testes:** roteiro novo `variedade` (contagens, regra de rolagem no CSS, provar/comprar conjunto, abas depois do forro, save da 10 e da 11, cabelos/barbas novos no boneco, mochila), mais `loja` e `editor` (`EDITOR=1`) atualizados. Retratos: `retratos` em duas metades e `python3 tools/hero/retratos.py shots/ret` (agora junta quantos retratos houver).
 - **Peso:** nenhum pacote novo; o `editor.pac` só muda pelo `prontos.webp` maior. FPS no S23 Ultra não medido nesta entrega — conferir no aparelho, principalmente provador e editor.
 
+### Entrega 12, Praça Grande: pronta
+
+Pedido do dono em 28/12/2026: cidade maior, com bairro novo em volta de uma praça pública bem grande, prédios para entrar e eventos (show, feira e festival de magia). Tudo em `expansao.js`, feito em código e juntado em poucas malhas com cor por vértice, sem pacote novo.
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Bairro novo | Ao norte da Biblioteca, pela avenida do portão: Praça Grande (raio de 25 m) com fonte, bancos, árvores, postes e palco. Mapa do canto e mapa grande mostram o bairro | `expansao.js`, `mapa.js`, `atlas.js` |
+| Sete prédios que abrem | Teatro Lira, Mercado das Lanternas, Torre do Festival, Casa de Chá, Oficina das Rodas, Sebo e Floricultura. Cada um tem interior próprio, dono e algo de verdade para fazer (ensaio, compra, runas, chá, revisão, livro raro, buquê), uma vez por dia quando é prêmio | `expansao.js` (`PREDIOS`) |
+| Eventos com hora | Show às 10h (bater palma no ritmo, R$ 30), feira às 12h (seis barracas, preço de feira) e Festival de Magia às 16h (acender dez lanternas, R$ 55). Público presente durante o evento | `expansao.js` (`EVENTOS`) |
+| Progresso | Campo `expansao`: visita, prêmios do dia, eventos feitos e lanternas acesas. Progresso da Entrega 11 abre igual | `principal.js`, `expansao.js` |
+
+- **Como o bairro coube:** os quarteirões de borda do norte e as silhuetas de fundo somem quando o mago passa do portão (`M.ocultar` em `mundo.js`), e os colisores/telhados dessa faixa não são criados. Sem isso, a praça nascia dentro dos prédios de fundo. Ao voltar para a cidade antiga, tudo reaparece.
+- **Peso (Média, roteiro `praca_grande`):** vistas da praça entre 66 e 120 chamadas de desenho e 285–335 mil triângulos por quadro. FPS de headless não é FPS do celular.
+- **Testes:** roteiro novo `praca_grande` (chegada pela avenida, porta/interior/ação/saída dos sete prédios, show, feira, festival, save antigo e novo, peso das vistas novas, fotos conferidas).
+
+### Entrega 13, noite com criaturas nos postes: pronta
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Ciclo dia/noite jogável | O relógio não pula mais a noite: dia das 7h às 19h, noite das 19h às 7h, 24 minutos por dia inteiro. Céu escurece com estrelas, postes e janelas acendem, e o dia volta com as cores aprovadas. A treva da missão continua mandando quando está ativa | `relogio.js`, `expansao.js`, `graficos.js` |
+| Criaturas nos postes | Onze mariposas de poste (oito na Praça Grande e três nos postes antigos da missão) dormem nos lampiões e acordam à noite quando o mago chega perto. Rondam o poste, mergulham e atiram luz fria | `expansao.js` |
+| Luta com o combate existente | Golpe, Chamas, Raio, defesa e aparada valem contra as mariposas (`K.noite` em `combate.js`/`bosque.js`). Vencer paga R$ 16 em pó de luz; perder acorda na porta de casa, sem perder itens | `combate.js`, `expansao.js` |
+| Progresso | Hora da noite no save abre normalmente; criaturas vencidas ficam guardadas em `expansao` | `relogio.js`, `expansao.js` |
+
+- **Peso (Média, roteiro `noite`):** Praça Grande à noite 57 chamadas/274 mil triângulos; rua antiga à noite 257/578 mil; Praça do Relógio à noite 130/463 mil. FPS de headless não é FPS do celular.
+- **Testes:** roteiro novo `noite` (anoitecer sem pular, meia-noite, amanhecer jogando, save da noite e do dia, criatura acorda, luta engaja, vitória paga, peso e fotos conferidas).
+
+### Entrega 14, moradores à noite e dormir com escolha: pronta
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Moradores em casa | Às 19h os 14 moradores se recolhem: quem tem estabelecimento entra nele, os outros somem para casa. Ninguém fica na rua para conversar à noite; às 7h todos voltam à rotina | `moradores.js` (`recolherNoite`/`acordar`) |
+| Saudações por hora | Bom dia, boa tarde e boa noite conforme o relógio, inclusive na primeira conversa e nas falas de rua à noite | `conversa.js` (`saudar`) |
+| Dormir com escolha | Na cama de casa: dormir até às 7h, 10h, 16h ou 20h (acordar à noite, com as mariposas). Cochilo no mesmo dia não vira o dia; dormir para a manhã vira | `casa.js`, `praca.js`, `relogio.js` (`dormirAte`) |
+
+- **Testes:** roteiro novo `noite_moradores` (14 recolhidos, ninguém para conversar, saudações às 9h/15h/21h/3h, acordar de manhã, dormir até 7h/16h/20h, descansar da praça e escolha na cama até a noite, fotos conferidas).
+
+### Entrega 15, segredos e canal: pronta
+
+| Parte | O que faz | Onde |
+|---|---|---|
+| Canal | A oeste da Praça Grande: água, caminho de sirga, duas pontes, juncos, eclusa ao norte e barco com passeio de verdade pelo canal (R$ 14 uma vez por dia) | `expansao.js` |
+| Seis fragmentos | Canal, poste antigo (só à noite), fonte da Praça Grande, Teatro Lira, Sebo e Torre do Festival. Cada um conta um pedaço da página e o objetivo acompanha a conta | `expansao.js` (`FRAGMENTOS`) |
+| Página perdida e sala oculta | Com os seis fragmentos, a fonte abre a descida à sala oculta. Ler a página inteira paga R$ 200 e um pão dourado, uma vez só | `expansao.js` |
+| Progresso | Fragmentos e página ficam guardados em `expansao`; progresso antigo abre igual | `expansao.js` |
+
+- **Peso (Média, roteiro `segredos_canal`):** canal 31 chamadas/180 mil triângulos; do alto, 37/239 mil.
+- **Testes:** roteiro novo `segredos_canal` (ponte, fragmento do canal, passeio de barco pago, fonte, poste de dia/noite, três fragmentos de interior, sala oculta, página lida e paga, save, peso e fotos conferidas).
+
+### Entrega 16, roteiro de aprovação: pronta
+
+- Roteiro automatizado longo `aprovacao`, equivalente ao teste de 20 minutos: cidade antiga a pé, avenida e Praça Grande, show participado, três prédios que abrem, feira, festival, passeio de barco, noite com moradores em casa, luta com mariposa de poste, dormir e acordar, save voltando igual e peso das piores vistas.
+- Roteiro manual de 20 minutos para o S23 Ultra em `docs/TESTE-20-MINUTOS.md`, com o que observar: FPS em Média/Alta nas vistas marcadas, toque, rolagem da alfaiataria, eventos, canal, noite, luta, saudações e reabertura com o progresso guardado.
+- **Peso (Média, roteiro `aprovacao`):** arco 271 chamadas/672 mil triângulos de média (291/785 mil no máximo); Praça Grande 51/288 mil; Praça Grande do alto 54/311 mil; canal 31/187 mil. A pior vista continua sendo a cidade antiga, não o bairro novo. FPS de headless não é FPS do celular.
+- **Fica para depois, registrado:** escudo e evolução das magias (depois do desempenho em Alta), as outras lojas antigas por dentro e o desempenho em Alta. Nada disso foi prometido nesta entrega.
+
 ### Falta, nesta ordem
 
-Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem (feita), bosque vivo (feito), padaria e relojoaria (feitas), editor de personagem (feito), casa por dentro e missão completa (feitas). Em 28/12/2026 ele pediu e aprovou a Entrega 11 (rolagem e variedade, feita) e, como próximo passo, **mundo maior: ampliar a cidade com bairro novo, praça pública grande, prédios para entrar e eventos** (show, feira, festival de magia). Depois: noite com criaturas nos postes e moradores em casa, segredos e canal, escudo e evolução das magias, desempenho em Alta e o teste de aprovação de 20 minutos no S23 Ultra.
+Ordem e escopo definidos pelo dono do jogo em 27/12/2026, à noite: consertos (feitos), café do Otávio (feito), melhoria de imagem (feita), bosque vivo (feito), padaria e relojoaria (feitas), editor de personagem (feito), casa por dentro e missão completa (feitas). Em 28/12/2026 ele pediu e aprovou a Entrega 11 (rolagem e variedade, feita) e o **mundo maior** (Entrega 12, Praça Grande, feita). Noite com criaturas (13), moradores em casa (14) e segredos e canal (15) feitos. Depois: escudo e evolução das magias, outras lojas por dentro, desempenho em Alta e o teste de aprovação de 20 minutos no S23 Ultra.
 
 #### 1. As outras lojas por dentro
 
@@ -268,6 +324,11 @@ Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/
 | `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
 | `loja`, `peso_loja` | compras, mochila, efeito dos amuletos e poções, progresso guardado e peso da loja |
 | `variedade` | Entrega 11: rolagem das telas com lista, conjuntos por estilo, cabelos/barbas novos, save da 10 e da 11 |
+| `praca_grande` | Entrega 12: bairro novo, sete prédios que abrem, show/feira/festival, save e peso das vistas |
+| `noite` | Entrega 13: ciclo dia/noite, criaturas nos postes, luta, save da noite e peso |
+| `noite_moradores` | Entrega 14: moradores em casa, saudações por hora e dormir com escolha |
+| `segredos_canal` | Entrega 15: canal com barco, seis fragmentos, página perdida e sala oculta |
+| `aprovacao` | Entrega 16: percurso longo equivalente ao teste de 20 minutos, com peso das piores vistas |
 | `cafe` | café do Otávio: entrada, paredes, compras, efeitos, luta, progresso guardado e saída |
 | `padaria`, `relojoaria` | lojas da Celeste e do Anselmo: entrada, paredes, trabalho, compras, efeitos, progresso guardado e saída |
 | `casa` | casa do mago: porta, paredes, espelho, cama, troféus e progresso |
