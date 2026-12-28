@@ -2,12 +2,13 @@
 import {recurso} from './recursos.js';
 export function criarAudio(){let c=null,mestre,amb,ef,efGain,zum=null;const buf=new Map();let chi=null;const A={ligado:true,volume:.8};
  const ruido=()=>{const b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[d.length-2000+i]*(1-k)}return b};
- A.iniciar=async()=>{if(c){c.resume();return}const K=globalThis.AudioContext||globalThis.webkitAudioContext;if(!K)return;c=new K({latencyHint:'interactive'});A.ctx=c;mestre=c.createGain();mestre.gain.value=A.ligado?A.volume:0;const comp=c.createDynamicsCompressor();mestre.connect(comp).connect(c.destination);amb=c.createGain();amb.gain.value=0;amb.connect(mestre);ef=c.createGain();ef.connect(mestre);efGain=ef;amb.gain.linearRampToValueAtTime(1,c.currentTime+4);
+ A.iniciar=async()=>{if(c){await c.resume().catch(()=>{});return c.state==='running'}const K=globalThis.AudioContext||globalThis.webkitAudioContext;if(!K)return false;c=new K({latencyHint:'interactive'});A.ctx=c;mestre=c.createGain();mestre.gain.value=A.ligado?A.volume:0;const comp=c.createDynamicsCompressor();mestre.connect(comp).connect(c.destination);amb=c.createGain();amb.gain.value=0;amb.connect(mestre);ef=c.createGain();ef.connect(mestre);efGain=ef;amb.gain.linearRampToValueAtTime(1,c.currentTime+4);
   // vento
   const n=ruido();for(const[f,g,q,t]of[[320,.16,.6,.07],[900,.035,1.2,.11]]){const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const v=c.createGain();v.gain.value=g;const o=c.createOscillator(),og=c.createGain();o.frequency.value=t;og.gain.value=g*.55;o.connect(og).connect(v.gain);o.start();s.connect(b).connect(v).connect(amb);s.start()}
   // eco de rua para sino e magia
   const eco=c.createConvolver(),L=c.sampleRate*2.6|0,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.8)}eco.buffer=ir;const eg=c.createGain();eg.gain.value=.5;eco.connect(eg).connect(mestre);A.eco=eco;
-  acorde();for(const f of['passo','pouso','impacto','confirma','conquista','arremesso','toque'])try{const d=recurso(f+'.ogg').bytes;buf.set(f,await c.decodeAudioData(d.slice().buffer))}catch{}};
+  acorde();(async()=>{for(const f of['passo','pouso','impacto','confirma','conquista','arremesso','toque'])try{const d=recurso(f+'.ogg').bytes;buf.set(f,await c.decodeAudioData(d.slice().buffer))}catch{}})();
+  await c.resume().catch(()=>{});return c.state==='running'};
  let ia=0;const AC=[[146.8,220,293.7,349.2],[116.5,174.6,293.7,440],[174.6,220,261.6,349.2],[130.8,196,261.6,329.6]];
  function acorde(){if(!c)return;const t=c.currentTime+.1,h=AC[ia++%4];for(const f of h){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),b=c.createBiquadFilter();o.type='triangle';o2.type='sine';o.frequency.value=f/2;o2.frequency.value=f*1.003;b.type='lowpass';b.frequency.value=620;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.013,t+4);g.gain.linearRampToValueAtTime(0,t+12.5);o.connect(b);o2.connect(b);b.connect(g).connect(amb);g.connect(A.eco);o.start(t);o2.start(t);o.stop(t+13);o2.stop(t+13)}setTimeout(()=>{if(c.state==='running')acorde();else setTimeout(acorde,4000)},9500)}
  // o sino da torre: n badaladas, mais abafado quanto mais longe
@@ -80,7 +81,7 @@ export function criarAudio(){let c=null,mestre,amb,ef,efGain,zum=null;const buf=
   const f=esc[padrao[passoNota++%padrao.length]]*(modo==='noite'?.5:1);
   const o=c.createOscillator(),g=c.createGain();o.type=modo==='festival'?'triangle':'sine';
   o.frequency.value=f;const dur=modo==='festival'?.42:1.6;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.06);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.06);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(amb);o.start(t);o.stop(t+dur+.05);
   proxNota=t+(modo==='festival'?.34:1.35)};A.pausar=p=>{if(c)p?c.suspend():c.resume()};return A}

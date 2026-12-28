@@ -439,7 +439,7 @@ export function criarExpansao(scene,k){
       else I.dica('Lanterna acesa: '+n+' de '+LANT.length,3);Ex.mudou?.()}}}}
   return null};
 
- Ex.marca=()=>{if(Ex.dentroFlag||k.dentroBase())return[];
+ Ex.marca=()=>{if(Ex.dentroFlag||k.dentroBase())return[];const p=eu();
   const l=[{nome:'Praça Grande',sempre:1,x:CENTRO.x,z:CENTRO.z,cor:'#ffc35e',r:8}];
   if(!Ex.avisouEntrada&&p.z>96&&p.z<112&&Math.abs(p.x-20)<14){Ex.avisouEntrada=true;
    I.dica('Siga a avenida de pedra até o portão: é a entrada da Praça Grande (também está no mapa)',7)}

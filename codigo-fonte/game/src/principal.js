@@ -3,16 +3,24 @@ import * as B from './bab.js';import {criarRosto} from './rosto.js';import {cria
 const VERSAO=globalThis.__VERSAO__||'teste',ARQ=globalThis.__ARQUIVOS__||[{nome:'cidade.pac',bytes:1},{nome:'objetos.pac',bytes:1},{nome:'interior.pac',bytes:1},{nome:'mago.pac',bytes:1},{nome:'editor.pac',bytes:1},{nome:'fisica.wasm',bytes:1}];
 export async function iniciar(opc={}){
  const aj=lerAjustes(),J={aj,versao:VERSAO};const I=criarInterface(aj,(a,v)=>comando(a,v));J.I=I;const tela=document.getElementById('tela');let pausado=true,entrou=false;
+ // música da tela inicial: o botão ouve desde já (antes só ligava depois de
+ // baixar e montar o mundo, e o toque de quem chegava cedo se perdia)
+ const som=J.som=criarAudio();som.volume=aj.vol;
+ {const b=document.querySelector('#b-som-carga');let ligada=false,iv=null;
+  const mostrar=()=>{if(b)b.textContent=ligada?'♪ Música tocando — pausar':'♪ Música: tocar'};
+  const ligar=async()=>{ligada=true;mostrar();const ok=await som.iniciar().catch(()=>false);
+   if(!ok){ligada=false;mostrar();return}
+   som.musica?.('dia');clearInterval(iv);
+   iv=setInterval(()=>{if(entrou||!ligada){clearInterval(iv);return}som.musica?.('dia')},400)};
+  const pausarMusica=()=>{ligada=false;clearInterval(iv);som.musica?.(null);mostrar()};
+  b?.addEventListener('click',e=>{e.stopPropagation();ligada?pausarMusica():ligar()});
+  document.querySelector('#carga')?.addEventListener('pointerdown',e=>{
+   if(!ligada&&e.target!==b)ligar()})}
  await conferirVersao();configurar(opc.base||'',VERSAO==='teste'?'':VERSAO);await baixar(ARQ.filter(a=>!a.depois),p=>I.progresso(p*.6,'Baixando a cidade: '+Math.round(p*100)+'%'));I.progresso(.62,'Erguendo as fachadas');
  const engine=opc.engine||new B.Engine(tela,false,{antialias:false,alpha:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance',audioEngine:false,doNotHandleContextLost:true},false);if(engine.webGLVersion<2)throw Error('Este navegador não tem WebGL 2. Abra no Chrome atualizado.');engine.maxFPS=opc.engine?undefined:60;
  const scene=new B.Scene(engine);scene.useRightHandedSystem=true;scene.skipPointerMovePicking=true;scene.autoClear=true;scene.detachControl?.();scene.tempoJogo=0;J.scene=scene;J.engine=engine;
  const F=J.F=await criarFisica(scene),G=J.G=await criarGraficos(engine,scene,opc);const M=J.M=await criarMundo(scene,G,F,p=>I.progresso(.62+p*.2,p<.6?'Erguendo as fachadas':'Arrumando a rua'));await carregarMateriais(scene,'materiais_portal.json');const N=J.N=await criarInterior(scene,G,F,M);
- const P=J.P=await criarPersonagem(scene,M,F);P.roupas=criarRoupas(P);P.rosto=await criarRosto(scene,P);const S=J.S=await criarInteriorLoja(scene,G,F,M,P,N),B2=J.B2=criarFloresta(scene,G,F,M,P,ARQ.find(a=>a.nome==='floresta.pac')||{nome:'floresta.pac',bytes:1}),S3=J.S3=await criarSala(scene,G,F,M,'cafe',1500),S4=J.S4=await criarSala(scene,G,F,M,'padaria',1540),S5=J.S5=await criarSala(scene,G,F,M,'relojoaria',1580),S6=J.S6=await criarSala(scene,G,F,M,'casa',1620),salas=[S3,S4,S5,S6];let Ex=null;const dentroBase=()=>N.dentro||S.dentro||salas.some(s=>s.dentro)||B2.dentro,dentro=()=>dentroBase()||!!Ex?.dentroFlag;const C=J.C=criarCamera(scene,F),X=J.X=criarEfeitos(scene,G,M);await X.iniciar();const som=J.som=criarAudio(),R=J.R=criarReflexo(scene,G,M);C.sens=aj.sens;som.volume=aj.vol;
- {const b=document.querySelector('#b-som-carga');let tocando=false;
-  const ligar=async()=>{if(tocando)return;tocando=true;await som.iniciar().catch(()=>{});
-   const iv=setInterval(()=>{if(entrou){clearInterval(iv);return}som.musica?.('dia')},400);som.musica?.('dia');if(b)b.textContent='♪ Música tocando'};
-  b?.addEventListener('click',ligar);
-  document.querySelector('#carga')?.addEventListener('pointerdown',ligar,{once:true})}
+ const P=J.P=await criarPersonagem(scene,M,F);P.roupas=criarRoupas(P);P.rosto=await criarRosto(scene,P);const S=J.S=await criarInteriorLoja(scene,G,F,M,P,N),B2=J.B2=criarFloresta(scene,G,F,M,P,ARQ.find(a=>a.nome==='floresta.pac')||{nome:'floresta.pac',bytes:1}),S3=J.S3=await criarSala(scene,G,F,M,'cafe',1500),S4=J.S4=await criarSala(scene,G,F,M,'padaria',1540),S5=J.S5=await criarSala(scene,G,F,M,'relojoaria',1580),S6=J.S6=await criarSala(scene,G,F,M,'casa',1620),salas=[S3,S4,S5,S6];let Ex=null;const dentroBase=()=>N.dentro||S.dentro||salas.some(s=>s.dentro)||B2.dentro,dentro=()=>dentroBase()||!!Ex?.dentroFlag;const C=J.C=criarCamera(scene,F),X=J.X=criarEfeitos(scene,G,M);await X.iniciar();const R=J.R=criarReflexo(scene,G,M);C.sens=aj.sens;
  const T=J.T=criarTelecinese(scene,M,F,P,C,X,som,(e,d)=>historia(e,d));const E=J.E=criarControles(document,tela);const mancha=X.mancha(),mancha2=X.mancha();
  const Z=J.Z=criarCentelhas(scene,M.dados.centelhas,(p,n,de)=>{X.explodir(p,150,new B.Color3(1,.68,.3),1.5);const k=2**(Math.min(n,12)/12);som.brilho([523*k,659*k,784*k,1047*k],.055);navigator.vibrate?.(24);I.centelhas(n,de);I.dica(n===de?'Todas as centelhas! Seu voo chegou à velocidade máxima':n%3===0?'Seu voo rápido ficou mais veloz':n===1?'Centelha arcana! A cada três, seu voo rápido fica mais veloz':`Centelha arcana: ${n} de ${de}`,n===de?8:4);guardar()});
  let etapa=0;const D=J.D=criarCarros(scene,M,F,P,C,X,som);const W=J.W=criarTrabalhos(scene,M,P,D,X,I,som,F,G),mapa=criarMapa(scene,M,C);mapa.extras=()=>[...J.Bq.marca(),...B2.dentro?[]:J.A.marca(),...J.lojas?.flatMap(l=>l.marca())||[],...J.O?.marca()||[],...J.Pr?.marca()||[],...J.Ex?.marca()||[],...J.De?.pontos()||[],...B2.dentro?[]:J.Mi?.marca()||[],...(MOD.centelhas&&!B2.dentro?Z.vivas.flatMap((v,i)=>v?[{x:M.dados.centelhas[i][0],z:M.dados.centelhas[i][2],cor:'#8fe0ff',r:4}]:[]):[])];
@@ -82,7 +90,7 @@ export async function iniciar(opc={}){
   G.medir(dt);if(!pausado&&(tf+=dt)>.5){tf=0;const f=G.fps;if(f){hist.push(f);if(hist.length>30)hist.shift();const md=hist.reduce((a,b)=>a+b,0)/hist.length;J.media=md;I.fps(`${Math.round(f)} FPS, média ${Math.round(md)}, ${NIVEIS[G.nivel].nome}, ${G.larg}×${G.alt}`);
     // se mesmo na menor resolução faltar fôlego, desce um nível e avisa
     if(aj.auto&&f<40&&G.escala<=G.cfg.minimo+.01&&scene.tempoJogo>8){if((lento+=.5)>5){lento=0;const L=Object.keys(NIVEIS),i=L.indexOf(G.nivel);/* se a última baixa não ajudou, o limite é do aparelho (economia de bateria, por exemplo) e baixar mais só pioraria a imagem */const inutil=baixouEm&&f<baixouEm+3;if(i>0&&!inutil){baixouEm=f;aj.nivel=L[i-1];I.nivel(aj.nivel);comando('nivel',aj.nivel);I.dica('Baixei a qualidade para '+NIVEIS[aj.nivel].nome+' para o jogo ficar fluido',6)}}}else lento=0}}};
- J.render=render;I.sobre('Entrega 26, Praça Grande no padrão da cidade antiga, com vida de todo dia e entrada sinalizada, e com Praça Grande, noite, canal e segredos, e roteiro de aprovação de 20 minutos, versão '+VERSAO+'. Dinheiro, níveis, missão, roupas, itens, centelhas, magias, provas da floresta e vitórias ficam guardados neste navegador.');
+ J.render=render;I.sobre('Entrega 26.1 (hotfix de abertura e música), Praça Grande no padrão da cidade antiga, com vida de todo dia e entrada sinalizada, e com Praça Grande, noite, canal e segredos, e roteiro de aprovação de 20 minutos, versão '+VERSAO+'. Dinheiro, níveis, missão, roupas, itens, centelhas, magias, provas da floresta e vitórias ficam guardados neste navegador.');
  if(!opc.engine){J.Te=criarTela({tela,G,passo:J.passo,desenhar:()=>scene.render(),pausado:()=>pausado,calar:v=>som.pausar(v),esconder:()=>{if(!pausado&&!Ed.aberto)pausar(true);else guardar()},perdeu:()=>falha(Error('O celular interrompeu o desenho 3D (contexto perdido).'))});engine.runRenderLoop(J.Te.quadro)}
  I.progresso(1);I.pronto();document.getElementById('b-entrar').addEventListener('click',J.entrar);return J}
 // se o celular guardou uma página antiga, troca pela entrega que está no ar (uma vez só, para nunca entrar em laço)
