@@ -3,7 +3,7 @@ import fs from 'fs';import path from 'path';import {execFileSync} from 'child_pr
 const raiz=path.resolve(import.meta.dirname,'..')+'/',saida=path.resolve(process.argv[2]||'codigo-fonte.zip'),D=raiz+'fonte_tmp/',F=D+'codigo-fonte/';fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(F+'arte',{recursive:true});
 const anda=d=>fs.readdirSync(raiz+d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?anda(d+'/'+e.name):e.isFile()?[d+'/'+e.name]:[]).filter(f=>!/__pycache__|carro\/tmp\//.test(f));
 const REFEITOS=/^game\/(assets_rua\/(rua|sombra)\.glb|assets_rua\/rua\.json|assets\/mundo\.json|pacote\/)/;
-const FOTO=/^tools\/roteiros\/(?!(basico|percurso|dirigir|entregas|historia_bib|duelo|loja|mata|mata_salvo)\.mjs$)/; // os outros roteiros vão no zip de geradores, para caber em 100 arquivos
+const FOTO=/^tools\/(roteiros\/(?!(basico|dirigir)\.mjs$)|bancada|vistas_dist|cena|tela\.py)/; // os outros roteiros vão no zip de geradores, para caber em 100 arquivos
 const ART=['hero','carro','objetos','ceu','floresta','interior','gente','luz'].map(x=>'tools/'+x);const zipar=(nome,lista)=>{execFileSync('python3',['-I','-c','import sys,zipfile,json\nz=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,compresslevel=9)\nfor f in json.load(sys.stdin): z.write(sys.argv[1]+f,f)\nz.close()',raiz,nome],{input:JSON.stringify(lista)})};
 zipar(F+'arte/arte-cidade.zip',[...anda('game/assets_rua'),...anda('game/assets_interior'),...anda('game/assets_loja'),...anda('game/assets_floresta')].filter(f=>!REFEITOS.test(f)));
 zipar(F+'arte/arte-personagem-objetos.zip',['game/assets','game/assets_gente','game/assets_objetos','game/assets_carro','game/assets_som'].flatMap(anda).filter(f=>!REFEITOS.test(f)).concat(['game/capa.webp','game/icone.png','game/icone192.png']));

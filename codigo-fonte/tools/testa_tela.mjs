@@ -1,0 +1,18 @@
+// Barra do Android, gesto do sistema, troca de app e volta: o que o jogo faz com a tela. Tempo simulado, sem navegador.
+import assert from 'assert';import {criarTela} from '../game/src/tela.js';
+function cena(){let t=0,id=1;const tm=new Map(),alvo=()=>{const o={};return{addEventListener:(n,f)=>(o[n]??=[]).push(f),emite:(n,e={})=>(o[n]||[]).forEach(f=>f({preventDefault(){},...e}))}};
+ const w={...alvo(),innerWidth:883,innerHeight:412,setTimeout:(f,ms)=>{tm.set(id,{f,em:t+ms});return id++},clearTimeout:i=>tm.delete(i),navigator:{},location:{reload(){c.recarregou=true}}},d={...alvo(),hidden:false,foco:true,hasFocus(){return this.foco},activeElement:null},tela={...alvo(),style:{cssText:''}};
+ const c={w,d,tela,G:{refez:0,aplicarEscala(){this.refez++}},passos:0,desenhos:0,parado:false,som:true,erros:0,anda(seg){for(let i=0;i<seg*60;i++){t+=1000/60;for(const[k,v]of[...tm])if(v.em<=t){tm.delete(k);v.f()}c.T.quadro()}}};
+ c.T=criarTela({tela,G:c.G,passo:()=>c.passos++,desenhar:()=>c.desenhos++,pausado:()=>c.parado,esconder:()=>{c.parado=true;c.guardou=true},calar:v=>{c.som=!v},perdeu:()=>c.erros++,w,d,agora:()=>t});return c}
+const certo=t=>console.log('certo  ',t),muda=(c,x,y)=>{c.w.innerWidth=x;c.w.innerHeight=y;c.w.emite('resize')};
+{const c=cena();c.anda(1);assert.equal(c.desenhos,60);muda(c,883,380);assert.match(c.tela.style.cssText,/width:883px;height:412px/);c.anda(3);muda(c,883,412);c.anda(6);assert.equal(c.G.refez,0);assert.equal(c.tela.style.cssText,'');certo('barra aparece e some: a imagem não é refeita nenhuma vez')}
+{const c=cena();for(const[x,y]of[[883,380],[835,380],[835,412],[883,412]]){muda(c,x,y);c.anda(.3)}c.anda(6);assert.equal(c.G.refez,0);certo('barra deslizando em quatro passos: nenhuma vez')}
+{const c=cena();muda(c,835,388);c.anda(4);assert.equal(c.G.refez,0);c.anda(2);assert.equal(c.G.refez,1);certo('saiu da tela cheia de vez: refaz uma vez só, depois que acalma')}
+{const c=cena();muda(c,412,883);c.anda(.3);assert.equal(c.G.refez,1);certo('girou o celular: refaz logo')}
+{const c=cena();c.d.activeElement={tagName:'INPUT'};muda(c,883,190);c.anda(9);assert.equal(c.G.refez,0);muda(c,883,412);assert.equal(c.tela.style.cssText,'');certo('teclado aberto: a imagem não é refeita')}
+{const c=cena();c.w.emite('pointercancel');c.anda(2);assert(c.desenhos<=61&&c.desenhos>=59,c.desenhos);c.anda(1);const n=c.desenhos;c.anda(1);assert.equal(c.desenhos-n,60);certo('gesto do sistema: metade dos quadros por 2,5 s, depois volta a 60')}
+{const c=cena();c.d.foco=false;c.w.emite('blur');c.anda(2);assert.equal(c.passos,0);assert.equal(c.som,false);c.d.foco=true;c.w.emite('focus');assert.equal(c.som,true);c.anda(1);assert(c.passos>=59);certo('cortina de avisos aberta: o jogo espera parado e volta sozinho')}
+{const c=cena();c.d.foco=false;c.w.emite('blur');c.anda(1);c.d.foco=true;c.anda(1);assert(c.passos>=58);const q=cena();q.w.emite('blur');q.anda(1);assert(q.passos>=59);certo('foco sem aviso, ou aviso sem perder o foco: não fica preso')}
+{const c=cena();c.d.hidden=true;c.d.emite('visibilitychange');c.anda(3);assert(c.guardou&&c.passos===0);c.d.hidden=false;c.d.emite('visibilitychange');c.anda(1);assert(c.desenhos>0&&c.desenhos<=16);c.parado=false;c.anda(2);const n=c.desenhos;c.anda(1);assert.equal(c.desenhos-n,60);certo('foi para outro app e voltou: guarda, pausa, e na pausa desenha 15 por segundo')}
+{const c=cena();c.d.hidden=true;c.tela.emite('webglcontextlost');c.anda(1);c.d.hidden=false;c.d.emite('visibilitychange');assert(c.recarregou&&!c.erros);certo('o Android apagou a imagem com o jogo de fora: reabre sozinho')}
+console.log('TUDO CERTO');

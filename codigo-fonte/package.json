@@ -1,15 +1,17 @@
 {
   "name": "arcane-city",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20.11" },
   "scripts": {
     "preparar": "node tools/preparar.mjs",
-    "site": "node tools/build.mjs 6 site.zip",
+    "site": "node tools/build.mjs 7 site.zip",
     "jogar": "node tools/jogar.mjs",
     "testar": "node tools/jogar.mjs tools/roteiros/basico.mjs shots/basico 960x448 media",
-    "testar-site": "node tools/testa_dist.mjs"
+    "testar-site": "node tools/testa_dist.mjs",
+    "testar-tela": "node tools/testa_tela.mjs",
+    "testar-salvo": "node tools/testa_salvo.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",

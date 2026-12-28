@@ -97,4 +97,10 @@ geral:[[[0,'Você também ouviu o sino?'],[1,'Ouvi. Antes de ele tocar.'],[0,'Qu
  [[0,'Hoje o vento cheira a bosque.'],[1,'E ontem cheirava a livro velho.'],[0,'Prefiro o de hoje.']],
  [[0,'Sua sombra está do lado errado.'],[1,'Ela gosta mais dali.'],[0,'Justo.']],
  [[0,'Dormiu bem?'],[1,'Sonhei com três pedras coloridas.'],[0,'Eu também. A minha era azul.']]]};
-export const CURTAS={licenca:['Com licença!','Opa, passando.','Posso passar?','Desculpe, é meu caminho.'],carro:['Ei, olha a frente!','Devagar aí!','A rua é de todos!','Ui! Quase!'],vejoMagia:['Bonito feitiço.','Senti isso na barba.','Ora, ora. Magia.','De novo! Faz de novo!'],susto:['O que foi isso?!','Minha nossa!','Você viu isso?','Explodiu alguma coisa!']};
+export const CURTAS={licenca:['Com licença!','Opa, passando.','Posso passar?','Desculpe, é meu caminho.'],carro:['Ei, olha a frente!','Devagar aí!','A rua é de todos!','Ui! Quase!'],vejoMagia:['Bonito feitiço.','Senti isso daqui.','Ora, ora. Magia.','De novo! Faz de novo!'],susto:['O que foi isso?!','Minha nossa!','Você viu isso?','Explodiu alguma coisa!'],
+ batida:['Alguém se machucou?!','Cuidado com esse carro!','Que pancada!','Minha nossa, o carro!'],
+ voando:['Olha lá em cima!','Tem alguém voando!','Está vendo aquilo no céu?','Eu não estou sonhando, estou?','Volta aqui para baixo!'],voandoMagia:['Bom vento hoje, não?','Joelhos juntos ao pousar!','Eu voava melhor na sua idade.'],
+ telhado:['Desce daí!','O que você faz no telhado?','Cuidado com as telhas!'],
+ aceno:['Oi!','Olá, olá!','Bom te ver!','Oi, você aí!'],
+ flutua:['Isso está... flutuando?','Como você faz isso?','Eu vi. Eu vi isso!','Não tem fio nenhum aí?'],fogo:['Fogo! Na mão!','Isso queima de verdade?','Pela barba do prefeito, fogo!'],raio:['Um raio! Com esse céu!','Meus ouvidos!','Foi você que chamou isso?'],
+ denovo:['De novo! Ninguém vai acreditar em mim.','Eu não vi nada. Não vi nada.','Já estou me acostumando. Quase.','Guardo o seu segredo.']};

@@ -8,11 +8,13 @@ export const celula=(x,z)=>{const a=col(x),b=lin(z);return a<0||b<0||a>=W||b>=H?
 // 0 fechado, 1 calçada, 2 pista, 3 praça e becos
 export const chao=(x,z)=>{const i=celula(x,z);return i<0?0:classe[i]};
 export const altura=c=>c===1?.14:.01;
+// o que apareceu na rua depois do mapa pronto: pedra, lamparinas, barracas da feira
+export const FIXOS=[];
 export function criarRotas(M){const g=new Float32Array(N),de=new Int32Array(N),visto=new Uint16Array(N),fechado=new Uint16Array(N),tapado=new Uint8Array(N);let vez=0;const fila=[];let atual=null;
  const R={};const livre=i=>i>=0&&classe[i]&&!tapado[i];
  // carros parados e quem está no caminho entram como obstáculos só durante a busca
  const tapar=extra=>{tapado.fill(0);const disco=(x,z,r)=>{const n=Math.ceil(r/Q.e);const a=col(x),b=lin(z);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const u=a+i,v=b+j;if(u<0||v<0||u>=W||v>=H)continue;const q=v*W+u;if(Math.hypot(cx(q)-x,cz(q)-z)<r)tapado[q]=1}};
-  for(const c of M.carros){const s=Math.sin(c.giro),o=Math.cos(c.giro);for(const l of[-1.5,-.5,.5,1.5])disco(c.p.x+s*l,c.p.z+o*l,1.3)}for(const e of extra||[])disco(e.x,e.z,e.r)};
+  for(const c of M.carros){const s=Math.sin(c.giro),o=Math.cos(c.giro);for(const l of[-1.5,-.5,.5,1.5])disco(c.p.x+s*l,c.p.z+o*l,1.3)}for(const e of FIXOS)if(!e.fora)disco(e.x,e.z,e.r);for(const e of extra||[])disco(e.x,e.z,e.r)};
  R.perto=(x,z,max=9)=>{let m=-1,d=1e9;const a=col(x),b=lin(z);for(let j=-max;j<=max;j++)for(let i=-max;i<=max;i++){const u=a+i,v=b+j;if(u<0||v<0||u>=W||v>=H)continue;const q=v*W+u;if(!classe[q])continue;const e=Math.hypot(cx(q)-x,cz(q)-z);if(e<d){d=e;m=q}}return m<0?null:{i:m,x:cx(m),z:cz(m),d}};
  const heapPoe=(H,f,i)=>{let k=H.length;H.push([f,i]);while(k){const p=(k-1)>>1;if(H[p][0]<=f)break;H[k]=H[p];k=p}H[k]=[f,i]},heapTira=H=>{const t=H[0],u=H.pop();if(H.length){let k=0;for(;;){let c=2*k+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1][0]<H[c][0])c++;if(H[c][0]>=u[0])break;H[k]=H[c];k=c}H[k]=u}return t};
  // custo em linha reta; infinito se cruza parede

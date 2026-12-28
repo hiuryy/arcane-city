@@ -33,31 +33,37 @@ O site publicado fica na raiz do repositório. Esta pasta, `codigo-fonte`, é de
 - Raio ancestral (`raio.js`), o terceiro poder, ganho ao vencer o Guardião. Racha pedras marcadas e funciona também na cidade.
 - Chamas, raio, provas, baús, páginas, piras, vitórias, roupas, amuletos e poções também ficam guardados.
 
-### Em andamento: Entrega 7
+### Entrega 7, rua viva: pronta
 
-O site da raiz do repositório é o da **Entrega 6**. Esta pasta pode estar adiante dele: o fonte sobe ao fim de cada dia de trabalho, mesmo incompleto. Só leve `dist` para a raiz quando a entrega estiver testada.
+O fonte sobe ao fim de cada dia de trabalho, mesmo incompleto, e por isso esta pasta pode estar adiante do site da raiz. Só leve `dist` para a raiz quando a entrega estiver testada.
 
-**Moradores (14), já no jogo e funcionando:**
+**Pronto e testado (Média), por item do escopo:**
 
-- Corpos, rostos, roupas e nove gestos: `game/assets_gente`, carregados por `game/src/gente.js` depois que a cidade abre. Receitas e geradores em `tools/gente`.
-- Caminhos por calçadas, praça e becos: `game/src/rotas.js` e `passeio.js` (gerado por `tools/roteiros/passeio.mjs`).
-- Rotina: andar, sentar, trabalhar na porta, conversar entre si, olhar para o mago de perto, acenar, pedir licença e se assustar com explosão: `game/src/moradores.js`.
-- Animação menos frequente conforme a distância, no máximo 7 moradores visíveis em Baixa e Média e 10 em Alta e Ultra, e nenhum corpo de física por morador.
-- Teste: `moradores`. Falta acertar um ponto: eles conversam pouco entre si.
+| Item | Onde | Teste |
+|---|---|---|
+| Moradores (14): corpos, gestos, caminhos e rotina | `gente.js`, `rotas.js`, `passeio.js`, `moradores.js`, `falas.js`, `game/assets_gente` | `moradores` |
+| Reações: olhar o voo, acenar de volta, susto com magia, explosão e batida de carro, comentário do dia seguinte | `moradores.js`, `feitos.js` | `reacoes` |
+| Pedidos, um por morador, com recompensa e fala nova | `pedidos.js`, `conversa.js` | `pedidos` |
+| Reputação: 4 níveis (0, 3, 7 e 12 feitos), desconto de 0, 5, 10 e 20% na alfaiataria | `conversa.js`, `loja.js` | `pedidos` |
+| Relógio do jogo com dia da semana, sino, feirinha de sábado, pombos, gato com três segredos, banco para descansar | `relogio.js`, `praca.js`, `bichos.js` | `praca` |
+| Desafios da cidade: prova de voo, tiro ao alvo e corrida de carro | `desafios.js` | `desafios` |
+| Som por lugar e passos por superfície | `audio.js`, `praca.js` | `praca` |
+| Progresso no formato 2, migração do formato da Entrega 6 e código de texto | `guardar.js` | `node tools/testa_salvo.mjs` com `tools/roteiros/salvo_entrega6.json` |
+| Média para quem nunca mexeu e rebaixamento abaixo de 40 FPS | `principal.js`, `graficos.js` | |
+| Barra do celular: puxar a barra não refaz a imagem; com a cortina de avisos aberta ou em outro aplicativo, jogo e som param e voltam no mesmo ponto | `tela.js` | `node tools/testa_tela.mjs` |
+| O que está atrás dos prédios não é desenhado | tabelas `visaoObj` e `visaoMalha` em `mundo.json`, lidas em `mundo.js` | `ocultos` |
 
-**Moradores, escrito mas ainda desligado do jogo:**
+**Peso das vistas** (roteiro `peso_gente`, chamadas de desenho e mil triângulos por quadro). Em Média, a pior vista é o arco, com 279 e 760; as outras ficam entre 110 e 259 chamadas. Em Alta, o arco chega a 397 e 1.054, acima da meta.
 
-- `game/src/falas.js`: apresentação, assuntos e respostas dos 14.
-- `game/src/pedidos.js`: um pedido curto por morador.
-- `game/src/conversa.js`: painel de conversa, pedido ativo e recompensa. Nunca foi executado. Falta ligar em `principal.js`, criar o painel em `index.html` e `estilo.css`, e guardar o progresso.
+**A confirmar no S23 Ultra:** FPS com os moradores e se a travadinha ao puxar a barra sumiu. No teste sem aparelho só dá para simular os eventos da barra, não medir o tranco.
 
-**Falta começar na Entrega 7:** reações novas, reputação, eventos de rua, som por lugar, migração do progresso guardado, código de texto e mudança do padrão gráfico.
+**Ainda não é guardado:** o enigma das pedras rúnicas.
 
 ### Falta, nesta ordem
 
 Ordem e escopo definidos pelo dono do jogo em 27/12/2026.
 
-#### 1. Entrega 7: rua viva
+#### 1. Entrega 7: rua viva (feita; o escopo fica aqui como referência)
 
 Em ordem de importância:
 
@@ -73,7 +79,6 @@ Cuidados técnicos da mesma entrega:
 - **Desempenho dos moradores:** a cidade já passava da meta nas piores vistas antes deles. Animação por distância, rotina atualizada em passos espaçados, materiais reaproveitados, sem corpo de física por morador e teto de moradores vivos por região.
 - **Padrão gráfico:** Média para quem nunca mexeu, e rebaixamento automático mais sensível, perto de 40 FPS e não só abaixo de 26.
 - **Progresso guardado:** migração de formato testada com um progresso real da Entrega 6 **antes** de mudar o formato para os pedidos, e código de texto para levar o progresso a outro aparelho.
-- O jogo ainda não tem relógio. Sino, feirinha e pássaros de manhã dependem de hora e dia da semana no jogo.
 
 #### 2. Entrega 8: bosque vivo
 
@@ -106,7 +111,7 @@ Abre no primeiro acesso: nome, tipo físico, pele, formato do rosto, olhos, nari
 
 **Critério de aprovação da primeira versão:** jogar 20 minutos, dirigir, trabalhar, ganhar dinheiro, entrar em casa, conversar com moradores, usar magia e completar uma missão, sem função falsa nem tela só ilustrativa, e bonito no S23 Ultra.
 
-**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje está perto de 20 MB). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. O dono jogou a biblioteca e o duelo no aparelho e aprovou, sem anotar o FPS. A loja e a floresta ainda não foram medidas. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra. Na floresta, a pior vista em Média tem 151 chamadas e 573 mil triângulos; em Alta, perto de 180 chamadas e 807 mil.
+**Metas:** 60 FPS em Baixa, Média e Alta (mínimo de 45 em Alta) e 40 ou mais em Ultra. Primeira carga de até 25 MB (hoje está perto de 23 MB). Em Alta, até 250 chamadas de desenho e 600 mil triângulos por quadro. No aparelho, medido até agora: 60 FPS em Média, na cidade. O dono jogou a biblioteca e o duelo no aparelho e aprovou, sem anotar o FPS. A loja e a floresta ainda não foram medidas. Alta ainda não foi medida no aparelho, e as piores vistas passam da meta: perto de 430 chamadas de desenho e 1 milhão de triângulos, contando reflexo e sombra. Na floresta, a pior vista em Média tem 151 chamadas e 573 mil triângulos; em Alta, perto de 180 chamadas e 807 mil.
 
 ## Como gerar
 
@@ -127,7 +132,7 @@ npm run site
 - No navegador: abra o site local com as ferramentas do desenvolvedor e simule um celular deitado.
 - Sem navegador, em Linux com Mesa (`libegl1`, `libgles2`): `node tools/jogar.mjs tools/roteiros/percurso.mjs shots/p 960x448 media`. Os roteiros controlam o jogo de verdade, com física e imagem, e gravam fotos em `shots/`.
 
-Nove roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `npm run preparar`.
+Dois roteiros ficam soltos (`basico` e `dirigir`); os outros aparecem em `tools/roteiros` depois de `npm run preparar`.
 
 | Roteiro | O que confere |
 |---|---|
@@ -137,14 +142,17 @@ Nove roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `np
 | `dirigir`, `entregas`, `carona` | carro, os oito serviços, dinheiro e progresso |
 | `historia_bib`, `duelo`, `dentro` | biblioteca, chamas, duelo completo e paredes do interior |
 | `loja`, `peso_loja` | compras, mochila, efeito dos amuletos e poções, progresso guardado e peso da loja |
-| `mata`, `mata_muros`, `mata_salvo` | história completa da floresta, paredes e bordas, e progresso reaberto |
-| `moradores` | rotina, colisão com o mago e peso dos moradores |
+| `mata`, `mata_muros`, `mata_salvo` | história completa da floresta, paredes e bordas, e progresso reaberto (`SALVO=tools/roteiros/salvo_floresta.json`) |
+| `moradores`, `reacoes`, `pedidos` | rotina, reações, pedidos, reputação e desconto |
+| `praca`, `desafios` | relógio, sino, feirinha, pombos, gato e os três desafios da cidade |
+| `salvo6` | progresso da Entrega 6 aberto no jogo: `SALVO=arquivo.json`, com o campo `dados` de `salvo_entrega6.json` |
+| `ocultos` | compara vistas sorteadas com e sem o recorte do que está escondido; `SEM` muda o sorteio e `VISTAS` a quantidade |
 | `predios` | cada prédio da cidade, um a um, a pé e voando |
 | `muros`, `olhos`, `buracos`, `aereo` | paredes que não se atravessam, câmera e buracos na cidade |
 | `movimento`, `basico`, `toque` | andar, correr, saltar e toque |
 | `niveis`, `peso`, `peso_z`, `peso_alta`, `estresse` | níveis gráficos, peso da cena e uso prolongado |
 
-`npm run testar-site` abre o `dist` pronto e confere a carga, inclusive com arquivo faltando.
+`npm run testar-site` abre o `dist` pronto e confere a carga, inclusive com arquivo faltando. `npm run testar-tela` simula a barra do celular, giro, teclado e troca de aplicativo. `npm run testar-salvo` confere a migração e o código de progresso.
 
 ## Onde fica cada coisa
 
@@ -159,6 +167,8 @@ Nove roteiros ficam soltos; os outros aparecem em `tools/roteiros` depois de `np
 | `game/src/interior_loja.js`, `loja.js`, `itens.js`, `roupas.js` | loja por dentro, compras, mochila, amuletos, poções e cores da roupa |
 | `game/src/moradores.js`, `gente.js`, `rotas.js`, `passeio.js` | moradores: rotina, corpos, caminhos |
 | `game/src/falas.js`, `pedidos.js`, `conversa.js` | falas, pedidos e painel de conversa |
+| `game/src/relogio.js`, `praca.js`, `bichos.js`, `desafios.js`, `feitos.js` | relógio, eventos de rua, gato e pombos, desafios e memória do que o jogador fez |
+| `game/src/tela.js` | tamanho da imagem, barra do celular, pausa e volta |
 | `game/src/duelo.js`, `esgrima.js` | regras do duelo e movimentos de espada |
 | `game/src/floresta.js`, `bosque.js`, `combate.js`, `raio.js` | cenário da floresta, provas e prêmios, luta fora do salão e raio |
 | `game/src/graficos.js`, `materiais.js`, `reflexo.js` | luz, qualidade e materiais |
@@ -187,7 +197,13 @@ node tools/luz/visao.mjs
 node tools/mundo/gerar.mjs
 node tools/luz/gerar.mjs 220
 node tools/pacote/empacotar.mjs
+node tools/luz/visao_objetos.mjs
+node tools/mundo/gerar.mjs
+node tools/luz/visao_raios.mjs 9600
+node tools/pacote/empacotar.mjs
 ```
+
+`visao_objetos.mjs` e `visao_raios.mjs` levam perto de meia hora cada. Depois, confira com o roteiro `ocultos`. Sem refazê-lo depois de mudar a cidade, objetos ou paredes podem sumir de vista.
 
 A luz é gravada por vértice: mudou qualquer malha em `tools/rua`, é preciso refazer `luz/gerar.mjs`, senão as cores saem trocadas. `luz.bin`, `sonda.bin` e `visao.json` ficam em `game/assets_rua` e vão dentro de `arte/arte-cidade.zip`.
 
