@@ -5,6 +5,7 @@
 // festival, sino da Praça Grande, passos por superfície).
 import * as B from './bab.js';
 import {reais} from './trabalhos.js';
+import {material} from './materiais.js';
 
 const V=B.Vector3;
 const MOVEIS=[
@@ -16,8 +17,8 @@ export function criarVida(scene,k){
  let t=0,sinoHora=-1;
  const mt=new B.PBRMaterial('vida',scene);mt.metallic=0;mt.roughness=.85;mt.metadata={};
  const pinta=(m,c)=>{const n=m.getTotalVertices(),a=new Float32Array(n*4);
-  for(let i=0;i<n;i++)a.set([c[0]*.44,c[1]*.44,c[2]*.44,1],i*4);m.setVerticesData('color',a);return m};
- const monta=partes=>{const m=B.Mesh.MergeMeshes(partes,true,true);m.material=mt;
+  for(let i=0;i<n;i++)a.set([c[0]*.55,c[1]*.55,c[2]*.55,1],i*4);m.setVerticesData('color',a);return m};
+ const monta=partes=>{const m=B.Mesh.MergeMeshes(partes,true,true);m.material=material('r_madeira')||mt;
   m.isPickable=false;m.setEnabled(false);Vd.malhas.push(m);return m};
  const caixa=(l,w,h,d,x,y,z,c)=>{const m=B.CreateBox('vd',{width:w,height:h,depth:d},scene);
   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();l.push(pinta(m,c))};

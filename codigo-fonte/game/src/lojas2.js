@@ -4,6 +4,7 @@
 import * as B from './bab.js';
 import {LUGARES} from './lugares.js';
 import {reais} from './trabalhos.js';
+import {material} from './materiais.js';
 
 const V=B.Vector3;
 const LOJAS=[
@@ -26,15 +27,22 @@ export function criarLojas2(scene,k){
  const mtLuz=new B.PBRMaterial('lojas2-luz',scene);mtLuz.emissiveColor=new B.Color3(1,.8,.5);
  mtLuz.metadata={};
  const pinta=(m,c)=>{const n=m.getTotalVertices(),a=new Float32Array(n*4);
-  for(let i=0;i<n;i++)a.set([c[0]*.44,c[1]*.44,c[2]*.44,1],i*4);m.setVerticesData('color',a);return m};
+  for(let i=0;i<n;i++)a.set([c[0]*.55,c[1]*.55,c[2]*.55,1],i*4);m.setVerticesData('color',a);return m};
+ // mesmo padrão da cidade antiga: textura PBR por tipo de superfície
+ const TILE={r_madeira:1,r_reboco:4,r_pedra:3.2,r_janela:1.4};
+ const uvEsc=(m,w,h,t)=>{const uv=m.getVerticesData('uv');if(uv){for(let i=0;i<uv.length;i+=2){uv[i]*=w/t;uv[i+1]*=h/t}m.setVerticesData('uv',uv)}return m};
  const interiores=new Map();
- for(const loja of LOJAS){const l=[],ll=[],ix=loja.ix;
+ for(const loja of LOJAS){const l=[],ll=[],grupos={},ix=loja.ix;
   const caixa=(w,h,d,x,y,z,c,lista=l)=>{const m=B.CreateBox('lj',{width:w,height:h,depth:d},scene);
-   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();lista.push(pinta(m,c))};
+   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();
+   const mat=lista===ll?'luz':(h>3?'r_reboco':w>3&&h<.3?'r_madeira':'r_madeira');
+   uvEsc(m,Math.max(w,d),Math.max(h,.4),TILE[mat]||2);
+   (grupos[mat]=grupos[mat]||[]).push(pinta(m,mat==='r_reboco'?c.map(v=>v*1.7):c))};
   const cil=(r,h,x,y,z,c,lista=l)=>{const m=B.CreateCylinder('lj',{height:h,diameter:r*2,tessellation:12},scene);
-   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();lista.push(pinta(m,c))};
+   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();(grupos[lista===ll?'luz':'r_madeira']=grupos[lista===ll?'luz':'r_madeira']||[]).push(pinta(m,c))};
   const esq=(d,x,y,z,c,lista=l)=>{const m=B.CreateSphere('lj',{diameter:d,segments:10},scene);
-   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();lista.push(pinta(m,c))};
+   m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();
+   (grupos[lista===ll?'luz':'r_madeira']=grupos[lista===ll?'luz':'r_madeira']||[]).push(pinta(m,c))};
   caixa(15,.12,12,ix,-.06,0,[.55,.44,.33]);caixa(15,4.4,.35,ix,2.2,5.8,loja.cor);
   caixa(.35,4.4,12,ix-7.4,2.2,0,loja.cor.map(v=>v*.85));
   caixa(.35,4.4,12,ix+7.4,2.2,0,loja.cor.map(v=>v*.85));
@@ -68,11 +76,12 @@ export function criarLojas2(scene,k){
   else{for(let j=0;j<3;j++){caixa(3.8,.95,1.5,ix-4.8+j*4.8,.48,3.6,[.44,.42,.4]);
     esq(.5,ix-4.8+j*4.8,1.35,3.6,[1,.8,.45],ll);cil(.2,.5,ix-5.8+j*4.8,1.2,3.6,[.3,.3,.34])}
    caixa(7,2,.4,ix,1.4,5.5,[.5,.46,.4])}
-  const m=B.Mesh.MergeMeshes(l,true,true);m.name='loja2_'+loja.id;m.material=mt;
-  m.isPickable=false;m.receiveShadows=true;m.setEnabled(false);
-  const ml=B.Mesh.MergeMeshes(ll,true,true);ml.name='loja2_luz_'+loja.id;ml.material=mtLuz;
-  ml.isPickable=false;ml.setEnabled(false);
-  interiores.set(loja.id,[m,ml]);Lj.malhas.push(m,ml)}
+  const ms=[];
+  for(const[nome,lista]of Object.entries(grupos)){if(!lista.length)continue;
+   const m=B.Mesh.MergeMeshes(lista,true,true);m.name='loja2_'+loja.id+'_'+nome;
+   m.material=nome==='luz'?mtLuz:material(nome)||mt;
+   m.isPickable=false;m.receiveShadows=true;m.setEnabled(false);ms.push(m)}
+  interiores.set(loja.id,ms);Lj.malhas.push(...ms)}
  for(const loja of LOJAS)M.dados.limites.area.push([loja.ix-7,-5.6,loja.ix+7,5.6]);
  F.caixasFixas(LOJAS.flatMap(loja=>{const ix=loja.ix;return[
   {c:[ix,-.55,0],m:[7.6,.55,6.2]},{c:[ix,2.2,5.8],m:[7.6,2.2,.3]},

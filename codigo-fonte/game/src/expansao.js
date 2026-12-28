@@ -4,6 +4,7 @@
 // cidade maior não pesar nas vistas antigas.
 import * as B from './bab.js';
 import {reais} from './trabalhos.js';
+import {material} from './materiais.js';
 
 const V=B.Vector3;
 const CENTRO={x:20,z:152},RAIO=25;
@@ -26,7 +27,7 @@ for(const p of PREDIOS){p.ry=Math.atan2(CENTRO.x-p.x,CENTRO.z-p.z);const s=Math.
 export function criarExpansao(scene,k){
  const {P,C,D,X,M,I,som,F,W,Re,Ge,O,A,H,G,K,Y,Mi,B2}=k;
  const Ex={malhas:[],dentroFlag:false,dentroId:null,mudou:null,visitou:false,feitos:{},eventoFeito:{},testar:{}};
- let t=0,eventoAtual=null,multidao=[],palco=null,barracas=null,lanternas=null,show=null,runas=null;
+ let t=0,eventoAtual=null,multidao=[],show=null,runas=null;
  const eu=()=>P.corpo.position;
 
  // ---------- material único com cor por vértice ----------
@@ -38,131 +39,219 @@ export function criarExpansao(scene,k){
  const esfera=(l,r,x,y,z,c)=>{const m=B.CreateSphere('e',{diameter:r*2,segments:10},scene);m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();l.push(pinta(m,c));return m};
  const junta=(l,nome,material=mt)=>{if(!l.length)return null;const m=B.Mesh.MergeMeshes(l,true,true);m.name=nome;m.material=material;m.isPickable=false;m.receiveShadows=true;m.hasVertexAlpha=false;m.setEnabled(false);Ex.malhas.push(m);return m};
 
- // ---------- o bairro ----------
- const solo=[],pedra=[],luz=[];
- const GRAMA=[.32,.48,.26],GRAMA2=[.38,.54,.3],PEDRA=[.72,.64,.52],PEDRA2=[.64,.56,.46],RUA=[.5,.42,.36],MADEIRA=[.42,.28,.16],FERRO=[.16,.16,.18];
- caixa(solo,124,.1,80,20,-.05,154,GRAMA);                 // gramado do bairro
- caixa(solo,16,.1,34,20,-.04,117,RUA);                    // avenida que liga à biblioteca
- caixa(solo,7,.12,30,20,0,121,PEDRA2);
- cil(pedra,RAIO,.12,CENTRO.x,.02,CENTRO.z,PEDRA,40);      // a praça grande
- cil(pedra,RAIO-3,.14,CENTRO.x,.03,CENTRO.z,PEDRA2,40);
- cil(pedra,7,.2,CENTRO.x,.06,CENTRO.z,PEDRA,28);
- for(let i=0;i<16;i++){const a=i/16*Math.PI*2;caixa(pedra,1.1,.16,RAIO-4,CENTRO.x+Math.sin(a)*(RAIO/2+2),.05,CENTRO.z+Math.cos(a)*(RAIO/2+2),i%2?PEDRA2:PEDRA,a)}
- // fonte central com água
- cil(pedra,4.6,.9,CENTRO.x,.45,CENTRO.z,[.6,.56,.5],24);cil(luz,4.1,.16,CENTRO.x,.86,CENTRO.z,[.35,.65,.85],24);
- cil(pedra,.5,2.6,CENTRO.x,1.6,CENTRO.z,[.62,.58,.52],12);cil(pedra,1.7,.35,CENTRO.x,2.9,CENTRO.z,[.66,.62,.56],18);
- esfera(luz,.55,CENTRO.x,3.6,CENTRO.z,[.75,.9,1]);
- // árvores, bancos, postes da praça
+ // ---------- mesmo padrão da cidade antiga: texturas PBR e peças originais ----------
+ // Nada de primitiva chapada: chão, fachada, telhado e madeira usam os materiais
+ // r_* de materiais_rua.json; árvore, poste, banco e mercadoria são as peças de
+ // objetos.glb (mescladas por material, para não estourar chamadas de desenho).
+ const TILE={r_paralelepipedo:2,r_laje:3,r_largo:3.2,r_asfalto:4,r_reboco:4,r_tijolo:1.25,r_telha:2,r_ardosia:2,r_madeira:1,r_pedra:3.2,r_silhar:3.2,r_granito:2,r_concreto:3,r_metal:1,r_azulejo:1.2,r_fundo:15,r_janela:1.4,r_vitrine:2.2};
+ const grupos=new Map();const gl=n=>grupos.get(n)||grupos.set(n,[]).get(n);
+ const uvEsc=(m,su,sv)=>{const uv=m.getVerticesData('uv');if(uv){for(let i=0;i<uv.length;i+=2){uv[i]*=su;uv[i+1]*=sv}m.setVerticesData('uv',uv)}return m};
+ const tinta=(m,c)=>{const n=m.getTotalVertices(),a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set([c[0]*.55,c[1]*.55,c[2]*.55,1],i*4);m.setVerticesData('color',a);return m};
+ const CX=(mat,w,h,d,x,y,z,c=[1,1,1],ry=0,rz=0,rx=0)=>{const m=B.CreateBox('e',{width:w,height:h,depth:d},scene);m.rotation.set(rx,ry,rz);m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();const t=TILE[mat]||2;uvEsc(m,Math.max(w,d)/t,Math.max(h,Math.min(w,d))/t);gl(mat).push(tinta(m,c));return m};
+ const CI=(mat,r,h,x,y,z,c=[1,1,1],seg=20,rt=null)=>{const m=B.CreateCylinder('e',{height:h,diameterTop:(rt??r)*2,diameterBottom:r*2,tessellation:seg},scene);m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();const t=TILE[mat]||2;uvEsc(m,h<.35?2*r/t:2*Math.PI*r/t,h<.35?2*r/t:Math.max(h,r)/t);gl(mat).push(tinta(m,c));return m};
+ const ES=(mat,r,x,y,z,c=[1,1,1])=>{const m=B.CreateSphere('e',{diameter:r*2,segments:12},scene);m.position.set(x,y,z);m.bakeCurrentTransformIntoVertices();gl(mat).push(tinta(m,c));return m};
+ // peça original de objetos.glb, geometria transformada e mesclada por material
+ const PECA=(nome,x,y,z,ry=0,e=1)=>{const fontes=M.fontes?.get(nome);if(!fontes)return;
+  const esc=Array.isArray(e)?e:[e,e,e];
+  const mat=B.Matrix.Compose(new V(esc[0],esc[1],esc[2]),B.Quaternion.RotationYawPitchRoll(ry,0,0),new V(x,y,z));
+  for(const f of fontes){const vd=B.VertexData.ExtractFromMesh(f,true,true);vd.transform(mat);
+   const m=new B.Mesh('peca',scene);vd.applyToMesh(m);if(!m.getVerticesData('color'))tinta(m,[1.82,1.82,1.82]);gl(f.material.name).push(m)}};
+ const juntaGrupos=prefixo=>{const out=[];for(const[nome,l]of grupos){if(!l.length)continue;
+   const m=B.Mesh.MergeMeshes(l,true,true);m.name=prefixo+'_'+nome;
+   m.material=nome==='tecido'?mt:nome==='agua'?mtAgua:nome==='luz'?mtLuz:material(nome)||mt;
+   m.isPickable=false;m.receiveShadows=true;m.hasVertexAlpha=false;m.setEnabled(false);
+   m.freezeWorldMatrix();Ex.malhas.push(m);out.push(m)}grupos.clear();return out};
+ const mtAgua=new B.PBRMaterial('agua_canal',scene);mtAgua.metallic=0;mtAgua.roughness=.12;
+ mtAgua.albedoColor=new B.Color3(.1,.28,.42);mtAgua.emissiveColor=new B.Color3(.05,.16,.28);mtAgua.emissiveIntensity=.55;mtAgua.metadata={molhado:true};
+
+ // ---------- o bairro, no padrão visual da cidade antiga ----------
+ const MADEIRA=[.85,.72,.58],FERRO=[.5,.5,.55];
  const postesPraca=[];
+ // chão: paralelepípedo da praça, lajes nas calçadas, asfalto na avenida
+ CX('r_laje',124,.1,80,20,-.06,154,[.82,.86,.78]);
+ CX('r_paralelepipedo',11,.1,36,20,-.04,116,[.92,.92,.96]);CX('r_laje',3.4,.14,36,12.8,-.02,116);CX('r_laje',3.4,.14,36,27.2,-.02,116);
+ CI('r_paralelepipedo',RAIO+3,.12,CENTRO.x,.0,CENTRO.z,[.95,.92,.88],48);
+ CI('r_paralelepipedo',RAIO-4,.16,CENTRO.x,.03,CENTRO.z,[.92,.9,.86],44);
+ CI('r_granito',7.4,.2,CENTRO.x,.05,CENTRO.z,[1,1,1],32);
+ for(let i=0;i<10;i++){const a=i/16*Math.PI*2;CX('r_granito',.7,.18,RAIO-5,CENTRO.x+Math.sin(a)*(RAIO/2+1.6),.05,CENTRO.z+Math.cos(a)*(RAIO/2+1.6),[1,1,1],a)}
+ // fonte de pedra com água de verdade
+ CI('r_pedra',4.7,.95,CENTRO.x,.48,CENTRO.z,[1,1,1],28);CI('r_granito',4.85,.22,CENTRO.x,.98,CENTRO.z,[1,1,1],28);
+ CI('agua',4.25,.1,CENTRO.x,.9,CENTRO.z,[1,1,1],28);
+ CI('r_pedra',.55,2.7,CENTRO.x,1.7,CENTRO.z,[1,1,1],14);CI('r_granito',1.85,.3,CENTRO.x,3.05,CENTRO.z,[1,1,1],20);
+ CI('agua',1.6,.08,CENTRO.x,3.16,CENTRO.z,[1,1,1],20);CI('r_metal',.16,.8,CENTRO.x,3.55,CENTRO.z,FERRO,8);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;CX('r_metal',.09,.5,.09,CENTRO.x+Math.sin(a)*1.5,2.75,CENTRO.z+Math.cos(a)*1.5,FERRO,0,Math.cos(a)*.5,Math.sin(a)*.5)}
+ // árvores, bancos, postes e floreiras: as peças originais da cidade
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.26,x=CENTRO.x+Math.sin(a)*(RAIO+4.5),z=CENTRO.z+Math.cos(a)*(RAIO+4.5);
-  cil(pedra,.28,2.6,x,1.3,z,[.36,.24,.15],8);esfera(pedra,2.1,x,4.1,z,i%2?[.24,.44,.22]:[.3,.5,.26]);esfera(pedra,1.5,x+1.1,3.4,z+.6,[.34,.54,.3])}
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=CENTRO.x+Math.sin(a)*(RAIO-2.2),z=CENTRO.z+Math.cos(a)*(RAIO-2.2);
-  caixa(pedra,2.2,.14,.6,x,.55,z,MADEIRA,a+Math.PI/2);caixa(pedra,2.2,.5,.12,x-Math.sin(a)*.28,.95,z-Math.cos(a)*.28,MADEIRA,a+Math.PI/2);
-  caixa(pedra,.14,.55,.55,x+Math.cos(a)*.9,.28,z-Math.sin(a)*.9,FERRO,a);caixa(pedra,.14,.55,.55,x-Math.cos(a)*.9,.28,z+Math.sin(a)*.9,FERRO,a)}
- for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4,x=CENTRO.x+Math.sin(a)*(RAIO-5),z=CENTRO.z+Math.cos(a)*(RAIO-5);postesPraca.push({x,z,topo:new V(x,4.35,z)});
-  cil(pedra,.09,4.2,x,2.1,z,FERRO,8);esfera(luz,.34,x,4.35,z,[1,.78,.42]);cil(pedra,.5,.18,x,4.78,z,FERRO,10)}
- // palco do show, ao norte da praça
- const palcoL=[];caixa(palcoL,16,1,7,20,.5,170,MADEIRA);caixa(palcoL,16,.25,7.6,20,1.05,170,[.55,.36,.2]);
- for(const s of[-1,1]){caixa(palcoL,.35,6,.35,20+s*7.6,3,167.2,FERRO);caixa(palcoL,.35,6,.35,20+s*7.6,3,172.8,FERRO)}
- caixa(palcoL,16.4,.3,6.4,20,6.1,170,[.5,.18,.3]);caixa(palcoL,15,4.6,.25,20,3.4,173.2,[.42,.16,.34]);
- for(let i=0;i<7;i++)esfera(luz,.22,14+i*2,5.7,167.1,[1,.7,.35]);
- palco=junta(palcoL,'palco_praca_grande');
- // barracas da feira da praça
- const barraL=[];const BARRACAS=[];
+  PECA(i%2?'arvore_a':'arvore_b',x,0,z,a*2.3,1.05+((i*37)%10)/38);PECA('grade_arvore',x,.02,z,a)}
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=CENTRO.x+Math.sin(a)*(RAIO-2.4),z=CENTRO.z+Math.cos(a)*(RAIO-2.4);
+  PECA('banco',x,.06,z,a+Math.PI);
+  if(i%2===0)PECA('floreira',CENTRO.x+Math.sin(a+.31)*(RAIO-2.4),.06,CENTRO.z+Math.cos(a+.31)*(RAIO-2.4),a)}
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4,x=CENTRO.x+Math.sin(a)*(RAIO-5),z=CENTRO.z+Math.cos(a)*(RAIO-5);
+  postesPraca.push({x,z,topo:new V(x,3.95,z)});PECA('poste',x,.05,z,a)}
+ // palco de madeira com telhado de telha e cortina
+ CX('r_madeira',16,1,7,20,.5,170,MADEIRA);
+ for(let i=0;i<10;i++)CX('r_madeira',1.55,.1,7.2,12.8+i*1.6,1.03,170,[.95,.85,.72]);
+ for(const sg of[-1,1]){CX('r_madeira',.4,6.2,.4,20+sg*7.6,3.1,167.2,MADEIRA);CX('r_madeira',.4,6.2,.4,20+sg*7.6,3.1,172.8,MADEIRA)}
+ for(const sg of[-1,1])CX('r_telha',16.8,.24,4.4,20,6.55,170+sg*1.75,[1,1,1],0,0,sg*.5);
+ CX('tecido',15,4.8,.22,20,3.5,173.2,[.3,.07,.14]);
+ for(let i=0;i<5;i++)CX('tecido',.5,4.8,.3,13.6+i*3.2,3.5,173.05,[.55,.18,.34]);
+ for(let i=0;i<7;i++)PECA('lampiao',14+i*2,5.55,167.1,i);
+ PECA('caixote',11.6,.05,166.6,.4);PECA('barril',28.4,.05,166.8,.9);
+ // barracas da feira: mesmo desenho da feirinha de sábado (toldo listrado + mercadoria)
+ const BARRACAS=[];const CORES_B=[[.62,.09,.07],[.1,.36,.17],[.12,.2,.5],[.75,.42,.06],[.45,.16,.5],[.08,.42,.48]];
+ const PROD=[['cesto_frutas','caixote_pequeno','cesto_frutas'],['vaso','vaso','caixote_pequeno'],['lampiao','livros','lampiao'],['livros','cesto_frutas','lampiao'],['vaso','cesto_frutas','vaso'],['livros','lampiao','caixote_pequeno']];
  for(let i=0;i<6;i++){const a=2.25+i*.36,x=CENTRO.x+Math.sin(a)*(RAIO-8),z=CENTRO.z+Math.cos(a)*(RAIO-8),ry=a+Math.PI;
   BARRACAS.push({x,z,ry,item:['biscoito','elixir','cha'][i%3],preco:[6,14,11][i%3]});
-  const c=Math.cos(ry),s=Math.sin(ry),loc=(dx,dz)=>[x+c*dx+s*dz,z-s*dx+c*dz];
-  let q=loc(0,0);caixa(barraL,3.2,1,1.4,q[0],.5,q[1],MADEIRA,ry);
-  for(const dx of[-1.5,1.5])for(const dz of[-.8,.8]){q=loc(dx,dz);caixa(barraL,.12,2.7,.12,q[0],1.35,q[1],MADEIRA,ry)}
-  q=loc(0,0);caixa(barraL,3.7,.14,2.3,q[0],2.85,q[1],[.72,.3,.24,.2,.5,.34,.3,.42,.66][i%3]?[[.72,.3,.24],[.2,.5,.34],[.3,.42,.66]][i%3]:[.72,.3,.24],ry,0,.16);
-  for(let j=0;j<4;j++){q=loc(-1.1+j*.72,.1);esfera(barraL,.24,q[0],1.2,q[1],[[.85,.5,.2],[.5,.75,.9],[.8,.35,.45],[.95,.8,.35]][(i+j)%4])}}
- barracas=junta(barraL,'feira_praca_grande');
- // lanternas do festival em volta da fonte
- const lantL=[];const LANT=[];
+  const c=Math.cos(ry),sn=Math.sin(ry),loc=(dx,dz)=>[x+c*dx+sn*dz,z-sn*dx+c*dz];const cor=CORES_B[i];
+  for(const dx of[-1.28,1.28]){let q=loc(dx,-1.28);CX('r_madeira',.09,2.62,.09,q[0],1.31,q[1],MADEIRA,ry);
+   q=loc(dx,.62);CX('r_madeira',.09,2.2,.09,q[0],1.1,q[1],MADEIRA,ry);
+   q=loc(dx,-.33);CX('r_madeira',.06,.06,1.95,q[0],1.02,q[1],MADEIRA,ry)}
+  for(let j=0;j<4;j++){const q=loc(0,-.28+j*.195);CX('r_madeira',2.5,.05,.19,q[0],.94,q[1],[.9,.8,.68],ry)}
+  for(let j=0;j<9;j++){const q=loc(-1.05+j*.2625,.4);CX('r_madeira',.26,.82,.035,q[0],.5,q[1],[.78,.68,.56],ry)}
+  {const q=loc(0,.425);CX('tecido',2.5,.2,.04,q[0],.83,q[1],cor,ry)}
+  for(let j=0;j<11;j++){const dx=-1.4+(j+.5)*2.8/11,cc=j%2?[.86,.8,.66]:cor;
+   for(let k2=0;k2<5;k2++){const u=k2/5,v=(k2+1)/5,z0=-1.42+u*2.36,z1=-1.42+v*2.36;
+    const y=q=>2.72-.52*q+Math.sin(q*Math.PI)*.1,y0=y(u),y1=y(v);
+    const q=loc(dx,(z0+z1)/2);
+    const m=B.CreateBox('e',{width:2.8/11+.002,height:.025,depth:Math.hypot(z1-z0,y1-y0)+.012},scene);
+    m.rotation.set(-Math.atan2(y1-y0,z1-z0),0,0);m.rotation.y=ry;m.rotation.order='YXZ';
+    m.position.set(q[0],(y0+y1)/2,q[1]);m.bakeCurrentTransformIntoVertices();gl('tecido').push(tinta(m,cc))}
+   const q=loc(dx,.945);CX('tecido',2.8/11+.002,.17+(j%2?.04:0),.02,q[0],2.12-(j%2?.02:0),q[1],cc.map(v=>v*.9),ry)}
+  PROD[i].forEach((n,j)=>{const q=loc(-.8+j*.8,.04+(j%2)*.06);PECA(n,q[0],1.12,q[1],ry+j*.9)});
+  {let q=loc(-1.75,.35);PECA('caixote',q[0],.05,q[1],ry+.4);q=loc(1.78,.1);PECA('barril',q[0],.05,q[1],ry+.8)}}
+ // lanternas do festival: lampião original em poste de ferro
+ const LANT=[];
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=CENTRO.x+Math.sin(a)*10.5,z=CENTRO.z+Math.cos(a)*10.5;LANT.push({x,z,acesa:false});
-  cil(lantL,.07,2.5,x,1.25,z,FERRO,7);esfera(lantL,.42,x,2.75,z,[.45,.4,.5])}
- lanternas=junta(lantL,'lanternas_festival');
+  CI('r_metal',.07,2.5,x,1.25,z,FERRO,8);PECA('lampiao',x,2.55,z,a,1.6)}
  const lantAcesas=[];
- // prédios
- const predL=[],janelaL=[];
- for(const p of PREDIOS){const c=Math.cos(p.ry),s=Math.sin(p.ry),loc=(dx,dy,dz)=>[p.x+c*dx+s*dz,dy,p.z-s*dx+c*dz];
-  let q=loc(0,p.h/2,0);caixa(predL,p.w,p.h,p.d,q[0],q[1],q[2],p.cor,p.ry);
-  q=loc(0,p.h+.35,0);caixa(predL,p.w+1.2,.7,p.d+1.2,q[0],q[1],q[2],p.cor.map(v=>v*.82),p.ry);
-  for(const sg of[-1,1]){q=loc(0,p.h+1.7,sg*p.d/4);caixa(predL,p.w+1.6,.28,p.d/2+1.4,q[0],q[1],q[2],p.telha,p.ry,0,sg*.62)}
-  q=loc(0,1.55,p.d/2+.06);caixa(predL,2.1,3.1,.18,q[0],q[1],q[2],[.3,.18,.1],p.ry);
-  q=loc(0,3.55,p.d/2+.1);caixa(predL,Math.min(p.w-2,8),.85,.16,q[0],q[1],q[2],p.telha,p.ry);
-  for(let andar=0;andar<Math.floor(p.h/3.4);andar++)for(let j=0;j<Math.floor(p.w/3);j++){const dx=-p.w/2+2+j*3;if(andar===0&&Math.abs(dx)<1.8)continue;
-   q=loc(dx,2.2+andar*3.4,p.d/2+.07);caixa(janelaL,1.15,1.6,.1,q[0],q[1],q[2],[1,.8,.5],p.ry)}
-  for(const sg of[-1,1]){q=loc(sg*(p.w/2+.07),p.h*.55,0);caixa(janelaL,.1,1.6,1.15,q[0],q[1],q[2],[1,.8,.5],p.ry)}
-  q=loc(p.w/2-1.4,p.h+2.2,-p.d/4);caixa(predL,.8,2.2,.8,q[0],q[1],q[2],[.55,.4,.34],p.ry)}
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x=CENTRO.x+Math.sin(a)*62,z=CENTRO.z+Math.cos(a)*58;
-  if(z<118)continue;cil(pedra,9,7,x,2.2,z,[.26,.42,.26],10,2.5);esfera(pedra,5,x+4,5.5,z+2,[.3,.48,.28])}
- for(const s of[-1,1]){caixa(pedra,.7,6.5,.7,20+s*6.4,3.25,113,[.55,.46,.38]);esfera(luz,.4,20+s*6.4,6.9,113,[1,.78,.42])}
- caixa(pedra,13.6,.8,.8,20,6.7,113,[.5,.36,.24]);caixa(pedra,7,1,.25,20,5.7,112.6,[.42,.2,.3]);
+ // prédios: fachada de reboco tingido, base de silhar, janelas de verdade, telha/ardósia
+ for(const p of PREDIOS){const c=Math.cos(p.ry),sn=Math.sin(p.ry),loc=(dx,dy,dz)=>[p.x+c*dx+sn*dz,dy,p.z-sn*dx+c*dz];
+  const cor=p.cor.map(v=>Math.min(1,v*1.35)),telhaMat=PREDIOS.indexOf(p)%3===2?'r_ardosia':'r_telha';
+  let q=loc(0,p.h/2,0);CX('r_reboco',p.w,p.h,p.d,q[0],q[1],q[2],cor,p.ry);
+  q=loc(0,.65,0);CX('r_silhar',p.w+.35,1.3,p.d+.35,q[0],q[1],q[2],[1,1,1],p.ry);
+  q=loc(0,p.h+.18,0);CX('r_granito',p.w+1,.36,p.d+1,q[0],q[1],q[2],[1,1,1],p.ry);
+  for(const sg of[-1,1]){q=loc(0,p.h+1.55,sg*p.d/4);CX(telhaMat,p.w+1.8,.24,p.d/2+1.7,q[0],q[1],q[2],[1,1,1],p.ry,0,sg*.6)}
+  q=loc(0,p.h+2.62,0);CX('r_granito',p.w+1.2,.22,.5,q[0],q[1],q[2],[1,1,1],p.ry);
+  q=loc(p.w/2-1.6,p.h+2.4,-p.d/4);CX('r_tijolo',.85,2.4,.85,q[0],q[1],q[2],[1,1,1],p.ry);
+  // porta de madeira com moldura de pedra e degrau
+  q=loc(0,1.55,p.d/2+.08);CX('r_madeira',2.1,3.1,.16,q[0],q[1],q[2],[.62,.45,.3],p.ry);
+  q=loc(0,3.25,p.d/2+.14);CX('r_granito',2.7,.32,.24,q[0],q[1],q[2],[1,1,1],p.ry);
+  for(const sg of[-1,1]){q=loc(sg*1.22,1.6,p.d/2+.12);CX('r_granito',.34,3.3,.2,q[0],q[1],q[2],[1,1,1],p.ry)}
+  q=loc(0,.12,p.d/2+.55);CX('r_granito',3,.24,1.1,q[0],q[1],q[2],[1,1,1],p.ry);
+  q=loc(0,3.85,p.d/2+.16);CX('r_madeira',Math.min(p.w-2,8.5),.9,.14,q[0],q[1],q[2],[.5,.36,.24],p.ry);
+  // vitrine no térreo, janelas com caixilho e veneziana nos andares
+  for(const sg of[-1,1]){const dx=sg*(p.w/4+1.1);q=loc(dx,1.75,p.d/2+.07);CX('r_vitrine',3.1,2.5,.12,q[0],q[1],q[2],[1,1,1],p.ry);
+   q=loc(dx,3.12,p.d/2+.12);CX('r_madeira',3.4,.22,.18,q[0],q[1],q[2],[.55,.4,.28],p.ry);
+   q=loc(dx,3.42,p.d/2+.55);CX('tecido',3.5,.08,1.15,q[0],q[1],q[2],p.telha.map(v=>Math.min(1,v*1.6)),p.ry,0,.42)}
+  for(let andar=1;andar<Math.floor(p.h/3.2);andar++)for(let j=0;j<Math.floor(p.w/3);j++){
+   const dx=-p.w/2+2+j*3,y=1.1+andar*3.2;if(y>p.h-1.2)continue;
+   q=loc(dx,y,p.d/2+.07);CX('r_janela',1.2,1.7,.1,q[0],q[1],q[2],[1,1,1],p.ry);
+   q=loc(dx,y+.95,p.d/2+.12);CX('r_granito',1.5,.16,.2,q[0],q[1],q[2],[1,1,1],p.ry);
+   q=loc(dx,y-.95,p.d/2+.16);CX('r_granito',1.55,.14,.3,q[0],q[1],q[2],[1,1,1],p.ry);
+   for(const sg of[-1,1]){q=loc(dx+sg*.88,y,p.d/2+.09);CX('r_madeira',.5,1.7,.07,q[0],q[1],q[2],[.45,.52,.42],p.ry)}}
+  for(const sg of[-1,1])for(let andar=1;andar<Math.floor(p.h/3.2);andar++){const y=1.1+andar*3.2;if(y>p.h-1.2)continue;
+   for(const dz of[-p.d/4,p.d/4]){q=loc(sg*(p.w/2+.07),y,dz);CX('r_janela',.1,1.6,1.15,q[0],q[1],q[2],[1,1,1],p.ry)}}
+  PECA('floreira',p.porta.x+Math.cos(p.ry)*2.1,.05,p.porta.z-Math.sin(p.ry)*2.1,p.ry);
+  PECA('lampiao',p.porta.x-Math.cos(p.ry)*1.9,2.9,p.porta.z+Math.sin(p.ry)*1.9,p.ry,1.5)}
+ // fundo: quarteirões distantes com janelas acesas e árvores, como o fundo da cidade antiga
+ for(let i=0;i<10;i++){const a=i/16*Math.PI*2+.12,x=CENTRO.x+Math.sin(a)*64,z=CENTRO.z+Math.cos(a)*60;
+  if(z<116)continue;const h=13+((i*53)%10),w=15+((i*37)%8);
+  CX('r_fundo',w,h,12,x,h/2,z,[1,1,1],a+Math.PI);
+  CX('r_ardosia',w+1.4,.3,13,x,h+1.4,z,[1,1,1],a+Math.PI,0,.5);
+  PECA(i%2?'arvore_a':'arvore_b',CENTRO.x+Math.sin(a+.18)*52,0,CENTRO.z+Math.cos(a+.18)*49,a*3,1.25)}
+ // portão da avenida em pedra e madeira
+ for(const sg of[-1,1]){CX('r_silhar',.85,6.5,.85,20+sg*6.4,3.25,113,[1,1,1]);
+  CX('r_granito',1.15,.4,1.15,20+sg*6.4,6.65,113,[1,1,1]);PECA('lampiao',20+sg*6.4,6.9,113,0,1.7)}
+ CX('r_madeira',13.8,.75,.7,20,6.55,113,[.72,.56,.4]);
+ CX('r_madeira',7.4,1.05,.2,20,5.55,112.6,[.6,.44,.3]);
 
- // ---------- canal a oeste da Praça Grande ----------
- caixa(solo,26,.1,76,-42,-.05,156,GRAMA2);
- caixa(pedra,9,.14,72,-39,.02,156,[.35,.65,.9]);                 // água do canal
- caixa(pedra,1.2,.7,72,-34.2,.3,156,PEDRA2);caixa(pedra,1.2,.7,72,-43.8,.3,156,PEDRA2);
- caixa(pedra,4,.16,72,-31.6,.06,156,PEDRA);                    // caminho de sirga
- for(const bz of[140,164]){caixa(pedra,13,.35,3.4,-39,.55,bz,MADEIRA);
-  for(const sg of[-1,1])caixa(pedra,13,.14,.18,-39,1.25,bz+sg*1.6,MADEIRA);
-  for(const bx of[-43,-39,-35])caixa(pedra,.35,1.1,.35,bx,.2,bz,FERRO)}
- for(let i=0;i<26;i++){const z=124+i*2.7,x=i%2?-35.2:-42.8;
-  cil(pedra,.05,1.5,x,.7,z,[.3,.52,.3],6);esfera(pedra,.22,x,1.55,z,[.55,.62,.34])}
- // eclusa ao norte do canal
- caixa(pedra,10,2.6,1.2,-39,1.1,190,[.5,.46,.42]);
- for(const sg of[-1,1]){caixa(pedra,4.6,2.2,.3,-39+sg*2.2,1,188.6,MADEIRA,sg*.5);
-  cil(pedra,.16,3.4,-39+sg*4.6,1.7,188.6,FERRO,8);esfera(luz,.3,-39+sg*4.6,3.6,188.6,[1,.78,.42])}
- caixa(pedra,5,.3,3,-31.5,.18,132,MADEIRA);                    // píer do barco
- const barcoL=[];caixa(barcoL,2.2,.7,6.5,0,.35,0,[.5,.3,.18]);
- caixa(barcoL,1.8,.5,1.6,0,.75,-2.2,[.62,.4,.24]);caixa(barcoL,1.8,.16,3.4,0,1.35,.4,[.72,.3,.24]);
- for(const sg of[-1,1])caixa(barcoL,.14,1.1,.14,sg*.8,.95,.4,MADEIRA);
- esfera(barcoL,.24,0,1.7,-3,[1,.78,.42]);
- const barco=junta(barcoL,'barco_canal');barco.visible=false;
+ // ---------- canal a oeste, nos mesmos materiais ----------
+ CX('r_laje',26,.1,76,-42,-.06,156,[.8,.85,.76]);
+ CX('agua',9,.14,72,-39,.0,156,[1,1,1]);
+ CX('r_silhar',1.3,.85,72,-34.1,.32,156,[1,1,1]);CX('r_silhar',1.3,.85,72,-43.9,.32,156,[1,1,1]);
+ CX('r_paralelepipedo',4.2,.16,72,-31.4,.05,156,[.94,.92,.88]);
+ CX('r_laje',3.6,.14,72,-46.6,.04,156,[.88,.9,.84]);
+ for(const bz of[140,164]){for(let i=0;i<7;i++)CX('r_madeira',1.9,.3,3.4,-44.4+i*1.85,.55,bz,[.9,.78,.62]);
+  for(const sg of[-1,1]){CX('r_madeira',13,.13,.16,-39,1.3,bz+sg*1.6,MADEIRA);
+   for(const bx of[-44.5,-41,-39,-37,-33.5])CX('r_madeira',.14,.85,.14,bx,.95,bz+sg*1.6,MADEIRA)}
+  for(const bx of[-43,-39,-35])CX('r_pedra',.55,1.1,.55,bx,.1,bz,[1,1,1])}
+ for(let i=0;i<10;i++){const z=126+i*4.1,x=i%2?-35.4:-42.6;
+  PECA('arbusto',x,.1,z,i*1.3,[.9,1.5,.9]);
+  if(i%3===0)PECA('floreira',-31.4,.14,z+1.6,Math.PI/2)}
+ for(let i=0;i<7;i++)PECA(i%2?'arvore_b':'arvore_a',-48.5,0,128+i*9.5,i*2.1,1.1);
+ // eclusa de pedra e madeira ao norte
+ CX('r_pedra',10.4,2.7,1.3,-39,1.15,190,[1,1,1]);
+ for(const sg of[-1,1]){CX('r_madeira',4.6,2.3,.28,-39+sg*2.2,1.05,188.6,[.75,.6,.45],sg*.5);
+  CI('r_metal',.17,3.5,-39+sg*4.7,1.75,188.6,FERRO,10);PECA('lampiao',-39+sg*4.7,3.6,188.6,0,1.6)}
+ for(let i=0;i<6;i++)CX('r_madeira',4.6,.24,1.5,-31.5,.16,130.6+i*.55,[.9,.78,.62]);
+ const bairro=juntaGrupos('praca_grande');
+ // placa "Praça Grande" no portão e no início da avenida: entrada óbvia a pé
+ {const dt=new B.DynamicTexture('placa_praca',{width:1024,height:160},scene,false);
+  const cx=dt.getContext();cx.fillStyle='#5a4028';cx.fillRect(0,0,1024,160);
+  cx.strokeStyle='#d9b878';cx.lineWidth=8;cx.strokeRect(14,14,996,132);
+  cx.fillStyle='#f6e3b8';cx.font='600 84px Georgia,serif';cx.textAlign='center';
+  cx.textBaseline='middle';cx.fillText('Praça Grande',512,84);dt.update();
+  const mp=new B.PBRMaterial('placa_praca',scene);mp.albedoTexture=dt;
+  mp.emissiveTexture=dt;mp.emissiveIntensity=.35;mp.metallic=0;mp.roughness=.8;mp.metadata={};mp.sideOrientation=2;
+  for(const[w,h,x,y,z,ry]of[[7.2,1.05,20,5.55,112.45,Math.PI],[3.4,.55,14.6,2.5,103.5,Math.PI]]){
+   const pl=B.CreatePlane('placa_praca',{width:w,height:h},scene);
+   pl.position.set(x,y,z);pl.rotation.y=ry;pl.material=mp;pl.isPickable=false;
+   pl.setEnabled(false);Ex.malhas.push(pl);bairro.push(pl)}}
+ // barco de madeira do canal (nó próprio, porque navega)
+ CX('r_madeira',2.2,.75,6.5,0,.38,0,[.8,.62,.45]);
+ CX('r_madeira',1.9,.18,6.9,0,.82,0,[.95,.82,.66]);
+ CX('r_madeira',1.8,.55,1.6,0,.95,-2.2,[.88,.7,.52]);
+ for(const sg of[-1,1])CX('r_madeira',.15,1.15,.15,sg*.82,1.35,.4,MADEIRA);
+ CX('tecido',1.95,.1,3.5,0,1.95,.4,[.68,.24,.2]);
+ PECA('lampiao',0,1.75,-3.1,0,1.4);PECA('caixote_pequeno',.45,1.05,2.2,.5);
+ const barco=new B.TransformNode('barco_canal',scene);
+ for(const m of juntaGrupos('barco')){m.parent=barco;m.setEnabled(true)}
+ barco.setEnabled(false);bairro.push(barco);
  let passeio=null;
- const mSolo=junta(solo,'solo_praca_grande'),mPedra=junta(pedra,'praca_grande'),mPred=junta(predL,'predios_praca_grande'),mLuz=junta([...luz,...janelaL],'luzes_praca_grande',mtLuz);
- const bairro=[mSolo,mPedra,mPred,mLuz,palco,barracas,lanternas,barco].filter(Boolean);
+ const palco=null,barracas=null,lanternas=null;
 
- // ---------- interiores ----------
+ // ---------- interiores, nos mesmos materiais ----------
  const interiores=new Map();
- for(const p of PREDIOS){const l=[],ll=[],ix=p.ix;
-  caixa(l,19,.12,15,ix,-.06,0,[.58,.46,.34]);caixa(l,19,4.8,.35,ix,2.4,7.2,p.cor.map(v=>v*.9));
-  caixa(l,.35,4.8,15,ix-9.4,2.4,0,p.cor.map(v=>v*.82));caixa(l,.35,4.8,15,ix+9.4,2.4,0,p.cor.map(v=>v*.82));
-  caixa(l,8,4.8,.35,ix-5.5,2.4,-7.2,p.cor.map(v=>v*.9));caixa(l,8,4.8,.35,ix+5.5,2.4,-7.2,p.cor.map(v=>v*.9));
-  caixa(l,3,1.7,.35,ix,3.95,-7.2,p.cor.map(v=>v*.9));
-  for(let j=0;j<4;j++)caixa(ll,1.5,1.9,.1,ix-6.6+j*4.4,2.9,7.0,[1,.82,.52]);
-  for(let j=0;j<5;j++)esfera(ll,.2,ix-6+j*3,4.25,0,[1,.76,.4]);
-  // mobília por tipo
-  if(p.id==='teatro'){caixa(l,13,1,4.5,ix,.5,4.6,MADEIRA);caixa(l,13,3.6,.3,ix,2.8,6.8,[.5,.16,.3]);
-   for(let r=0;r<3;r++)for(let j=0;j<6;j++)caixa(l,1.1,.55,.9,ix-5+j*2,.35,-3.4+r*1.7,[.55,.2,.28])}
-  else if(p.id==='mercado'||p.id==='flores'){for(let j=0;j<3;j++){caixa(l,4.6,1.05,1.5,ix-5.4+j*5.4,.53,2.8,MADEIRA);
-    for(let q=0;q<5;q++)esfera(l,.3,ix-7+j*5.4+q*.85,1.35,2.8,[[.9,.55,.2],[.5,.8,.9],[.85,.4,.5],[.95,.85,.4],[.6,.85,.5]][q])}
-   caixa(l,10,1.1,1.3,ix,.55,5.8,MADEIRA)}
-  else if(p.id==='torre'){cil(l,2.2,3.4,ix,1.7,4.4,[.4,.34,.58],16);for(let j=0;j<6;j++){const a=j/6*Math.PI*2;esfera(ll,.3,ix+Math.sin(a)*2.5,3.9,4.4+Math.cos(a)*2.5,[.75,.55,1])}
-   for(let j=0;j<4;j++)caixa(l,1.2,2.6,.7,ix-7+j*4.6,1.3,6.4,[.36,.28,.2])}
-  else if(p.id==='cha'){for(let j=0;j<4;j++){const x=ix-5.4+(j%2)*10.8,z=-1.5+Math.floor(j/2)*4.6;cil(l,1.05,.12,x,.82,z,[.85,.8,.72],14);cil(l,.12,.8,x,.4,z,FERRO,8);
-    caixa(l,.75,.8,.75,x-1.5,.4,z,[.5,.36,.24]);caixa(l,.75,.8,.75,x+1.5,.4,z,[.5,.36,.24])}caixa(l,11,1.1,1.3,ix,.55,5.9,MADEIRA)}
-  else if(p.id==='oficina'){for(let j=0;j<3;j++){caixa(l,3.6,.95,1.5,ix-5+j*5,.48,3.4,[.42,.4,.38]);
-    cil(l,.55,.28,ix-6+j*5,1.25,3.4,FERRO,14);cil(l,.55,.28,ix-4+j*5,1.25,3.4,FERRO,14)}caixa(l,12,2.2,.4,ix,1.6,6.7,[.5,.44,.38])}
-  else{for(let j=0;j<5;j++){caixa(l,3.1,3.4,.65,ix-7+j*3.5,1.7,6.5,MADEIRA);
-    for(let q=0;q<6;q++)caixa(l,.34,1.15,.4,ix-8.1+j*3.5+q*.45,1.15,6.1,[[.6,.25,.2],[.25,.4,.6],[.3,.55,.35],[.75,.6,.3],[.5,.3,.6],[.7,.45,.25]][q])}
-   caixa(l,5,.9,2,ix,.45,1.5,MADEIRA)}
-  const m=junta(l,'interior_'+p.id),ml=junta(ll,'interior_luz_'+p.id,mtLuz);
-  interiores.set(p.id,[m,ml].filter(Boolean))}
-
+ for(const p of PREDIOS){const ix=p.ix,cor=p.cor.map(v=>Math.min(1,v*1.3));
+  CX('r_madeira',19,.12,15,ix,-.06,0,[.9,.78,.62]);
+  CX('r_reboco',19,4.8,.35,ix,2.4,7.2,cor);
+  CX('r_reboco',.35,4.8,15,ix-9.4,2.4,0,cor.map(v=>v*.9));CX('r_reboco',.35,4.8,15,ix+9.4,2.4,0,cor.map(v=>v*.9));
+  CX('r_reboco',8,4.8,.35,ix-5.5,2.4,-7.2,cor);CX('r_reboco',8,4.8,.35,ix+5.5,2.4,-7.2,cor);
+  CX('r_reboco',3,1.7,.35,ix,3.95,-7.2,cor);
+  CX('r_silhar',19,.9,.4,ix,.45,7.15,[1,1,1]);
+  for(let j=0;j<4;j++)CX('r_janela',1.5,1.9,.1,ix-6.6+j*4.4,2.9,7.0,[1,1,1]);
+  for(let j=0;j<5;j++)PECA('lampiao',ix-6+j*3,4.1,0,j,1.5);
+  if(p.id==='teatro'){CX('r_madeira',13,1,4.5,ix,.5,4.6,MADEIRA);CX('tecido',13,3.6,.3,ix,2.8,6.8,[.5,.16,.3]);
+   for(let r=0;r<3;r++)for(let j=0;j<6;j++)CX('tecido',1.1,.55,.9,ix-5+j*2,.35,-3.4+r*1.7,[.55,.2,.28])}
+  else if(p.id==='mercado'||p.id==='flores'){for(let j=0;j<3;j++){CX('r_madeira',4.6,1.05,1.5,ix-5.4+j*5.4,.53,2.8,MADEIRA);
+    PECA(p.id==='flores'?'vaso':'cesto_frutas',ix-6.6+j*5.4,1.2,2.8,j);PECA('caixote_pequeno',ix-5.4+j*5.4,1.2,2.8,j*2);PECA(p.id==='flores'?'vaso':'lampiao',ix-4.2+j*5.4,1.2,2.8,j*3)}
+   CX('r_madeira',10,1.1,1.3,ix,.55,5.8,MADEIRA);PECA('barril',ix-6.2,.02,5.6,.4);PECA('caixote',ix+6.2,.02,5.6,.9)}
+  else if(p.id==='torre'){CI('r_pedra',2.2,3.4,ix,1.7,4.4,[.85,.8,.95],18);
+   for(let j=0;j<6;j++){const a=j/6*Math.PI*2;ES('luz',.3,ix+Math.sin(a)*2.5,3.9,4.4+Math.cos(a)*2.5,[.75,.55,1])}
+   for(let j=0;j<4;j++){CX('r_madeira',1.2,2.6,.7,ix-7+j*4.6,1.3,6.4,MADEIRA);PECA('livros',ix-7+j*4.6,2.75,6.4,j)}}
+  else if(p.id==='cha'){for(let j=0;j<4;j++){const x=ix-5.4+(j%2)*10.8,z=-1.5+Math.floor(j/2)*4.6;
+    CI('r_granito',1.05,.12,x,.82,z,[1,1,1],16);CI('r_metal',.12,.8,x,.4,z,FERRO,8);
+    PECA('cadeira',x-1.6,.02,z,Math.PI/2);PECA('cadeira',x+1.6,.02,z,-Math.PI/2);PECA('vaso',x,.95,z,j)}
+   CX('r_madeira',11,1.1,1.3,ix,.55,5.9,MADEIRA)}
+  else if(p.id==='oficina'){for(let j=0;j<3;j++){CX('r_madeira',3.6,.95,1.5,ix-5+j*5,.48,3.4,MADEIRA);
+    CI('r_metal',.55,.28,ix-6+j*5,1.25,3.4,FERRO,16);CI('r_metal',.55,.28,ix-4+j*5,1.25,3.4,FERRO,16);
+    PECA('caixote',ix-5+j*5,1.05,3.4,j)}
+   CX('r_concreto',12,2.2,.4,ix,1.6,6.7,[1,1,1]);PECA('bicicleta',ix+7.6,.02,4.5,.6)}
+  else{for(let j=0;j<5;j++){CX('r_madeira',3.1,3.4,.65,ix-7+j*3.5,1.7,6.5,MADEIRA);
+    for(let q=0;q<3;q++)PECA('livros',ix-7.9+j*3.5+q*.9,.75+q*.85,6.05,q+j)}
+   CX('r_madeira',5,.9,2,ix,.45,1.5,MADEIRA);PECA('livros',ix-1.2,1.05,1.5,.4);PECA('lampiao',ix+1.6,1.05,1.5,0,1.4)}
+  interiores.set(p.id,juntaGrupos('interior_'+p.id))}
 
  // ---------- segredos: seis fragmentos, página perdida e sala oculta ----------
- const salaL=[],salaLuz=[];
- caixa(salaL,19,.12,15,2050,-.06,0,[.42,.36,.3]);caixa(salaL,19,4.8,.35,2050,2.4,7.2,[.4,.34,.44]);
- caixa(salaL,.35,4.8,15,2040.6,2.4,0,[.36,.3,.4]);caixa(salaL,.35,4.8,15,2059.4,2.4,0,[.36,.3,.4]);
- caixa(salaL,8,4.8,.35,2044.5,2.4,-7.2,[.4,.34,.44]);caixa(salaL,8,4.8,.35,2055.5,2.4,-7.2,[.4,.34,.44]);
- caixa(salaL,3,1.7,.35,2050,3.95,-7.2,[.4,.34,.44]);
- cil(salaL,1.1,1.1,2050,.55,4.6,[.55,.48,.4],14);
- caixa(salaLuz,1.3,.08,.95,2050,1.18,4.6,[1,.9,.66]);
- for(let j=0;j<6;j++){const a=j/6*Math.PI*2;esfera(salaLuz,.26,2050+Math.sin(a)*3.4,2.6,4.6+Math.cos(a)*3.4,[.75,.55,1])}
- for(let j=0;j<4;j++)caixa(salaL,2.6,3.2,.6,2043.5+j*4.4,1.6,6.6,MADEIRA);
- const salaOculta=[junta(salaL,'sala_oculta'),junta(salaLuz,'sala_oculta_luz',mtLuz)].filter(Boolean);
+ CX('r_pedra',19,.12,15,2050,-.06,0,[.8,.78,.85]);CX('r_pedra',19,4.8,.35,2050,2.4,7.2,[.75,.72,.85]);
+ CX('r_pedra',.35,4.8,15,2040.6,2.4,0,[.7,.68,.8]);CX('r_pedra',.35,4.8,15,2059.4,2.4,0,[.7,.68,.8]);
+ CX('r_pedra',8,4.8,.35,2044.5,2.4,-7.2,[.75,.72,.85]);CX('r_pedra',8,4.8,.35,2055.5,2.4,-7.2,[.75,.72,.85]);
+ CX('r_pedra',3,1.7,.35,2050,3.95,-7.2,[.75,.72,.85]);
+ CI('r_granito',1.1,1.1,2050,.55,4.6,[1,1,1],16);
+ CX('luz',1.3,.08,.95,2050,1.18,4.6,[1,.9,.66]);
+ for(let j=0;j<6;j++){const a=j/6*Math.PI*2;ES('luz',.26,2050+Math.sin(a)*3.4,2.6,4.6+Math.cos(a)*3.4,[.75,.55,1])}
+ for(let j=0;j<4;j++){CX('r_madeira',2.6,3.2,.6,2043.5+j*4.4,1.6,6.6,MADEIRA);PECA('livros',2043.5+j*4.4,1.1,6.2,j)}
+ const salaOculta=juntaGrupos('sala_oculta');
  const FRAGMENTOS=[
   {id:'canal',nome:'fragmento do canal',x:-39,z:140,txt:'“...onde a água passa devagar, a página dorme em seis pedaços...”'},
   {id:'poste',nome:'fragmento do poste',x:-4,z:-2,noite:true,txt:'“...quem guarda a luz dos postes guarda também o caminho...”'},
@@ -205,6 +294,18 @@ export function criarExpansao(scene,k){
   q.e.m.p.set(q.x,0,q.z);q.e.m.giro=q.ry;
   q.e.m.fazer(i%3===0?'Aceno':i%3===1?'Fala1':'Idle',.4,1.15)})};
  const tirarMultidao=()=>{for(const q of multidao)q.e.visivel=false};
+ // vida de todo dia: sem evento, o público vira morador passeando pela praça
+ const ROTAS=[[20,138],[8,146],[6,158],[12,166],[20,164],[30,166],[38,156],[34,144],[26,139],[-24,140],[-29,152],[-24,164]];
+ const vidaPraca=dt=>{const dia=Re.hora>=7&&Re.hora<19.5;
+  multidao.forEach((q,i)=>{if(!dia||i>=8){q.e.visivel=false;return}
+   if(q.alvo==null){q.alvo=(i*3)%ROTAS.length;q.espera=i*.7;
+    q.x=ROTAS[q.alvo][0];q.z=ROTAS[q.alvo][1];q.e.m.p.set(q.x,0,q.z)}
+   q.e.visivel=true;
+   if(q.espera>0){q.espera-=dt;q.e.m.fazer(i%3?'Fala1':'Idle',.4);return}
+   const[ax,az]=ROTAS[q.alvo],dx=ax-q.x,dz=az-q.z,d=Math.hypot(dx,dz);
+   if(d<.4){q.alvo=(q.alvo+1+(i%3))%ROTAS.length;q.espera=2.5+((i*37)%5);return}
+   const v=1.15*dt;q.x+=dx/d*v;q.z+=dz/d*v;q.ry=Math.atan2(dx,dz);
+   q.e.m.p.set(q.x,0,q.z);q.e.m.giro=q.ry;q.e.m.fazer('Walk',.25,1.1)})};
 
  // ---------- área jogável e colisores ----------
  M.dados.limites.area.push([12,102,28,136],[-34,124,74,192],[-52,120,-28,196],[2050-9,-8,2050+9,8]);
@@ -306,6 +407,8 @@ export function criarExpansao(scene,k){
    return{t:'Passear de barco pelo canal',f:()=>{passeio={t:0};I.dica('O barco desliza pelo canal. Aproveite a vista!',5);som.brilho([523,659,784],.04)}};
   if(!festivalHoje()&&Re.hora>=16&&Re.hora<18.5&&dist(p,CENTRO.x,CENTRO.z)<18&&p.y<3)
    return{t:'Festival de Magia: hoje não tem',f:()=>I.dica('O Festival de Magia acontece em dias pares, às 16h. Amanhã tem lanternas acesas',6)};
+  if(!Ex.avisouEntrada&&p.z>96&&p.z<112&&Math.abs(p.x-20)<14){Ex.avisouEntrada=true;
+   I.dica('Siga a avenida de pedra até o portão: é a entrada da Praça Grande (também está no mapa)',7)}
   const ev=eventoDe();
   if(ev&&ev.id==='piquenique'&&dist(p,ev.onde.x,ev.onde.z)<10&&p.y<3){
    if(Ex.eventoFeito.piquenique===Re.dia)return{t:'Piquenique de hoje já aproveitado',f:()=>I.dica('Domingo que vem tem piquenique de novo no canal',4)};
@@ -338,6 +441,8 @@ export function criarExpansao(scene,k){
 
  Ex.marca=()=>{if(Ex.dentroFlag||k.dentroBase())return[];
   const l=[{nome:'Praça Grande',sempre:1,x:CENTRO.x,z:CENTRO.z,cor:'#ffc35e',r:8}];
+  if(!Ex.avisouEntrada&&p.z>96&&p.z<112&&Math.abs(p.x-20)<14){Ex.avisouEntrada=true;
+   I.dica('Siga a avenida de pedra até o portão: é a entrada da Praça Grande (também está no mapa)',7)}
   const ev=eventoDe();if(ev)l.push({nome:ev.nome,sempre:1,x:ev.onde.x,z:ev.onde.z,cor:'#ff9a5e',r:7});
   if(Re.noite())for(const e of criaturas)if(e.vivo()&&e.acordado)l.push({nome:'Mariposa de poste',sempre:1,x:e.p.x,z:e.p.z,cor:'#b48cff',r:6});
   return l};
@@ -462,7 +567,7 @@ export function criarExpansao(scene,k){
   FRAGMENTOS.forEach((f,i)=>{const m=fragMeshes[i];if(!m)return;
    const ve=pertoBairro&&!Ex.fragmentos.includes(f.id)&&(!f.noite||Re.noite());
    m.visible=ve;m.setEnabled(ve)});
-  barco.visible=pertoBairro;barco.setEnabled(pertoBairro);
+  barco.setEnabled(pertoBairro);
   if(passeio){passeio.t+=dt;const u=passeio.t/26,zz=132+Math.sin(u*Math.PI)*52;
    barco.position.set(-39,.12,zz);barco.rotation.y=u<.5?0:Math.PI;
    P.ir(new V(-39,1.05,zz),u<.5?0:Math.PI);C.giro=u<.5?0:Math.PI;
@@ -470,6 +575,8 @@ export function criarExpansao(scene,k){
     if(Ex.feitos.barco!==Re.dia){Ex.feitos.barco=Re.dia;pagar(14,'Passeio de barco completo: R$ 14 de gorjeta do barqueiro')}
     else I.dica('Fim do passeio pelo canal',4)}}
   else barco.position.set(-39,.12,132);
+  if(!Ex.avisouEntrada&&p.z>96&&p.z<112&&Math.abs(p.x-20)<14){Ex.avisouEntrada=true;
+   I.dica('Siga a avenida de pedra até o portão: é a entrada da Praça Grande (também está no mapa)',7)}
   const ev=eventoDe();
   if(ev!==eventoAtual){eventoAtual=ev;show=null;
    if(ev){if(ev.id==='show')porMultidao(20,161,estreia()?10:7,{x:20,z:170});
@@ -479,6 +586,7 @@ export function criarExpansao(scene,k){
     if(dist(p,CENTRO.x,CENTRO.z)<70&&avisoEvento!==ev.id+Re.dia){avisoEvento=ev.id+Re.dia;
      I.dica('Começou: '+ev.nome+' na Praça Grande',6);som.brilho([523,659,784,1047],.04)}}
    else tirarMultidao()}
+  if(!ev&&pertoBairro)vidaPraca(dt);else if(!ev)tirarMultidao();
   for(const p of PREDIOS)if(donos[p.id])donos[p.id].visivel=Ex.dentroFlag&&Ex.dentroId===p.id;
   if(ev&&pertoBairro)for(const q of multidao){q.e.m.giro=q.ry+Math.sin(t*1.4+q.fase)*.18}
   if(show){show.t+=dt;if(show.t>show.alvo+.55){show.t=0;show.alvo=1.1+Math.random()*.9;I.dica('A nota passou. Prepare a próxima palma…',2.5)}
@@ -490,5 +598,5 @@ export function criarExpansao(scene,k){
    if(runas.t<.2)runas.brilhou=false}
  };
  Ex.testar={PREDIOS,CENTRO,RAIO,EVENTOS,eventoDe,LANT,BARRACAS,entrar,sair,postesPraca,
-  bairro,interiores,criaturas,FRAGMENTOS,salaOculta,barco:()=>barco,passeio:()=>passeio,multidao:()=>multidao.filter(q=>q.e.visivel).length,donos:()=>donos};
+  bairro,interiores,criaturas,FRAGMENTOS,salaOculta,barco:()=>barco,passeio:()=>passeio,multidao:()=>multidao.filter(q=>q.e.visivel).length,vidaPraca:()=>multidao.filter(q=>q.e.visivel).length,donos:()=>donos};
  return Ex}

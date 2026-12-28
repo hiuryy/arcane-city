@@ -6,7 +6,7 @@ export {
  CharacterSupportedState, Color3, Color4, ColorCurves, Constants,
  CreateBox, CreateCylinder, CreateDisc, CreateGround, CreateIcoSphere,
  CreateLathe, CreatePlane, CreatePolyhedron, CreateSphere, CreateTorus,
- DefaultRenderingPipeline, DirectionalLight, Effect, EffectRenderer,
+ DefaultRenderingPipeline, DirectionalLight, DynamicTexture, Effect, EffectRenderer,
  EffectWrapper, Engine, FreeCamera, Geometry, HDRFiltering, HavokPlugin,
  ImageProcessingConfiguration, LoadAssetContainerAsync, Material,
  MaterialPluginBase, Matrix, Mesh, MirrorTexture, MultiMaterial,

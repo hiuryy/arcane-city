@@ -5,6 +5,7 @@
 // consequência: o segredo continua valendo. Tudo é recuperável.
 import * as B from './bab.js';
 import {reais} from './trabalhos.js';
+import {material} from './materiais.js';
 import {PREDIOS} from './expansao.js';
 
 const V=B.Vector3,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -86,7 +87,7 @@ export function criarConsequencia(scene,k){
  // ---------- objetos destrutíveis ----------
  const mt=new B.PBRMaterial('consequencia',scene);mt.metallic=0;mt.roughness=.9;mt.metadata={};
  const pinta=(m,c)=>{const n=m.getTotalVertices(),a=new Float32Array(n*4);
-  for(let i=0;i<n;i++)a.set([c[0]*.44,c[1]*.44,c[2]*.44,1],i*4);m.setVerticesData('color',a);return m};
+  for(let i=0;i<n;i++)a.set([c[0]*.55,c[1]*.55,c[2]*.55,1],i*4);m.setVerticesData('color',a);return m};
  const props=PROPS.map(([nome,x,z,reparo,cor],i)=>{
   const partes=[];
   const caixa=(w,h,d,dx,dy,dz,c)=>{const m=B.CreateBox('cq',{width:w,height:h,depth:d},scene);
@@ -103,7 +104,7 @@ export function criarConsequencia(scene,k){
    const e=B.CreateSphere('cq',{diameter:.42,segments:8},scene);e.position.set(0,3.25,0);
    e.bakeCurrentTransformIntoVertices();partes.push(pinta(e,[1,.78,.42]))}
   else{caixa(.8,.8,.8,0,.4,0,cor);caixa(.86,.1,.86,0,.82,0,[cor[0]*.7,cor[1]*.7,cor[2]*.7])}
-  const m=B.Mesh.MergeMeshes(partes,true,true);m.name='destrutivel_'+nome+'_'+i;m.material=mt;
+  const m=B.Mesh.MergeMeshes(partes,true,true);m.name='destrutivel_'+nome+'_'+i;m.material=material('r_madeira')||mt;
   m.isPickable=false;m.receiveShadows=true;m.position.set(x,0,z);m.setEnabled(false);
   Cq.malhas.push(m);
   return{id:i,nome,x,z,reparo,malha:m,quebrado:false}});

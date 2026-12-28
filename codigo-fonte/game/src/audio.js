@@ -58,7 +58,7 @@ export function criarAudio(){let c=null,mestre,amb,ef,efGain,zum=null;const buf=
   if(amb)amb.gain.setTargetAtTime(mus,c.currentTime,.1);
   if(efGain)efGain.gain.setTargetAtTime(ef,c.currentTime,.05)};
  let modoMusica=null,proxNota=0,passoNota=0;
- const ESCALAS={noite:[220,261.6,329.6,392,493.9],festival:[293.7,369.9,440,587.3,739.9]};
+ const ESCALAS={dia:[293.7,349.2,440,523.3,587.3],noite:[220,261.6,329.6,392,493.9],festival:[293.7,369.9,440,587.3,739.9]};
  let chuvaNo=null;
  A.chuva=on=>{if(!c)return;
   if(on&&!chuvaNo){const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),
