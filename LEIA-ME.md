@@ -80,8 +80,10 @@ O jogo guarda no aparelho os ajustes, o dinheiro, os níveis de trabalho, as cen
 | Erguer e arremessar | Botão Telecinese | E |
 | Soltar | Botão Soltar | Q |
 | Aproximar e afastar | Perto e Longe | Roda do mouse |
-| Lançar chamas, depois de aprender | Botão Chamas | R |
-| Lançar o raio, depois de aprender | Botão Raio | V |
+| Lançar chamas, depois de aprender | Botão grande, com Chamas escolhida | R |
+| Lançar o raio, depois de aprender | Botão grande, com Raio escolhido | V |
+| Trocar de magia | Botão Magias, acima do botão grande | não precisa |
+| Abrir o mapa grande | Tocar no mapa do canto | M |
 | Duelo: golpe | Botão Golpe | J |
 | Duelo: defender | Segurar Defender | Segurar K |
 | Duelo: esquivar | Botão Esquiva | L ou Espaço |
