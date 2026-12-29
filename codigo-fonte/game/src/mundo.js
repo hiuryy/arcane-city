@@ -27,6 +27,15 @@ export async function criarMundo(scene,G,F,aoAvancar=()=>{}){
  const aliviar=m=>{const ix=leve.get(m.name);if(!ix)return null;const x=new B.Mesh(m.name+'_leve',scene);for(const k of m.getVerticesDataKinds())x.setVerticesBuffer(m.getVertexBuffer(k),false);x.setIndices(m.getTotalVertices()<65536?Uint16Array.from(ix):ix,m.getTotalVertices());x.material=m.material;x.metadata={...m.metadata};x.isPickable=false;x.receiveShadows=m.receiveShadows;x.sideOrientation=m.sideOrientation;x.overrideMaterialSideOrientation=m.overrideMaterialSideOrientation;return x};
  for(const ms of fontes.values())for(const m of ms){const x=aliviar(m);if(x){x.isVisible=false;m.addLODLevel(14,x)}}
  for(const m of M.rua){const x=aliviar(m);if(!x)continue;x.parent=m.parent;x.position.copyFrom(m.position);x.rotationQuaternion=m.rotationQuaternion?.clone()||null;x.scaling.copyFrom(m.scaling);x.computeWorldMatrix(true);x.freezeWorldMatrix();x.setBoundingInfo?.(m.getBoundingInfo());x.doNotSyncBoundingInfo=true;x.layerMask=0;m.leve=x;if(M.molhados.includes(m))M.molhados.push(x)}
+ // travessa da Praça Grande: a avenida (x 17..23) atravessa a fileira de
+ // prédios do norte (z 99..124) por uma passagem coberta; sem cortar a
+ // geometria aqui, o portão abria numa parede (print do dono, 28/12)
+ {const corta=m=>{const pos=m.getVerticesData('position'),ix=m.getIndices();if(!pos||!ix)return;
+   const fica=[];for(let k=0;k<ix.length;k+=3){let cx=0,cy=0,cz=0;
+    for(let q=0;q<3;q++){cx+=pos[ix[k+q]*3]/3;cy+=pos[ix[k+q]*3+1]/3;cz+=pos[ix[k+q]*3+2]/3}
+    if(!(cx>16.8&&cx<23.2&&cy>.25&&cy<5.2&&cz>99.2&&cz<123.8))fica.push(ix[k],ix[k+1],ix[k+2])}
+   if(fica.length!==ix.length)m.setIndices(fica)};
+  for(const m of M.rua){corta(m);if(m.leve)corta(m.leve)}}
  M.fontes=fontes;const base=(ms,nome,sombra)=>{const no=new B.TransformNode(nome,scene);no.rotationQuaternion=Q.Identity();no.partes=ms.map(f=>{const i=f.createInstance(nome);i.parent=no;i.isPickable=false;i.position.setAll(0);i.rotationQuaternion=null;i.rotation.setAll(0);return i});return no};
  M.criar=(nome,p,ry=0,e=1)=>{const no=base(fontes.get(nome),nome,SOMBRA.has(nome));no.position.copyFromFloats(...p);no.rotationQuaternion=ry instanceof Q?ry.clone():giro(ry);if(Array.isArray(e))no.scaling.fromArray?.(e)??no.scaling.copyFromFloats(...e);else no.scaling.setAll(e);return no};
  const congelar=no=>{M.corte.push({no,partes:no.partes,p:no.position,ver:ALCANCE[no.name]||38,vis:true});no.computeWorldMatrix(true);for(const i of no.partes){i.computeWorldMatrix(true);i.freezeWorldMatrix();i.doNotSyncBoundingInfo=true}no.freezeWorldMatrix()};
@@ -56,6 +65,13 @@ export async function criarMundo(scene,G,F,aoAvancar=()=>{}){
    const partes=L.map(f=>{let x;if(f.material===pintura){x=f.clone('pint'+i);x.material=mat;x.isVisible=true}else x=f.createInstance('leve'+i);x.parent=no;x.isPickable=false;return x});for(const f of S){const x=f.clone('somb'+i);x.isVisible=true;x.layerMask=0;x.parent=no;x.metadata={semSombra:true};G.projetar(x);x.receiveShadows=false}
    const ob={no,partes,mat,p:no.position,i,vaga:{p:no.position.clone(),q:giro(k.ry)}};ob.corpo=F?.carro(no);if(ob.corpo)ob.corpo.carro=ob;M.carros.push(ob)});
   let atual=-1;M.trocarCarro=pos=>{if(M.dirigido){if(atual===M.dirigido.i)return;pos=M.dirigido.p}let i=-1,d=13;M.carros.forEach((c,k)=>{const x=V.Distance(c.p,pos);if(x<d+(k===atual?2:0)){d=x;i=k}});if(i===atual)return;if(atual>=0)M.carros[atual].partes.forEach(x=>x.setEnabled(true));atual=i;M.carroCheio.setEnabled(i>=0);if(i>=0){const c=M.carros[i];c.partes.forEach(x=>x.setEnabled(false));M.carroCheio.parent=c.no;M.carroCheio.position.setAll(0);M.carroCheio.rotationQuaternion.copyFromFloats(0,0,0,1);for(const x of pcs)x.material=c.mat;M.aoTrocar?.()}}}
+ {const partidas=[];for(const c of caixas){const giro=Math.abs(Math.sin(c.ry||0))>.7,mx=giro?c.m[2]:c.m[0],mz=giro?c.m[0]:c.m[2];
+   const[x0,x1]=[c.c[0]-mx,c.c[0]+mx],[z0,z1]=[c.c[2]-mz,c.c[2]+mz],[y0,y1]=[c.c[1]-c.m[1],c.c[1]+c.m[1]];
+   if((c.ry&&Math.abs(Math.sin(2*c.ry))>.1)||x1<=17||x0>=23||z1<=99||z0>=124||y0>=4.4||y1<=.3){partidas.push(c);continue}
+   if(x0<17)partidas.push({c:[(x0+17)/2,c.c[1],c.c[2]],m:[(17-x0)/2,c.m[1],mz]});
+   if(x1>23)partidas.push({c:[(23+x1)/2,c.c[1],c.c[2]],m:[(x1-23)/2,c.m[1],mz]});
+   if(y1>4.4)partidas.push({c:[20,(4.4+y1)/2,c.c[2]],m:[3,(y1-4.4)/2,mz]})}
+  caixas.length=0;caixas.push(...partidas)}
  const noBairroNovo=c=>c.c&&c.c[2]>112&&c.c[0]>-36&&c.c[0]<76;F?.caixasFixas(caixas.filter(c=>!noBairroNovo(c)));F?.convexos(dados.convexos.filter(p=>!p.some(q=>q[2]>112&&q[0]>-36&&q[0]<76)));M.caixas=caixas;
  // objetos que a telecinese ergue
  // e alguns dentro da biblioteca (que fica deslocada 1000 m em x), para a telecinese valer lá também

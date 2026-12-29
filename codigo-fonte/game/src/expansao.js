@@ -159,11 +159,16 @@ export function criarExpansao(scene,k){
   CX('r_fundo',w,h,12,x,h/2,z,[1,1,1],a+Math.PI);
   CX('r_ardosia',w+1.4,.3,13,x,h+1.4,z,[1,1,1],a+Math.PI,0,.5);
   PECA(i%2?'arvore_a':'arvore_b',CENTRO.x+Math.sin(a+.18)*52,0,CENTRO.z+Math.cos(a+.18)*49,a*3,1.25)}
- // portão da avenida em pedra e madeira
- for(const sg of[-1,1]){CX('r_silhar',.85,6.5,.85,20+sg*6.4,3.25,113,[1,1,1]);
-  CX('r_granito',1.15,.4,1.15,20+sg*6.4,6.65,113,[1,1,1]);PECA('lampiao',20+sg*6.4,6.9,113,0,1.7)}
- CX('r_madeira',13.8,.75,.7,20,6.55,113,[.72,.56,.4]);
- CX('r_madeira',7.4,1.05,.2,20,5.55,112.6,[.6,.44,.3]);
+ // travessa coberta até a Praça Grande: revestimento de pedra por dentro da
+ // fileira de prédios (a geometria foi cortada em mundo.js), arcos nas bocas
+ for(const sg of[-1,1])CX('r_silhar',.5,4.4,25,20+sg*3.25,2.2,111.5,[1,1,1]);
+ CX('r_pedra',7,.5,25,20,4.65,111.5,[.92,.9,.88]);
+ for(let i=0;i<6;i++)CX('r_madeira',6.4,.28,.4,20,4.32,101.5+i*4.2,MADEIRA);
+ for(const bz of[103,111.5,120])for(const sg of[-1,1])PECA('lampiao',20+sg*2.85,3.1,bz,0,1.5);
+ for(const bz of[98.6,124.2]){for(const sg of[-1,1]){CX('r_silhar',.9,5.2,.9,20+sg*3.55,2.6,bz,[1,1,1]);
+   CX('r_granito',1.2,.42,1.2,20+sg*3.55,5.35,bz,[1,1,1]);PECA('lampiao',20+sg*3.55,5.6,bz,0,1.7)}
+  CX('r_granito',8.2,.8,.8,20,5.15,bz,[1,1,1]);
+  CX('r_madeira',7.4,1.05,.2,20,4.35,bz+(bz<110?-.55:.55),[.6,.44,.3])}
 
  // ---------- canal a oeste, nos mesmos materiais ----------
  CX('r_laje',26,.1,76,-42,-.06,156,[.8,.85,.76]);
@@ -184,6 +189,16 @@ export function criarExpansao(scene,k){
  for(const sg of[-1,1]){CX('r_madeira',4.6,2.3,.28,-39+sg*2.2,1.05,188.6,[.75,.6,.45],sg*.5);
   CI('r_metal',.17,3.5,-39+sg*4.7,1.75,188.6,FERRO,10);PECA('lampiao',-39+sg*4.7,3.6,188.6,0,1.6)}
  for(let i=0;i<6;i++)CX('r_madeira',4.6,.24,1.5,-31.5,.16,130.6+i*.55,[.9,.78,.62]);
+ for(const bz of[140,164])for(const sg of[-1,1]){
+  const cxr=sg<0?-32.3:-45.7;
+  CX('r_madeira',5.3,.16,3.4,cxr,.32,bz,[.88,.74,.58],0,sg*.143);
+  for(const rz of[-1.6,1.6])CX('r_madeira',5.3,.12,.14,cxr,.95,bz+rz,MADEIRA,0,sg*.143)}
+ CX('r_laje',46,.08,84,-78,-.09,156,[.78,.82,.74]);
+ for(let i=0;i<5;i++){const z=126+i*15,h=11+((i*41)%7);
+  CX('r_fundo',13,h,12,-72,h/2,z,[1,1,1],Math.PI/2);
+  CX('r_ardosia',14,.3,13,-72,h+1.3,z,[1,1,1],Math.PI/2,0,.5);
+  PECA(i%2?'arvore_a':'arvore_b',-60,0,z+6,i*2.4,1.2)}
+ for(let i=0;i<8;i++)PECA('poste',-50.5,.05,126+i*9,i);
  const bairro=juntaGrupos('praca_grande');
  // placa "Praça Grande" no portão e no início da avenida: entrada óbvia a pé
  {const dt=new B.DynamicTexture('placa_praca',{width:1024,height:160},scene,false);
@@ -193,19 +208,24 @@ export function criarExpansao(scene,k){
   cx.textBaseline='middle';cx.fillText('Praça Grande',512,84);dt.update();
   const mp=new B.PBRMaterial('placa_praca',scene);mp.albedoTexture=dt;
   mp.emissiveTexture=dt;mp.emissiveIntensity=.35;mp.metallic=0;mp.roughness=.8;mp.metadata={};mp.sideOrientation=2;
-  for(const[w,h,x,y,z,ry]of[[7.2,1.05,20,5.55,112.45,Math.PI],[3.4,.55,14.6,2.5,103.5,Math.PI]]){
+  for(const[w,h,x,y,z,ry]of[[7.2,1.05,20,4.35,97.9,Math.PI],[7.2,1.05,20,4.35,124.9,0]]){
    const pl=B.CreatePlane('placa_praca',{width:w,height:h},scene);
    pl.position.set(x,y,z);pl.rotation.y=ry;pl.material=mp;pl.isPickable=false;
    pl.setEnabled(false);Ex.malhas.push(pl);bairro.push(pl)}}
  // barco de madeira do canal (nó próprio, porque navega)
- CX('r_madeira',2.2,.75,6.5,0,.38,0,[.8,.62,.45]);
- CX('r_madeira',1.9,.18,6.9,0,.82,0,[.95,.82,.66]);
- CX('r_madeira',1.8,.55,1.6,0,.95,-2.2,[.88,.7,.52]);
- for(const sg of[-1,1])CX('r_madeira',.15,1.15,.15,sg*.82,1.35,.4,MADEIRA);
- CX('tecido',1.95,.1,3.5,0,1.95,.4,[.68,.24,.2]);
+ CX('r_madeira',2.2,.75,6.5,0,.38,0,[.52,.38,.26]);
+ CX('r_madeira',1.9,.5,1.7,0,.55,3.9,[.52,.38,.26],0,0,-.42);
+ CX('r_madeira',1.9,.5,1.7,0,.55,-3.9,[.52,.38,.26],0,0,.42);
+ CX('r_madeira',1.9,.18,6.9,0,.82,0,[.78,.62,.46]);
+ for(const sg of[-1,1]){CX('r_madeira',.16,.42,6.6,sg*1.02,1.02,0,[.62,.46,.32]);
+  CX('r_madeira',.15,1.15,.15,sg*.82,1.35,.4,MADEIRA)}
+ for(const bz of[-1.6,1.9])CX('r_madeira',1.7,.14,.55,0,1.02,bz,[.85,.7,.52]);
+ CX('r_madeira',1.8,.55,1.6,0,.95,-2.2,[.7,.54,.4]);
+ CI('r_madeira',.07,2.6,0,2.1,.4,MADEIRA,8);
+ CX('tecido',.08,.85,1.5,.42,2.95,.4,[.68,.24,.2]);
  PECA('lampiao',0,1.75,-3.1,0,1.4);PECA('caixote_pequeno',.45,1.05,2.2,.5);
  const barco=new B.TransformNode('barco_canal',scene);
- for(const m of juntaGrupos('barco')){m.parent=barco;m.setEnabled(true)}
+ for(const m of juntaGrupos('barco')){m.unfreezeWorldMatrix();m.parent=barco;m.setEnabled(true)}
  barco.setEnabled(false);bairro.push(barco);
  let passeio=null;
  const palco=null,barracas=null,lanternas=null;
@@ -318,12 +338,16 @@ export function criarExpansao(scene,k){
   {c:[ix,-.55,0],m:[9.6,.55,7.6]},{c:[ix,2.4,7.2],m:[9.6,2.4,.3]},
   {c:[ix-9.4,2.4,0],m:[.3,2.4,7.6]},{c:[ix+9.4,2.4,0],m:[.3,2.4,7.6]},
   {c:[ix-5.5,2.4,-7.2],m:[4,2.4,.3]},{c:[ix+5.5,2.4,-7.2],m:[4,2.4,.3]})}
- colisores.push({c:[-34.2,.5,156],m:[.5,.9,36]},{c:[-43.8,.5,156],m:[.5,.9,36]},
+ colisores.push({c:[-39,.42,140],m:[5,.3,1.75]},{c:[-39,.42,164],m:[5,.3,1.75]},
+  ...[-34.2,-43.8].flatMap(wx=>[[120,138],[142,162],[166,192]].map(([z0,z1])=>({c:[wx,.5,(z0+z1)/2],m:[.5,.9,(z1-z0)/2]}))),
   {c:[-42,-.55,156],m:[14,.55,40]},{c:[-39,1.1,190],m:[5,1.4,.7]},
   {c:[2050,-.55,0],m:[9.6,.55,7.6]},{c:[2050,2.4,7.2],m:[9.6,2.4,.3]},
   {c:[2040.6,2.4,0],m:[.3,2.4,7.6]},{c:[2059.4,2.4,0],m:[.3,2.4,7.6]},
   {c:[2044.5,2.4,-7.2],m:[4,2.4,.3]},{c:[2055.5,2.4,-7.2],m:[4,2.4,.3]});
  F.caixasFixas(colisores,'praca_grande');
+ // rampas das pontes (degrau não sobe neste controlador; rampa sim)
+ F.convexos([140,164].flatMap(bz=>[[-29.8,-34.8],[-48.2,-43.2]].map(([xa,xb])=>
+  [[xa,0,bz-1.75],[xa,0,bz+1.75],[xb,.72,bz-1.75],[xb,.72,bz+1.75],[xb,0,bz-1.75],[xb,0,bz+1.75]])));
 
  // ---------- eventos com hora ----------
  const EVENTOS=[
@@ -395,6 +419,10 @@ export function criarExpansao(scene,k){
    if(dist(p,pred.ix+3.4,4.9)<2.6)return acaoInterior(pred);
    return null}
   if(k.dentroBase())return null;
+  if(!passeio&&!P.voando&&p.x>-43.6&&p.x<-34.4&&p.z>119&&p.z<189&&p.y<.9)
+   return{t:'Subir na margem do canal',f:()=>{const bx=p.x<-39?-46.6:-31.4;
+    P.ir(new V(bx,.3,lim(p.z,126,186)),bx<-39?Math.PI/2:-Math.PI/2);
+    C.giro=bx<-39?Math.PI/2:-Math.PI/2;I.dica('Você subiu na margem, molhado mas inteiro',4)}};
   for(const pred of PREDIOS)if(dist(p,pred.porta.x,pred.porta.z)<2.1&&p.y<2.5)
    return{t:'Entrar: '+pred.nome,f:()=>entrar(pred)};
   for(const f of FRAGMENTOS){if(f.dentro||Ex.fragmentos.includes(f.id))continue;
@@ -567,14 +595,18 @@ export function criarExpansao(scene,k){
   FRAGMENTOS.forEach((f,i)=>{const m=fragMeshes[i];if(!m)return;
    const ve=pertoBairro&&!Ex.fragmentos.includes(f.id)&&(!f.noite||Re.noite());
    m.visible=ve;m.setEnabled(ve)});
-  barco.setEnabled(pertoBairro);
+  barco.setEnabled(pertoBairro);for(const m of barco.getChildMeshes())m.setEnabled(pertoBairro);
+  for(const m of lantAcesas)m.setEnabled(pertoBairro);
   if(passeio){passeio.t+=dt;const u=passeio.t/26,zz=132+Math.sin(u*Math.PI)*52;
-   barco.position.set(-39,.12,zz);barco.rotation.y=u<.5?0:Math.PI;
+   barco.position.set(-39,.12+Math.sin(t*1.6)*.05,zz);barco.rotation.y=u<.5?0:Math.PI;barco.rotation.z=Math.sin(t*1.6)*.02;
    P.ir(new V(-39,1.05,zz),u<.5?0:Math.PI);C.giro=u<.5?0:Math.PI;
    if(u>=1){passeio=null;P.ir(new V(-31.5,.3,132),Math.PI/2);C.giro=Math.PI/2;
     if(Ex.feitos.barco!==Re.dia){Ex.feitos.barco=Re.dia;pagar(14,'Passeio de barco completo: R$ 14 de gorjeta do barqueiro')}
     else I.dica('Fim do passeio pelo canal',4)}}
-  else barco.position.set(-39,.12,132);
+  else barco.position.set(-39,.12+Math.sin(t*1.3)*.04,132);
+  if(!passeio&&!P.voando&&p.x>-43.6&&p.x<-34.4&&p.z>119&&p.z<189&&p.y<.9){
+   if(!Ex.avisouAgua){Ex.avisouAgua=true;I.dica('Você caiu no canal! Use o botão de ação para subir na margem',6)}}
+  else Ex.avisouAgua=false;
   if(!Ex.avisouEntrada&&p.z>96&&p.z<112&&Math.abs(p.x-20)<14){Ex.avisouEntrada=true;
    I.dica('Siga a avenida de pedra até o portão: é a entrada da Praça Grande (também está no mapa)',7)}
   const ev=eventoDe();
