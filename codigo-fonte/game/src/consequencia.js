@@ -34,7 +34,7 @@ const DONOS=PREDIOS.map(p=>({id:p.id,nome:p.npc,loja:p.nome,ix:p.ix}));
 export function criarConsequencia(scene,k){
  const {P,Ge,O,W,I,som,X,Re,M,A,Ex,dentro}=k;
  const Cq={valor:0,amizade:{},presentes:{buque:0,livro:0},quebrados:{},multa:0,
-  pedidos:{dia:-1,lista:[]},servicoGratis:-1,agradecimento:false,mudou:null,malhas:[]};
+  pedidos:{dia:-1,lista:[]},servicoGratis:-1,doacaoDia:-1,agradecimento:false,mudou:null,malhas:[]};
  let t=0,ultimoAviso=-99,diaVisto=Re.dia,showVisto=null;
  const eu=()=>P.corpo.position;
  const rotulo=()=>Cq.valor>=60?'Querido do bairro':Cq.valor>=30?'Bem-visto':Cq.valor>=10?'Conhecido por ajudar':
@@ -46,6 +46,12 @@ export function criarConsequencia(scene,k){
   texto.textContent=rotulo()+' ('+(Cq.valor>0?'+':'')+Cq.valor+')';
   el.classList.toggle('boa',Cq.valor>=10);el.classList.toggle('ma',Cq.valor<=-10)};
  pintar();
+ if(el){el.style.pointerEvents='auto';el.style.cursor='pointer';
+  el.title='Toque para saber como recuperar a reputação';
+  el.addEventListener('click',()=>{I.dica(Cq.valor<=-30?
+   `Reputação ${Cq.valor}: pague a multa de ${reais(Cq.multaValor())} na Praça do Relógio para limpar a ficha, doe à fonte da Praça Grande, repare estragos e cumpra pedidos do dia`:
+   Cq.valor<0?'Reputação negativa: ajude moradores, cumpra pedidos do dia, doe à fonte da Praça Grande e repare estragos para subir a barra':
+   'Reputação boa: preços melhores e serviço por conta da casa. Magia e estrago em público derrubam a barra',9)})}
 
  const testemunhas=(q,raio=17)=>{if(dentro())return[];
   const l=(Ge.todos||[]).filter(r=>r.estado!=='dentro'&&r.estado!=='porta'&&
@@ -133,15 +139,27 @@ export function criarConsequencia(scene,k){
    if(Cq.valor<=-35&&test.length&&!Cq.multa)abordarGuarda(p);
   }
   if(n)Cq.mudou?.();return n};
- const abordarGuarda=p=>{Cq.multa=60;
+ // multa que limpa a ficha: proporcional à gravidade, pagável com o que o jogo paga
+ Cq.multaValor=()=>Cq.multa||(Cq.valor<=-30?60+2*(-Cq.valor-20):0);
+ Cq.pagarMulta=()=>{const v=Cq.multaValor();if(!v)return false;
+  if(W.dinheiro<v){I.dica(`Faltam ${reais(v-W.dinheiro)} para a multa de ${reais(v)}. Trabalhos e pedidos do dia pagam bem`,6);return false}
+  W.dinheiro-=v;I.saldo(W.dinheiro);Cq.multa=0;
+  const antes=Cq.valor;Cq.valor=Math.max(Cq.valor,-20);pintar();
+  I.dica(`Multa de ${reais(v)} paga: ficha limpa, reputação de ${antes} para ${Cq.valor}. Recibo guardado na maleta`,7);
+  som.brilho([784,988,1318],.05);navigator.vibrate?.([20,40,30]);Cq.mudou?.();return true};
+ Cq.doar=()=>{const v=30;
+  if(Cq.doacaoDia===Re.dia){I.dica('Você já doou hoje. Amanhã a fonte aceita de novo',4);return false}
+  if(W.dinheiro<v){I.dica(`Faltam ${reais(v-W.dinheiro)} para a doação de ${reais(v)}`,4);return false}
+  W.dinheiro-=v;I.saldo(W.dinheiro);Cq.doacaoDia=Re.dia;
+  Cq.registrar(4,'doou para a manutenção da Praça Grande',eu(),{forcado:true});
+  I.dica('Doação feita: a praça agradece e o bairro comenta',6);Cq.mudou?.();return true};
+ const abordarGuarda=p=>{Cq.multa=Cq.multaValor()||60;
   O.cena({quem:'Guarda do bairro',oficio:'fiscalização',paginas:[
    'Parado aí. A rua inteira viu o estrago, e não foi a primeira vez.',
-   `A multa é de ${reais(60)}. Pagando agora, a gente encerra o assunto e o bairro esquece um pouco.`],
-   opcoes:[['Pagar a multa de '+reais(60),'pagar'],['Não tenho agora','depois']],
-   fim:x=>{if(x==='pagar'&&W.dinheiro>=60){W.dinheiro-=60;I.saldo(W.dinheiro);Cq.multa=0;
-     Cq.registrar(10,'pagou a multa e assumiu o estrago',eu(),{forcado:true});
-     I.dica('Multa paga. A guarda anotou que você assumiu',6)}
-    else I.dica('A multa ficou pendente. Preços piores até pagar — a guarda aceita depois',7);
+   `A multa é de ${reais(Cq.multa)}, proporcional ao estrago e à sua fama. Pagando, a ficha limpa e o bairro esquece um pouco.`],
+   opcoes:[['Pagar a multa de '+reais(Cq.multa),'pagar'],['Não tenho agora','depois']],
+   fim:x=>{if(x==='pagar'){if(!Cq.pagarMulta())I.dica('Sem dinheiro para a multa agora: ela fica pendente e pode ser paga na Praça do Relógio',7)}
+    else I.dica('A multa ficou pendente. Preços piores até pagar — a guarda aceita depois, na Praça do Relógio',7);
     Cq.mudou?.()}})};
 
  // ---------- pedidos rotativos do dia + donos que conversam ----------
@@ -182,8 +200,8 @@ export function criarConsequencia(scene,k){
    const dono=DONOS.find(d=>d.id===Ex.dentroId);
    if(dono&&Math.hypot(p.x-(dono.ix+3.4),p.z-4.9)<3.2){
     const ped=Cq.pedidos.lista.find(x=>x.aceito&&!x.feito&&x.quem===dono.id);
-    if(Cq.valor<=-40)return{t:dono.nome+' não quer conversa hoje',f:()=>
-     I.dica('Sua reputação está baixa demais. Ajude moradores, repare estragos ou pague a multa para recuperar',7)};
+    // reputação baixa fecha a conversa, mas nunca a compra: a ação da loja
+    // (Ex.contexto) continua valendo, com o preço da fama aplicado
     if(Cq.valor>=40&&Cq.servicoGratis!==Re.dia)return{t:'Serviço por conta da casa ('+dono.nome+')',f:()=>{
      Cq.servicoGratis=Re.dia;const nome=A.ganhar('cha');
      I.dica(nome?dono.nome+' fez questão: '+nome+' por conta da casa, pela sua reputação':'Obrigado pela visita, '+ (O.nome||'amigo')+'!',6);
@@ -215,10 +233,10 @@ export function criarConsequencia(scene,k){
     W.dinheiro-=pr.reparo;I.saldo(W.dinheiro);pr.quebrado=false;delete Cq.quebrados[pr.id];
     Cq.registrar(8,'reparou o que quebrou',eu(),{forcado:true});
     I.dica('Reparado. A rua agradece',5);Cq.mudou?.()}};
-  if(Cq.multa&&W.dinheiro>=Cq.multa&&Math.hypot(p.x-20,p.z-84)<6)
-   return{t:'Pagar a multa pendente, '+reais(Cq.multa),f:()=>{
-    W.dinheiro-=Cq.multa;I.saldo(W.dinheiro);Cq.multa=0;
-    Cq.registrar(10,'pagou a multa pendente',eu(),{forcado:true});Cq.mudou?.()}};
+  if(Cq.multaValor()&&Math.hypot(p.x-20,p.z-84)<6&&p.y<3)
+   return{t:'Pagar a multa e limpar a ficha, '+reais(Cq.multaValor()),f:()=>Cq.pagarMulta()};
+  if(Math.hypot(p.x-20,p.z-147.4)<3.4&&p.y<3&&Cq.doacaoDia!==Re.dia)
+   return{t:'Doar R$ 30 para a Praça Grande (reputação +4)',f:()=>Cq.doar()};
   // pedido rotativo: entregar no alvo
   gerarPedidos();
   for(const ped of Cq.pedidos.lista)if(ped.aceito&&!ped.feito&&
@@ -250,11 +268,20 @@ export function criarConsequencia(scene,k){
  Cq.secao=fechar=>{gerarPedidos();const s=document.createElement('section');
   const h=document.createElement('h3');h.textContent='Reputação: '+rotulo()+' ('+Cq.valor+')';s.append(h);
   const nota=document.createElement('small');
-  nota.textContent=Cq.multa?`Multa pendente de ${reais(Cq.multa)}: preços piores até pagar (na Praça do Relógio).`:
+  nota.textContent=Cq.multaValor()?`Multa de ${reais(Cq.multaValor())} para limpar a ficha (paga aqui ou na Praça do Relógio). Preços piores até pagar.`:
    Cq.valor>=50?'Preços melhores e serviço por conta da casa uma vez por dia.':
-   Cq.valor<=-30?'Preços piores e donos fecham a porta. Repare, pague e ajude para recuperar.':
+   Cq.valor<0?'Para recuperar: pedidos do dia (+4), reparar estragos (+8), presentes (+3), doação diária à fonte da Praça Grande (+4 por R$ 30) e patrocinar o Festival (+10).':
    'Magia e estrago em público pesam. Ajudar, presentear e reparar sobem a barra.';
   s.append(nota);
+  const botoes=document.createElement('div');botoes.className='f-pe';
+  if(Cq.multaValor()){const bt=document.createElement('button');bt.type='button';
+   bt.textContent='Pagar multa de '+reais(Cq.multaValor());
+   bt.addEventListener('click',()=>{if(Cq.pagarMulta())fechar()});botoes.append(bt)}
+  {const bt=document.createElement('button');bt.type='button';
+   bt.textContent=Cq.doacaoDia===Re.dia?'Doação de hoje já feita':'Doar R$ 30 à Praça Grande (+4)';
+   bt.disabled=Cq.doacaoDia===Re.dia;
+   bt.addEventListener('click',()=>{if(Cq.doar())fechar()});botoes.append(bt)}
+  s.append(botoes);
   for(const ped of Cq.pedidos.lista){const c=document.createElement('article');c.className='ficha';
    const topo=document.createElement('div');topo.className='f-topo';
    topo.innerHTML='';const b=document.createElement('b');
@@ -303,13 +330,13 @@ export function criarConsequencia(scene,k){
 
  Cq.dados=()=>({valor:Cq.valor,amizade:Cq.amizade,presentes:Cq.presentes,
   quebrados:Cq.quebrados,multa:Cq.multa,pedidos:Cq.pedidos,
-  servicoGratis:Cq.servicoGratis,agradecimento:Cq.agradecimento});
+  servicoGratis:Cq.servicoGratis,doacaoDia:Cq.doacaoDia,agradecimento:Cq.agradecimento});
  Cq.restaurar=d=>{if(!d)return;Cq.valor=lim(+d.valor||0,-100,100);
   Cq.amizade=d.amizade||{};Cq.presentes={buque:0,livro:0,...d.presentes};
   Cq.quebrados=d.quebrados||{};Cq.multa=+d.multa||0;
   if(d.pedidos?.dia===Re.dia)Cq.pedidos=d.pedidos;else gerarPedidos();
-  Cq.servicoGratis=d.servicoGratis??-1;Cq.agradecimento=!!d.agradecimento;
+  Cq.servicoGratis=d.servicoGratis??-1;Cq.doacaoDia=d.doacaoDia??-1;Cq.agradecimento=!!d.agradecimento;
   for(const pr of props)if(Cq.quebrados[pr.id]!=null)pr.quebrado=true;
   pintar()};
- Cq.testar={props,rotulo,testemunhas,gerarPedidos,DONOS};
+ Cq.testar={props,rotulo,testemunhas,gerarPedidos,DONOS,pintar};
  pintar();return Cq}
